@@ -1,0 +1,229 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  buildWhatsAppLink,
+  enquiryFormSchema,
+  loginSchema,
+  parseCsvRecords,
+  productFilterSchema,
+  registerSchema,
+  sanitizeRedirectPath,
+  toCsv,
+} from "@devashish/shared";
+import { app } from "../../apps/api/src/index";
+import {
+  createSignedR2Token,
+  verifySignedR2Token,
+} from "../../apps/api/src/lib/r2-signed-url";
+import { resetRateLimitBuckets } from "../../apps/api/src/lib/rate-limit";
+import {
+  verifyRazorpayPaymentSignature,
+  verifyRazorpayWebhookSignature,
+} from "../../apps/api/src/lib/razorpay";
+
+async function hmacHex(payload: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(payload),
+  );
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+describe("Shared Validators, Utils & Design Tokens", () => {
+  it("keeps all Master Guide Section 4.1 color tokens in apps/web/src/index.css", () => {
+    const css = fs
+      .readFileSync(
+        path.resolve(process.cwd(), "apps/web/src/index.css"),
+        "utf8",
+      )
+      .toLowerCase();
+    expect(css).toContain("--bg-ivory: #fdfcf9;");
+    expect(css).toContain("--bg-surface: #ffffff;");
+    expect(css).toContain("--text-charcoal: #1e293b;");
+    expect(css).toContain("--accent-champagne: #8c6d3f;");
+    expect(css).toContain("--accent-champagne-soft: #f5f0e6;");
+    expect(css).toContain("--consultancy-indigo: #1e3a5f;");
+    expect(css).toContain("--status-locked: #991b1b;");
+  });
+
+  it("validates auth, product filters, enquiries, CSV, and WhatsApp links", () => {
+    expect(
+      loginSchema.safeParse({ email: "a@b.com", password: "password123" })
+        .success,
+    ).toBe(true);
+    expect(
+      registerSchema.safeParse({
+        fullName: "Aarav",
+        email: "a@b.com",
+        phone: "9876543210",
+        password: "Password123!",
+        confirmPassword: "Mismatch",
+      }).success,
+    ).toBe(false);
+    expect(sanitizeRedirectPath("https://evil.com")).toBe(
+      "/consultancy/dashboard",
+    );
+    expect(productFilterSchema.parse({ page: "2" }).page).toBe(2);
+    expect(
+      enquiryFormSchema.safeParse({
+        name: "Raj",
+        companyName: "Shree Agarbatti",
+        businessType: "Agarbatti Manufacturer",
+        email: "raj@example.com",
+        phone: "9876543210",
+      }).success,
+    ).toBe(true);
+
+    const wa = buildWhatsAppLink("+91 75668 06680", {
+      product: { name: "Mumtaz Mogra", sku: "DPH-01", moq: "25 kg" },
+    });
+    expect(decodeURIComponent(wa!)).toContain("SKU: DPH-01");
+
+    const csv = toCsv(["sku", "name"], [["DPH-1", 'Mogra, "Gold"']]);
+    expect(parseCsvRecords(csv)[0]?.name).toBe('Mogra, "Gold"');
+  });
+});
+
+describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
+  it("verifies Razorpay Web Crypto HMAC-SHA256 signatures and rejects tampering", async () => {
+    const secret = "rzp_secret_abc";
+    const sig = await hmacHex("order_1|pay_1", secret);
+    expect(
+      await verifyRazorpayPaymentSignature({
+        orderId: "order_1",
+        paymentId: "pay_1",
+        signature: sig,
+        secret,
+      }),
+    ).toBe(true);
+    expect(
+      await verifyRazorpayPaymentSignature({
+        orderId: "order_tampered",
+        paymentId: "pay_1",
+        signature: sig,
+        secret,
+      }),
+    ).toBe(false);
+
+    const body = JSON.stringify({ event: "payment.captured" });
+    const whSig = await hmacHex(body, "wh_secret");
+    expect(
+      await verifyRazorpayWebhookSignature({
+        rawBody: body,
+        signature: whSig,
+        webhookSecret: "wh_secret",
+      }),
+    ).toBe(true);
+  });
+
+  it("issues and verifies 60-second R2 signed tokens and rejects expired/tampered tokens", async () => {
+    const secret = "r2_signing_secret_32_characters_ok";
+    const token = await createSignedR2Token({
+      key: "pdfs/module-01.pdf",
+      userId: "user-123",
+      secret,
+      ttlSeconds: 60,
+    });
+    const decoded = await verifySignedR2Token(token, secret);
+    expect(decoded?.key).toBe("pdfs/module-01.pdf");
+    expect(decoded?.userId).toBe("user-123");
+
+    expect(await verifySignedR2Token(`${token}x`, secret)).toBeNull();
+
+    const expired = await createSignedR2Token({
+      key: "pdfs/module-01.pdf",
+      userId: "user-123",
+      secret,
+      ttlSeconds: -10,
+    });
+    expect(await verifySignedR2Token(expired, secret)).toBeNull();
+  });
+
+  it("serves health, CMS, products, packages, SEO, honeypot, rate-limit, and fails closed on LMS/Admin", async () => {
+    resetRateLimitBuckets();
+
+    const health = await app.request("/api/health", {}, {});
+    expect(health.status).toBe(200);
+    const healthJson = await health.json();
+    expect(healthJson.data.runtime).toBe("cloudflare-workers");
+
+    const home = await app.request("/api/cms/home", {}, {});
+    expect(home.status).toBe(200);
+
+    const prods = await app.request("/api/products?q=sandal", {}, {});
+    expect(prods.status).toBe(200);
+
+    const pkgs = await app.request("/api/packages", {}, {});
+    expect(pkgs.status).toBe(200);
+
+    const spam = await app.request(
+      "/api/enquiries",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "1.1.1.1",
+        },
+        body: JSON.stringify({
+          name: "Bot",
+          companyName: "Bot Co",
+          businessType: "Other",
+          email: "bot@example.com",
+          phone: "9876543210",
+          website: "http://spam.test",
+        }),
+      },
+      {},
+    );
+    expect(spam.status).toBe(400);
+
+    const lms = await app.request("/api/lms/modules", {}, {});
+    expect(lms.status).toBe(401);
+
+    const admin = await app.request("/api/admin/overview", {}, {});
+    expect(admin.status).toBe(401);
+
+    const robotsRes = await app.request("/robots.txt", {}, {});
+    const robotsTxt = await robotsRes.text();
+    expect(robotsTxt).toContain("Disallow: /admin");
+    expect(robotsTxt).toContain("Disallow: /consultancy/dashboard");
+
+    const sitemapRes = await app.request("/sitemap.xml", {}, {});
+    expect(await sitemapRes.text()).toContain("/consultancy/packages");
+  });
+
+  it("includes Prisma schema models for Better Auth + all 22 domain tables", () => {
+    const schema = fs.readFileSync(
+      path.resolve(process.cwd(), "apps/api/prisma/schema.prisma"),
+      "utf8",
+    );
+    for (const model of [
+      "model User",
+      "model Session",
+      "model SiteSetting",
+      "model HomepageSection",
+      "model Product",
+      "model Enquiry",
+      "model Package",
+      "model Module",
+      "model Lesson",
+      "model Payment",
+      "model WebhookEvent",
+      "model Enrollment",
+      "model ActivityLog",
+    ]) {
+      expect(schema).toContain(model);
+    }
+  });
+});

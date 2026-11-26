@@ -1,0 +1,8 @@
+node_modules
+dist
+.wrangler
+playwright-report
+test-results
+pnpm-lock.yaml
+apps/api/src/generated
+docs/state/*.md

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "devashish-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/robots.txt", "/sitemap.xml"]
+  },
+  "r2_buckets": [
+    {
+      "binding": "R2_PRIVATE",
+      "bucket_name": "devashish-consultancy-private"
+    },
+    {
+      "binding": "R2_PUBLIC",
+      "bucket_name": "devashish-public-media"
+    }
+  ]
+}

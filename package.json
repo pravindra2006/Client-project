@@ -1,0 +1,36 @@
+{
+  "name": "devashish-ecosystem",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @devashish/api --filter @devashish/web dev",
+    "dev:api": "pnpm --filter @devashish/api dev",
+    "dev:web": "pnpm --filter @devashish/web dev",
+    "build": "pnpm --filter @devashish/shared build && pnpm --filter @devashish/web build && pnpm --filter @devashish/api build",
+    "check-types": "pnpm -r check-types",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md}\" --ignore-path .prettierignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,css,md}\" --ignore-path .prettierignore",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:generate": "pnpm --filter @devashish/api db:generate",
+    "db:migrate": "pnpm --filter @devashish/api db:migrate",
+    "db:seed": "pnpm --filter @devashish/api db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.35.0",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.6",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^17.14.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.44.1",
+    "vitest": "^4.1.12"
+  }
+}
