@@ -57,7 +57,15 @@ export function CmsDynamicPage({
   }
 
   const gallery = data?.galleryItems ?? [];
+  const pageContent = data?.page?.contentJson ?? {};
   const sectionContent = data?.section?.contentJson ?? {};
+  const pageHeadline =
+    typeof pageContent.headline === "string" ? pageContent.headline : null;
+  const pageBody =
+    typeof pageContent.body === "string" ? pageContent.body : null;
+  const pageHighlights = Array.isArray(pageContent.highlights)
+    ? (pageContent.highlights.filter((x) => typeof x === "string") as string[])
+    : [];
   const listItems = Array.isArray(sectionContent.items)
     ? sectionContent.items
     : Array.isArray(sectionContent.steps)
@@ -73,6 +81,14 @@ export function CmsDynamicPage({
         <h1 className="font-serif text-3xl font-semibold sm:text-4xl">
           {data?.page?.title ?? fallbackTitle}
         </h1>
+        {pageHeadline ? (
+          <p className="text-base font-medium text-charcoal">{pageHeadline}</p>
+        ) : null}
+        {pageBody ? (
+          <p className="max-w-3xl text-sm text-muted leading-relaxed">
+            {pageBody}
+          </p>
+        ) : null}
       </header>
 
       {!data?.configured ? (
@@ -98,30 +114,49 @@ export function CmsDynamicPage({
                 />
                 <CardContent className="p-4">
                   <p className="font-serif text-lg font-semibold">{g.title}</p>
+                  {g.caption ? (
+                    <p className="text-xs text-muted mt-1">{g.caption}</p>
+                  ) : null}
                 </CardContent>
               </Card>
             ))}
           </div>
         )
-      ) : listItems.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {listItems.map((item, idx) => (
-            <Card key={idx}>
-              <CardContent className="p-5 font-semibold text-sm">
-                {typeof item === "string"
-                  ? item
-                  : typeof (item as Record<string, unknown>)?.title === "string"
-                    ? ((item as Record<string, unknown>).title as string)
-                    : ""}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
       ) : (
-        <EmptyState
-          title="Page content ready to configure"
-          description="Edit and publish content blocks for this page in /admin/cms."
-        />
+        <div className="space-y-8">
+          {pageHighlights.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {pageHighlights.map((item, idx) => (
+                <Card key={idx}>
+                  <CardContent className="p-5 text-sm font-medium text-charcoal">
+                    {item}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : null}
+          {listItems.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {listItems.map((item, idx) => (
+                <Card key={idx}>
+                  <CardContent className="p-5 font-semibold text-sm">
+                    {typeof item === "string"
+                      ? item
+                      : typeof (item as Record<string, unknown>)?.title ===
+                          "string"
+                        ? ((item as Record<string, unknown>).title as string)
+                        : ""}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : pageHighlights.length === 0 && !pageBody ? (
+            <EmptyState
+              title="Page content ready to configure"
+              description="Edit and publish content blocks for this page in /admin/cms."
+            />
+          ) : null}
+        </div>
       )}
     </main>
   );

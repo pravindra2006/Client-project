@@ -3,6 +3,7 @@ import { productFilterSchema } from "@devashish/shared";
 import type { WorkerBindings } from "../env";
 import type { Prisma } from "../generated/prisma/client";
 import { getDbClientFromEnv } from "../lib/guards";
+import { PREVIEW_CATEGORIES, PREVIEW_PRODUCTS } from "../lib/preview-data";
 import { jsonError, jsonSuccess } from "../lib/response";
 
 export const productsRoutes = new Hono<{ Bindings: WorkerBindings }>();
@@ -22,6 +23,77 @@ productsRoutes.get("/", async (c) => {
   const prisma = getDbClientFromEnv(c.env);
 
   if (!prisma) {
+    if (c.env.LOCAL_PREVIEW_MODE === "true") {
+      let list = [...PREVIEW_PRODUCTS];
+      if (filters.category) {
+        const matched = PREVIEW_CATEGORIES.find(
+          (cat) => cat.slug === filters.category || cat.id === filters.category,
+        );
+        list = matched ? list.filter((p) => p.categoryId === matched.id) : [];
+      }
+      if (filters.family) {
+        const f = filters.family.toLowerCase();
+        list = list.filter((p) => p.fragranceFamily.toLowerCase() === f);
+      }
+      if (filters.industry) {
+        list = list.filter((p) =>
+          p.industries.includes(filters.industry as string),
+        );
+      }
+      if (filters.moq) {
+        const m = filters.moq.toLowerCase();
+        list = list.filter((p) => p.moq.toLowerCase().includes(m));
+      }
+      if (filters.featured === "true") {
+        list = list.filter((p) => p.isFeatured);
+      }
+      if (filters.q) {
+        const q = filters.q.toLowerCase();
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.sku.toLowerCase().includes(q) ||
+            p.fragranceFamily.toLowerCase().includes(q) ||
+            (p.shortDescription ?? "").toLowerCase().includes(q),
+        );
+      }
+      if (filters.sort === "name_asc") {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (filters.sort === "name_desc") {
+        list.sort((a, b) => b.name.localeCompare(a.name));
+      } else {
+        list.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+      }
+
+      const families = Array.from(
+        new Set(PREVIEW_PRODUCTS.map((p) => p.fragranceFamily)),
+      ).sort();
+      const industries = Array.from(
+        new Set(PREVIEW_PRODUCTS.flatMap((p) => p.industries)),
+      ).sort();
+      const total = list.length;
+      const start = (filters.page - 1) * filters.limit;
+      const paged = list.slice(start, start + filters.limit);
+
+      return jsonSuccess(
+        c,
+        {
+          items: paged,
+          categories: PREVIEW_CATEGORIES,
+          facets: { families, industries },
+        },
+        {
+          meta: {
+            configured: true,
+            previewMode: true,
+            page: filters.page,
+            limit: filters.limit,
+            total,
+            totalPages: total === 0 ? 0 : Math.ceil(total / filters.limit),
+          },
+        },
+      );
+    }
     return jsonSuccess(
       c,
       {
@@ -161,6 +233,20 @@ productsRoutes.get("/:slug", async (c) => {
   const slug = c.req.param("slug");
   const prisma = getDbClientFromEnv(c.env);
   if (!prisma) {
+    if (c.env.LOCAL_PREVIEW_MODE === "true") {
+      const product = PREVIEW_PRODUCTS.find((p) => p.slug === slug);
+      if (!product) {
+        return jsonError(c, "PRODUCT_NOT_FOUND", "Product not found.", 404);
+      }
+      const category =
+        PREVIEW_CATEGORIES.find((cat) => cat.id === product.categoryId) ?? null;
+      return jsonSuccess(c, {
+        configured: true,
+        previewMode: true,
+        product,
+        category,
+      });
+    }
     return jsonSuccess(c, { configured: false, product: null, category: null });
   }
 

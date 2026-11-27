@@ -1,6 +1,16 @@
 import { Hono } from "hono";
 import type { WorkerBindings } from "../env";
 import { getDbClientFromEnv } from "../lib/guards";
+import {
+  PREVIEW_CATEGORIES,
+  PREVIEW_CMS_PAGES,
+  PREVIEW_GALLERY,
+  PREVIEW_IDENTITY,
+  PREVIEW_NAV,
+  PREVIEW_PRODUCTS,
+  PREVIEW_SECTIONS,
+  PREVIEW_TESTIMONIALS,
+} from "../lib/preview-data";
 import { jsonError, jsonSuccess } from "../lib/response";
 
 export const cmsRoutes = new Hono<{ Bindings: WorkerBindings }>();
@@ -8,6 +18,17 @@ export const cmsRoutes = new Hono<{ Bindings: WorkerBindings }>();
 cmsRoutes.get("/shell", async (c) => {
   const prisma = getDbClientFromEnv(c.env);
   if (!prisma) {
+    if (c.env.LOCAL_PREVIEW_MODE === "true") {
+      return jsonSuccess(c, {
+        configured: true,
+        previewMode: true,
+        identity: PREVIEW_IDENTITY,
+        mainNav: PREVIEW_NAV.filter((n) => n.vertical === "main"),
+        footerNav: PREVIEW_NAV.filter((n) => n.vertical === "footer"),
+        consultancyNav: PREVIEW_NAV.filter((n) => n.vertical === "consultancy"),
+        categories: PREVIEW_CATEGORIES,
+      });
+    }
     return jsonSuccess(c, {
       configured: false,
       identity: {},
@@ -52,6 +73,32 @@ cmsRoutes.get("/shell", async (c) => {
 cmsRoutes.get("/home", async (c) => {
   const prisma = getDbClientFromEnv(c.env);
   if (!prisma) {
+    if (c.env.LOCAL_PREVIEW_MODE === "true") {
+      const featured = PREVIEW_PRODUCTS.filter((p) => p.isFeatured);
+      return jsonSuccess(
+        c,
+        {
+          configured: true,
+          previewMode: true,
+          identity: PREVIEW_IDENTITY,
+          mainNav: PREVIEW_NAV.filter((n) => n.vertical === "main"),
+          footerNav: PREVIEW_NAV.filter((n) => n.vertical === "footer"),
+          categories: PREVIEW_CATEGORIES,
+          sections: PREVIEW_SECTIONS,
+          featuredProducts: featured,
+          galleryItems: PREVIEW_GALLERY,
+          testimonials: PREVIEW_TESTIMONIALS,
+        },
+        {
+          meta: {
+            configured: true,
+            previewMode: true,
+            sectionCount: PREVIEW_SECTIONS.length,
+            featuredProductCount: featured.length,
+          },
+        },
+      );
+    }
     return jsonSuccess(
       c,
       {
@@ -144,6 +191,19 @@ cmsRoutes.get("/page/:slug", async (c) => {
   const slug = c.req.param("slug");
   const prisma = getDbClientFromEnv(c.env);
   if (!prisma) {
+    if (c.env.LOCAL_PREVIEW_MODE === "true") {
+      const sectionKey = slug === "manufacturing" ? "manufacturing_qc" : slug;
+      return jsonSuccess(c, {
+        configured: true,
+        previewMode: true,
+        page: PREVIEW_CMS_PAGES[slug] ?? null,
+        section:
+          PREVIEW_SECTIONS.find((s) => s.sectionKey === sectionKey) ?? null,
+        identity: PREVIEW_IDENTITY,
+        galleryItems: PREVIEW_GALLERY,
+        testimonials: PREVIEW_TESTIMONIALS,
+      });
+    }
     return jsonSuccess(c, {
       configured: false,
       page: null,

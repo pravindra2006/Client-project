@@ -46,10 +46,12 @@ app.use(
 );
 
 app.get("/api/health", (c) => {
+  const databaseConfigured = Boolean(c.env.DATABASE_URL);
   return jsonSuccess(c, {
     status: "ok",
     runtime: "cloudflare-workers",
-    databaseConfigured: Boolean(c.env.DATABASE_URL),
+    databaseConfigured,
+    previewMode: !databaseConfigured && c.env.LOCAL_PREVIEW_MODE === "true",
     r2PrivateBound: Boolean(c.env.R2_PRIVATE),
   });
 });

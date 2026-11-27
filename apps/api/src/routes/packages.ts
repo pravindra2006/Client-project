@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { WorkerBindings } from "../env";
 import { getDbClientFromEnv } from "../lib/guards";
+import { PREVIEW_PACKAGES } from "../lib/preview-data";
 import { jsonError, jsonSuccess } from "../lib/response";
 
 export const packagesRoutes = new Hono<{ Bindings: WorkerBindings }>();
@@ -8,6 +9,19 @@ export const packagesRoutes = new Hono<{ Bindings: WorkerBindings }>();
 packagesRoutes.get("/", async (c) => {
   const prisma = getDbClientFromEnv(c.env);
   if (!prisma) {
+    if (c.env.LOCAL_PREVIEW_MODE === "true") {
+      return jsonSuccess(
+        c,
+        { packages: PREVIEW_PACKAGES },
+        {
+          meta: {
+            configured: true,
+            previewMode: true,
+            count: PREVIEW_PACKAGES.length,
+          },
+        },
+      );
+    }
     return jsonSuccess(
       c,
       { packages: [] },
