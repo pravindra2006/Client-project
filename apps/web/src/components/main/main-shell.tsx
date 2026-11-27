@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   ChevronDown,
   Clock,
@@ -82,6 +82,7 @@ function MainHeader({
   navItems: NavigationItemDto[];
   categories: CategoryDto[];
 }) {
+  const location = useLocation();
   const { items: quoteItems, openDrawer } = useQuoteBasket();
   const [megaOpen, setMegaOpen] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -90,14 +91,17 @@ function MainHeader({
   const topCategories = categories.filter((c) => !c.parentId);
 
   return (
-    <header className="sticky top-0 z-40 h-[72px] border-b border-border-subtle bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 h-[72px] border-b border-border-subtle bg-surface/95 backdrop-blur-md shadow-2xs">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5 text-charcoal">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-champagne text-surface">
+        <Link
+          to="/"
+          className="group flex items-center gap-2.5 text-charcoal shrink-0"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-champagne text-surface transition-transform duration-200 group-hover:scale-105">
             <FlaskConical className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-serif text-lg font-semibold tracking-tight text-charcoal">
+            <span className="font-serif text-lg font-semibold tracking-tight text-charcoal transition-colors group-hover:text-champagne">
               {brandName}
             </span>
             {identity.established_year ? (
@@ -110,9 +114,14 @@ function MainHeader({
 
         <nav
           aria-label="Main B2B navigation"
-          className="hidden lg:flex items-center gap-6"
+          className="hidden lg:flex items-center gap-4 xl:gap-6"
         >
           {navItems.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? location.pathname === "/"
+                : location.pathname.startsWith(item.href);
+
             if (item.href === "/products" && topCategories.length > 0) {
               return (
                 <div
@@ -124,14 +133,18 @@ function MainHeader({
                   <button
                     type="button"
                     aria-expanded={megaOpen}
+                    data-active={isActive}
                     onClick={() => setMegaOpen((p) => !p)}
-                    className="inline-flex items-center gap-1 py-2 text-sm font-medium text-charcoal hover:text-champagne cursor-pointer"
+                    className="nav-link-animated whitespace-nowrap text-sm font-medium text-charcoal hover:text-champagne data-[active=true]:text-champagne cursor-pointer"
                   >
                     {item.label}
-                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform duration-200 ${megaOpen ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
                   </button>
                   {megaOpen ? (
-                    <div className="absolute left-0 top-full w-[460px] rounded-lg border border-border-subtle bg-surface p-5 shadow-xl">
+                    <div className="mega-dropdown-enter absolute left-0 top-full w-[480px] rounded-lg border border-border-subtle bg-surface p-5 shadow-xl">
                       <div className="mb-3 flex items-center justify-between border-b border-border-subtle pb-2">
                         <span className="text-xs font-semibold uppercase tracking-wider text-champagne">
                           Industrial Fragrance Categories
@@ -139,9 +152,9 @@ function MainHeader({
                         <Link
                           to="/products"
                           onClick={() => setMegaOpen(false)}
-                          className="text-xs font-medium text-charcoal hover:text-champagne"
+                          className="text-xs font-semibold text-charcoal hover:text-champagne transition-colors"
                         >
-                          View All
+                          Full Rate List &rarr;
                         </Link>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
@@ -150,7 +163,7 @@ function MainHeader({
                             key={cat.id}
                             to={`/products?category=${encodeURIComponent(cat.slug)}`}
                             onClick={() => setMegaOpen(false)}
-                            className="rounded-md p-2.5 hover:bg-champagne-soft"
+                            className="rounded-md border border-transparent p-2.5 transition-all duration-150 hover:border-border-subtle hover:bg-champagne-soft hover:translate-x-0.5"
                           >
                             <p className="text-sm font-semibold text-charcoal">
                               {cat.name}
@@ -168,7 +181,8 @@ function MainHeader({
               <Link
                 key={item.id}
                 to={item.href}
-                className="text-sm font-medium text-charcoal hover:text-champagne transition-colors"
+                data-active={isActive}
+                className="nav-link-animated whitespace-nowrap text-sm font-medium text-charcoal hover:text-champagne data-[active=true]:text-champagne"
               >
                 {item.label}
               </Link>
@@ -176,7 +190,7 @@ function MainHeader({
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Button
             asChild
             variant="consultancy"
@@ -377,6 +391,22 @@ function MainFooter({
                     <Clock className="h-4 w-4 text-champagne-soft" />
                     {identity.working_hours}
                   </p>
+                ) : null}
+                {identity.bank_account_number ? (
+                  <div className="mt-3 rounded border border-surface/15 bg-surface/5 p-3 space-y-1">
+                    <p className="font-semibold text-champagne-soft">
+                      {identity.bank_name}
+                    </p>
+                    <p className="font-mono">
+                      A/C: {identity.bank_account_number} &bull; IFSC:{" "}
+                      {identity.bank_ifsc}
+                    </p>
+                    {identity.upi_number ? (
+                      <p className="text-surface/75">
+                        Paytm / GPay / PhonePe: {identity.upi_number}
+                      </p>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
             </div>

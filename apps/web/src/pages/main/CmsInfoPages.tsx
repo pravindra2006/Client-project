@@ -6,6 +6,7 @@ import type {
   GalleryItemDto,
 } from "@devashish/shared";
 import { BulkEnquiryForm } from "@/components/main/bulk-enquiry-form";
+import { BankDetailsCard } from "@/components/main/bank-details-card";
 import {
   Card,
   CardContent,
@@ -106,11 +107,16 @@ export function CmsDynamicPage({
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {gallery.map((g) => (
-              <Card key={g.id} className="overflow-hidden">
+              <Card
+                key={g.id}
+                className="group card-hover-lift overflow-hidden"
+              >
                 <img
                   src={g.mediaUrl}
                   alt={g.altText}
-                  className="aspect-video w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <CardContent className="p-4">
                   <p className="font-serif text-lg font-semibold">{g.title}</p>
@@ -167,7 +173,7 @@ export function EnquiryPage() {
     identity?: CompanyIdentitySettings;
   } | null>();
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+    <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
       <header className="space-y-2 border-b border-border-subtle pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-champagne">
           Wholesale &amp; Bulk Supply
@@ -180,6 +186,15 @@ export function EnquiryPage() {
         sourcePage="/enquiry"
         whatsappNumber={shell?.identity?.whatsapp}
       />
+      <section aria-labelledby="enquiry-bank-heading" className="space-y-4">
+        <h2
+          id="enquiry-bank-heading"
+          className="font-serif text-2xl font-semibold text-charcoal"
+        >
+          Official Bank Details &amp; Advance Order Policy
+        </h2>
+        <BankDetailsCard identity={shell?.identity} />
+      </section>
     </main>
   );
 }
@@ -256,6 +271,10 @@ export function ContactPage() {
           <BulkEnquiryForm sourcePage="/contact" whatsappNumber={id.whatsapp} />
         </div>
       </div>
+
+      <section id="bank-details" className="pt-4 space-y-4">
+        <BankDetailsCard identity={id} />
+      </section>
     </main>
   );
 }

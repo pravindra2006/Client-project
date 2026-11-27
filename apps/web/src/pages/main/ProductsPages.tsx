@@ -2,6 +2,8 @@ import * as React from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
+  LayoutGrid,
+  ListChecks,
   MessageCircle,
   PackagePlus,
   RotateCcw,
@@ -13,6 +15,7 @@ import {
   type CompanyIdentitySettings,
   type ProductDto,
 } from "@devashish/shared";
+import { BankDetailsCard } from "@/components/main/bank-details-card";
 import { ProductB2BCard } from "@/components/main/product-card";
 import {
   Badge,
@@ -47,12 +50,16 @@ interface ProductsApiMeta {
 }
 
 export function ProductsPage() {
+  const { addItem } = useQuoteBasket();
   const [searchParams, setSearchParams] = useSearchParams();
   const [queryInput, setQueryInput] = React.useState(
     searchParams.get("q") ?? "",
   );
+  const viewMode =
+    searchParams.get("view") === "ratelist" ? "ratelist" : "grid";
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [identity, setIdentity] = React.useState<CompanyIdentitySettings>({});
   const [payload, setPayload] = React.useState<ProductsApiPayload>({
     items: [],
     categories: [],
@@ -70,18 +77,27 @@ export function ProductsPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = searchParams.toString();
-      const res = await apiFetch<ProductsApiPayload, ProductsApiMeta>(
-        qs ? `/api/products?${qs}` : "/api/products",
-      );
+      const apiParams = new URLSearchParams(searchParams);
+      apiParams.delete("view");
+      if (viewMode === "ratelist" && !apiParams.has("limit")) {
+        apiParams.set("limit", "120");
+      }
+      const qs = apiParams.toString();
+      const [res, shellRes] = await Promise.all([
+        apiFetch<ProductsApiPayload, ProductsApiMeta>(
+          qs ? `/api/products?${qs}` : "/api/products",
+        ),
+        apiFetch<{ identity: CompanyIdentitySettings }>("/api/cms/shell"),
+      ]);
       setPayload(res.data);
+      setIdentity(shellRes.data.identity);
       if (res.meta) setMeta(res.meta);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load products.");
     } finally {
       setLoading(false);
     }
-  }, [searchParams]);
+  }, [searchParams, viewMode]);
 
   React.useEffect(() => {
     void loadProducts();
@@ -97,13 +113,37 @@ export function ProductsPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-      <header className="space-y-2 border-b border-border-subtle pb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-champagne">
-          Industrial B2B Catalogue
-        </p>
-        <h1 className="font-serif text-3xl font-semibold sm:text-4xl">
-          Fragrance Formulations &amp; Bulk Compounds
-        </h1>
+      <header className="flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-champagne">
+            Official Fragrance Rate List &amp; Catalogue
+          </p>
+          <h1 className="font-serif text-3xl font-semibold sm:text-4xl">
+            Fragrance Formulations &amp; Bulk Compounds
+          </h1>
+          <p className="text-xs text-muted">
+            Showing wholesale per-Kg rates excluding &amp; including 18% GST •{" "}
+            {meta.total} formulations listed • MOQ 5 Kg
+          </p>
+        </div>
+        <div className="inline-flex rounded-lg border border-border-strong bg-surface p-1 gap-1 self-start">
+          <Button
+            variant={viewMode === "grid" ? "primary" : "ghost"}
+            size="sm"
+            onClick={() => updateParam("view", "")}
+          >
+            <LayoutGrid className="h-4 w-4" />
+            Product Cards
+          </Button>
+          <Button
+            variant={viewMode === "ratelist" ? "primary" : "ghost"}
+            size="sm"
+            onClick={() => updateParam("view", "ratelist")}
+          >
+            <ListChecks className="h-4 w-4" />
+            Official Rate List
+          </Button>
+        </div>
       </header>
 
       <div className="rounded-lg border border-border-subtle bg-surface p-5 space-y-4">
@@ -176,6 +216,8 @@ export function ProductsPage() {
             <option value="featured">Featured First</option>
             <option value="name_asc">Name (A–Z)</option>
             <option value="name_desc">Name (Z–A)</option>
+            <option value="price_asc">Rate: Low to High</option>
+            <option value="price_desc">Rate: High to Low</option>
             <option value="newest">Newest Formulations</option>
           </select>
         </div>
@@ -215,11 +257,121 @@ export function ProductsPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {payload.items.map((p) => (
-              <ProductB2BCard key={p.id} product={p} />
-            ))}
-          </div>
+          {viewMode === "ratelist" ? (
+            <div className="rounded-lg border border-border-subtle bg-surface overflow-hidden shadow-2xs">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Fragrance</TableHead>
+                    <TableHead>Group / Family</TableHead>
+                    <TableHead className="text-right">Excl. GST / Kg</TableHead>
+                    <TableHead className="text-right">Incl. 18% GST</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {payload.items.map((p) => {
+                    const specs = (p.specificationsJson ?? {}) as Record<
+                      string,
+                      unknown
+                    >;
+                    const excl =
+                      typeof specs.priceExclGst === "number"
+                        ? specs.priceExclGst
+                        : p.priceInr;
+                    const incl =
+                      typeof specs.priceInclGst === "number"
+                        ? specs.priceInclGst
+                        : excl !== null
+                          ? Math.round(Number(excl) * 1.18)
+                          : null;
+                    const group =
+                      typeof specs.rateListCategory === "string"
+                        ? specs.rateListCategory
+                        : "Perfume";
+                    const img = p.imagesJson?.[0];
+                    return (
+                      <TableRow key={p.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            {img?.url ? (
+                              <img
+                                src={img.url}
+                                alt={img.alt || p.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-10 w-12 rounded border border-border-subtle object-cover shrink-0"
+                              />
+                            ) : null}
+                            <div>
+                              <Link
+                                to={`/products/${p.slug}`}
+                                className="font-semibold text-charcoal hover:text-champagne transition-colors"
+                              >
+                                {p.name}
+                              </Link>
+                              <p className="font-mono text-[11px] text-muted">
+                                {p.sku}
+                              </p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1.5">
+                            <Badge
+                              variant={
+                                group === "Attar Special"
+                                  ? "indigo"
+                                  : "champagne"
+                              }
+                            >
+                              {group}
+                            </Badge>
+                            <Badge variant="outline">{p.fragranceFamily}</Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-semibold text-charcoal">
+                          {excl !== null
+                            ? `₹${Number(excl).toLocaleString("en-IN")}.00`
+                            : "Quote"}
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-bold text-champagne">
+                          {incl !== null
+                            ? `₹${Number(incl).toLocaleString("en-IN")}.00`
+                            : "Quote"}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              addItem({
+                                productId: p.id,
+                                slug: p.slug,
+                                name: p.name,
+                                sku: p.sku,
+                                moq: p.moq,
+                                packaging: p.packagingSizes?.[0],
+                                imageUrl: img?.url ?? null,
+                              })
+                            }
+                          >
+                            <PackagePlus className="h-3.5 w-3.5" />+ Quote
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {payload.items.map((p) => (
+                <ProductB2BCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
 
           {meta.totalPages > 1 ? (
             <div className="flex items-center justify-center gap-3">
@@ -244,6 +396,13 @@ export function ProductsPage() {
               </Button>
             </div>
           ) : null}
+
+          <section className="pt-6 space-y-4">
+            <h2 className="font-serif text-2xl font-semibold text-charcoal">
+              Official HDFC Bank Account &amp; Order Terms
+            </h2>
+            <BankDetailsCard identity={identity} />
+          </section>
         </>
       )}
     </main>
@@ -372,10 +531,30 @@ export function ProductDetailPage() {
           ) : null}
 
           {product.showPrice && product.priceInr !== null ? (
-            <p className="font-mono text-xl font-semibold text-champagne">
-              Indicative Rate: ₹
-              {Number(product.priceInr).toLocaleString("en-IN")}
-            </p>
+            <div className="rounded-lg border border-border-subtle bg-champagne-soft/45 p-4 flex flex-wrap gap-6">
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-muted">
+                  Price Excluding GST (/ Kg)
+                </p>
+                <p className="font-mono text-2xl font-bold text-charcoal">
+                  ₹{Number(product.priceInr).toLocaleString("en-IN")}.00
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-muted">
+                  Price Including 18% GST (/ Kg)
+                </p>
+                <p className="font-mono text-2xl font-bold text-champagne">
+                  ₹
+                  {Number(
+                    typeof product.specificationsJson?.priceInclGst === "number"
+                      ? product.specificationsJson.priceInclGst
+                      : Math.round(Number(product.priceInr) * 1.18),
+                  ).toLocaleString("en-IN")}
+                  .00
+                </p>
+              </div>
+            </div>
           ) : null}
 
           <div className="rounded-lg border border-border-subtle bg-surface p-5 space-y-4">
@@ -446,6 +625,8 @@ export function ProductDetailPage() {
           ))}
         </TableBody>
       </Table>
+
+      <BankDetailsCard identity={identity} />
     </main>
   );
 }

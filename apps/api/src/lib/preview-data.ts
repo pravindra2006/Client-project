@@ -1,32 +1,19 @@
 import type {
-  CategoryDto,
-  CompanyIdentitySettings,
   GalleryItemDto,
   HomepageSectionDto,
   NavigationItemDto,
-  PackageDto,
-  ProductDto,
   TestimonialDto,
 } from "@devashish/shared";
+import {
+  OFFICIAL_CATEGORIES,
+  OFFICIAL_COMPANY_IDENTITY,
+  OFFICIAL_RATE_LIST_PRODUCTS,
+} from "./rate-list-catalog";
+import { SUBSCRIPTION_PACKAGES } from "./vendor-directory";
 
-/**
- * Local showcase snapshot mirroring prisma/seed.ts.
- * Used ONLY when DATABASE_URL is unset AND LOCAL_PREVIEW_MODE === "true" in local .dev.vars.
- */
-export const PREVIEW_IDENTITY: CompanyIdentitySettings = {
-  business_name: "Devashish Perfumery House",
-  established_year: 2002,
-  founder: "Mr. Ashish Vyas",
-  phone: "+91 75668 06680",
-  whatsapp: "+917566806680",
-  primary_email: "info@devashishperfumeryhouse.com",
-  secondary_email: "devashishperfumeryhouse@gmail.com",
-  working_hours: "Monday - Saturday, 10:00 AM - 07:00 PM",
-  palda_address:
-    "14, Udhyog Puri, Nemawar Road, Near Krishna Dharam Kata, Palda, Indore, M.P.",
-  machal_address:
-    "Khasra No. 524, 2/2/2, Gawla Road, Machal, Madhya Pradesh 453001",
-};
+export const PREVIEW_IDENTITY = OFFICIAL_COMPANY_IDENTITY;
+export const PREVIEW_CATEGORIES = OFFICIAL_CATEGORIES;
+export const PREVIEW_PRODUCTS = OFFICIAL_RATE_LIST_PRODUCTS;
 
 export const PREVIEW_NAV: NavigationItemDto[] = [
   {
@@ -53,7 +40,7 @@ export const PREVIEW_NAV: NavigationItemDto[] = [
     id: "nav-main-3",
     vertical: "main",
     parentId: null,
-    label: "Products",
+    label: "Rate List & Products",
     href: "/products",
     sortOrder: 3,
     isVisible: true,
@@ -93,7 +80,7 @@ export const PREVIEW_NAV: NavigationItemDto[] = [
     id: "nav-main-7",
     vertical: "main",
     parentId: null,
-    label: "Contact",
+    label: "Contact & Bank",
     href: "/contact",
     sortOrder: 7,
     isVisible: true,
@@ -141,203 +128,6 @@ export const PREVIEW_NAV: NavigationItemDto[] = [
   },
 ];
 
-export const PREVIEW_CATEGORIES: CategoryDto[] = [
-  {
-    id: "cat-1",
-    parentId: null,
-    name: "Agarbatti & Dhoop Fragrances",
-    slug: "agarbatti-dhoop-fragrances",
-    description:
-      "High-retention oil-soluble compounds engineered for charcoal, flora, and masala incense manufacturing.",
-    imageUrl: null,
-    altText: "Agarbatti & Dhoop Fragrances",
-    sortOrder: 1,
-    isActive: true,
-  },
-  {
-    id: "cat-2",
-    parentId: null,
-    name: "Soaps, Detergents & Personal Care",
-    slug: "soaps-detergents-personal-care",
-    description:
-      "Alkali-stable fragrance compounds formulated for bathing bars, detergent powders, and liquid handwash.",
-    imageUrl: null,
-    altText: "Soaps and Detergent Fragrances",
-    sortOrder: 2,
-    isActive: true,
-  },
-  {
-    id: "cat-3",
-    parentId: null,
-    name: "Phenyl, Floor & Home Care",
-    slug: "phenyl-floor-home-care",
-    description:
-      "Emulsified pine, citrus, lemongrass, and floral profiles built for black/white phenyl and surface cleaners.",
-    imageUrl: null,
-    altText: "Home Care Fragrances",
-    sortOrder: 3,
-    isActive: true,
-  },
-  {
-    id: "cat-4",
-    parentId: null,
-    name: "Aromatic Oils, Diffusers & Seasonal",
-    slug: "aromatic-oils-diffusers-seasonal",
-    description:
-      "Reed diffuser bases, room fresheners, sanitizer scents, and skin-safe Holi/Gulaal fragrance compounds.",
-    imageUrl: null,
-    altText: "Aromatic Oils and Diffusers",
-    sortOrder: 4,
-    isActive: true,
-  },
-];
-
-export const PREVIEW_PRODUCTS: ProductDto[] = [
-  {
-    id: "prod-1",
-    categoryId: "cat-1",
-    name: "Mysore Sandalwood Classic 204",
-    slug: "mysore-sandalwood-classic-204",
-    sku: "DPH-AG-204",
-    fragranceFamily: "Woody & Sandal",
-    industries: ["Agarbatti", "Dhoop"],
-    shortDescription:
-      "Creamy sandalwood heart with high cold-throw and slow burn stability for premium masala & black sticks.",
-    description:
-      "Engineered for high DEP compatibility and consistent batch-to-batch burn profile in automatic dipping setups.",
-    moq: "25 Kg HDPE Drum",
-    packagingSizes: ["5 Kg Jerrycan", "25 Kg HDPE Drum", "200 Kg GI Barrel"],
-    specificationsJson: {
-      flashPoint: "98°C",
-      dosageAgarbatti: "18–25% with DEP",
-      appearance: "Pale Amber Clear Liquid",
-    },
-    imagesJson: [],
-    priceInr: null,
-    showPrice: false,
-    isFeatured: true,
-    status: "published",
-  },
-  {
-    id: "prod-2",
-    categoryId: "cat-1",
-    name: "Moghra Bloom Industrial Concentrate",
-    slug: "moghra-bloom-industrial-concentrate",
-    sku: "DPH-AG-118",
-    fragranceFamily: "Floral",
-    industries: ["Agarbatti", "Dhoop", "Room Freshener"],
-    shortDescription:
-      "Authentic Indian night-jasmine floral booster designed for high diffusion across dipped & flora sticks.",
-    description:
-      "Balanced white floral formulation resistant to heat degradation during incense combustion.",
-    moq: "25 Kg HDPE Drum",
-    packagingSizes: ["5 Kg", "25 Kg", "50 Kg"],
-    specificationsJson: {
-      dosageAgarbatti: "15–20%",
-      solubility: "Oil / DEP Soluble",
-    },
-    imagesJson: [],
-    priceInr: null,
-    showPrice: false,
-    isFeatured: true,
-    status: "published",
-  },
-  {
-    id: "prod-3",
-    categoryId: "cat-2",
-    name: "Alkali-Guard Lime & Neem Soap Blend",
-    slug: "alkali-guard-lime-neem-soap-blend",
-    sku: "DPH-SP-309",
-    fragranceFamily: "Citrus & Herbal",
-    industries: ["Soap", "Hand Sanitizer"],
-    shortDescription:
-      "Stable citrus-herbal perfume engineered against high-pH saponification fade and yellowing.",
-    description:
-      "Tested for TFM 60–76% toilet soaps and syndet bars with zero rancidity drift.",
-    moq: "25 Kg Aluminum/HDPE",
-    packagingSizes: ["5 Kg", "25 Kg", "200 Kg"],
-    specificationsJson: {
-      phStability: "pH 8.5 – 11.0",
-      dosageSoap: "1.2% – 1.8%",
-    },
-    imagesJson: [],
-    priceInr: null,
-    showPrice: false,
-    isFeatured: true,
-    status: "published",
-  },
-  {
-    id: "prod-4",
-    categoryId: "cat-3",
-    name: "Pine-Lemongrass Emulsifier Pro 501",
-    slug: "pine-lemongrass-emulsifier-pro-501",
-    sku: "DPH-PH-501",
-    fragranceFamily: "Fresh & Pine",
-    industries: ["Phenyl & Floor Cleaner", "Room Freshener"],
-    shortDescription:
-      "Concentrated crisp pine-lemongrass fragrance formulated for milky white phenyl & floor cleaner bases.",
-    description:
-      "Self-emulsifying profile delivering lingering freshness at economical per-litre cost.",
-    moq: "50 Kg Drum",
-    packagingSizes: ["25 Kg", "50 Kg", "200 Kg"],
-    specificationsJson: {
-      dilutionRatio: "1:40 Water Emulsion Ready",
-      appearance: "Clear Straw Liquid",
-    },
-    imagesJson: [],
-    priceInr: null,
-    showPrice: false,
-    isFeatured: true,
-    status: "published",
-  },
-  {
-    id: "prod-5",
-    categoryId: "cat-4",
-    name: "Royal Rosewater Diffuser Base",
-    slug: "royal-rosewater-diffuser-base",
-    sku: "DPH-DF-412",
-    fragranceFamily: "Floral & Oriental",
-    industries: ["Diffuser Oil", "Room Freshener", "Holi / Gulaal"],
-    shortDescription:
-      "Clean damask-rose aromatic concentrate for reed diffusers, aerosol sprays, and herbal gulaal.",
-    description:
-      "Skin-considerate composition formulated for high capillary travel in rattan reeds and low-dust gulaal.",
-    moq: "10 Kg Carboy",
-    packagingSizes: ["5 Kg", "10 Kg", "25 Kg"],
-    specificationsJson: {
-      carrierCompatibility: "DPM / Alcohol / Talc",
-    },
-    imagesJson: [],
-    priceInr: null,
-    showPrice: false,
-    isFeatured: false,
-    status: "published",
-  },
-  {
-    id: "prod-6",
-    categoryId: "cat-1",
-    name: "Kasturi Amber Deep Fixative",
-    slug: "kasturi-amber-deep-fixative",
-    sku: "DPH-AG-620",
-    fragranceFamily: "Resinous & Amber",
-    industries: ["Agarbatti", "Dhoop"],
-    shortDescription:
-      "Heavy musky-amber base note extending stick burning retention and cold pouch projection.",
-    description:
-      "Ideal standalone compound or fixative booster for traditional temple and export-grade incense.",
-    moq: "25 Kg Drum",
-    packagingSizes: ["5 Kg", "25 Kg", "200 Kg"],
-    specificationsJson: {
-      retentionHours: "12+ Hours Post-Burn",
-    },
-    imagesJson: [],
-    priceInr: null,
-    showPrice: false,
-    isFeatured: false,
-    status: "published",
-  },
-];
-
 export const PREVIEW_SECTIONS: HomepageSectionDto[] = [
   {
     id: "sec-1",
@@ -346,11 +136,11 @@ export const PREVIEW_SECTIONS: HomepageSectionDto[] = [
     sortOrder: 1,
     isVisible: true,
     contentJson: {
-      eyebrow: "Established 2002 • Palda & Machal, Indore",
+      eyebrow: "Established 2002 • Palda & Machal, Indore (M.P.)",
       headline: "Industrial Fragrance Expertise",
       subheadline:
-        "400+ industrial perfume formulations engineered for agarbatti, dhoop, soap, phenyl, diffuser, and home-care manufacturers across India.",
-      primary_cta_label: "Explore 400+ Catalogue",
+        "107 official rate-listed industrial perfumes & royal attars (plus 400+ custom formulations) serving agarbatti, dhoop, soap, phenyl, and home-care manufacturers.",
+      primary_cta_label: "Explore Rate List & Catalogue",
       primary_cta_href: "/products",
       secondary_cta_label: "Request Bulk Quote",
       secondary_cta_href: "/enquiry",
@@ -365,11 +155,11 @@ export const PREVIEW_SECTIONS: HomepageSectionDto[] = [
     contentJson: {
       eyebrow: "Since 2002 • Led by Mr. Ashish Vyas",
       headline: "Precision B2B Fragrance Compounding",
-      body: "From raw aromatic ingredient selection to batch-tested industrial blending across our Palda and Machal manufacturing facilities in Indore, Devashish Perfumery House powers consistent scent identity for high-volume manufacturers.",
+      body: "Operating across Palda and Machal manufacturing facilities in Indore, Devashish Perfumery House delivers consistent batch quality, transparent Excl. & Incl. GST wholesale rates, and reliable dispatch with a 5 Kg minimum order quantity.",
       metrics: [
         { label: "Established", value: "2002" },
-        { label: "Formulations", value: "400+" },
-        { label: "Manufacturing Units", value: "Palda & Machal" },
+        { label: "Official Rate SKUs", value: "107+" },
+        { label: "Minimum Order", value: "5 Kg" },
       ],
     },
   },
@@ -423,7 +213,9 @@ export const PREVIEW_SECTIONS: HomepageSectionDto[] = [
     title: "Featured B2B Formulations",
     sortOrder: 6,
     isVisible: true,
-    contentJson: { headline: "Featured B2B Formulations" },
+    contentJson: {
+      headline: "Featured Formulations & Official Rate List Highlights",
+    },
   },
   {
     id: "sec-7",
@@ -431,7 +223,7 @@ export const PREVIEW_SECTIONS: HomepageSectionDto[] = [
     title: "Factory Gallery & Verified B2B Reviews",
     sortOrder: 7,
     isVisible: true,
-    contentJson: { headline: "Facility & Partner Trust" },
+    contentJson: { headline: "Facility, QC Lab & Partner Trust" },
   },
   {
     id: "sec-8",
@@ -440,7 +232,7 @@ export const PREVIEW_SECTIONS: HomepageSectionDto[] = [
     sortOrder: 8,
     isVisible: true,
     contentJson: {
-      headline: "Need Bulk Fragrance Formulations or Custom Compounding?",
+      headline: "Need Bulk Fragrance Formulations or Advance Order Booking?",
       cta_label: "Submit Bulk Enquiry",
       cta_href: "/enquiry",
     },
@@ -453,8 +245,7 @@ export const PREVIEW_GALLERY: GalleryItemDto[] = [
     title: "Palda Compounding Unit",
     caption: "Primary automated & semi-automated industrial compounding bay",
     altText: "Palda Compounding Unit",
-    mediaUrl:
-      "https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?auto=format&fit=crop&w=900&q=80",
+    mediaUrl: "/images/products/sandalwood.svg",
     mediaType: "image",
     category: "Facility",
     sortOrder: 1,
@@ -465,8 +256,7 @@ export const PREVIEW_GALLERY: GalleryItemDto[] = [
     title: "Olfactory QC & Burn Lab",
     caption: "Standardized stick burn & alkali-stability validation bench",
     altText: "Olfactory QC Lab",
-    mediaUrl:
-      "https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=900&q=80",
+    mediaUrl: "/images/products/floral.svg",
     mediaType: "image",
     category: "Quality Control",
     sortOrder: 2,
@@ -474,11 +264,11 @@ export const PREVIEW_GALLERY: GalleryItemDto[] = [
   },
   {
     id: "gal-3",
-    title: "Machal Bulk Drum Dispatch",
-    caption: "Tamper-evident 25 Kg HDPE & 200 Kg industrial drum dispatch",
+    title: "Machal Attar & Drum Dispatch",
+    caption:
+      "Tamper-evident 5 Kg, 25 Kg HDPE & 200 Kg industrial drum dispatch",
     altText: "Bulk Drum Dispatch",
-    mediaUrl:
-      "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80",
+    mediaUrl: "/images/products/oudh.svg",
     mediaType: "image",
     category: "Dispatch",
     sortOrder: 3,
@@ -493,7 +283,7 @@ export const PREVIEW_TESTIMONIALS: TestimonialDto[] = [
     companyName: "Shree Mahakal Incense Industries",
     location: "Ujjain, M.P.",
     quote:
-      "Batch consistency across our 250 Kg monthly sandal and flora orders has zero drift—critical for repeat distributor demand.",
+      "Batch consistency across our monthly Divine Sandalwood and Majestic Mogra orders has zero drift—critical for repeat distributor demand.",
     rating: 5,
     isVerified: true,
     sortOrder: 1,
@@ -505,76 +295,27 @@ export const PREVIEW_TESTIMONIALS: TestimonialDto[] = [
     companyName: "Narmada Hygiene & Cleaners Pvt. Ltd.",
     location: "Indore, M.P.",
     quote:
-      "Their alkali-stable soap and pine phenyl compounds cut our fragrance cost per litre by 18% while improving shelf retention.",
+      "Fresh Lemongrass and Pine Forest emulsifiers cut our fragrance cost per litre while keeping cold-throw intact.",
     rating: 5,
     isVerified: true,
     sortOrder: 2,
     isVisible: true,
   },
+  {
+    id: "test-3",
+    clientName: "Imran Qureshi",
+    companyName: "Malwa Fine Attar & Dhoop Co.",
+    location: "Bhopal, M.P.",
+    quote:
+      "Oudh Navab and Dev Sandal Special give lasting depth to our premium cone and masala stick ranges.",
+    rating: 5,
+    isVerified: true,
+    sortOrder: 3,
+    isVisible: true,
+  },
 ];
 
-export const PREVIEW_PACKAGES: PackageDto[] = [
-  {
-    id: "pkg-starter",
-    name: "Starter Blueprint",
-    slug: "starter-blueprint",
-    tagline: "Core setup roadmap for first-time agarbatti unit founders",
-    priceInr: 4999,
-    validityDays: 180,
-    featuresJson: [
-      "Modules 1–3: Registration, Raw Materials & Machine Selection",
-      "Premix ratio calculator & compliance checklist PDFs",
-      "Verified Starter Supplier Directory",
-      "6 months student portal access",
-    ],
-    consultationCredits: 1,
-    liveClassQuota: 2,
-    sortOrder: 1,
-    isFeatured: false,
-    isActive: true,
-    moduleIds: ["mod-1", "mod-2", "mod-3"],
-  },
-  {
-    id: "pkg-growth",
-    name: "Growth Manufacturing Mastery",
-    slug: "growth-manufacturing-mastery",
-    tagline: "Complete 7-module production, fragrance & wholesale scaling",
-    priceInr: 14999,
-    validityDays: 365,
-    featuresJson: [
-      "All 7 Curriculum Modules (Foundation to Scaling)",
-      "DEP Dilution Lab & Fragrance Blending Masterclasses",
-      "Full Verified Raw Material, Stick & Machine Supplier Directory",
-      "3x 1-on-1 Factory Setup Mentorship Bookings + Live Q&A",
-    ],
-    consultationCredits: 3,
-    liveClassQuota: 8,
-    sortOrder: 2,
-    isFeatured: true,
-    isActive: true,
-    moduleIds: ["mod-1", "mod-2", "mod-3", "mod-4", "mod-5", "mod-6", "mod-7"],
-  },
-  {
-    id: "pkg-turnkey",
-    name: "Complete Turnkey Advisory",
-    slug: "complete-turnkey-advisory",
-    tagline: "Dedicated end-to-end plant launch & custom signature scents",
-    priceInr: 34999,
-    validityDays: 730,
-    featuresJson: [
-      "All 7 Modules + Lifetime Archive Updates (24 Months)",
-      "8x Direct 1-on-1 Sessions with Mr. Ashish Vyas",
-      "Custom Signature Agarbatti Fragrance Formulation Guidance",
-      "Export Documentation & Private-Label Retail Playbook",
-    ],
-    consultationCredits: 8,
-    liveClassQuota: 24,
-    sortOrder: 3,
-    isFeatured: false,
-    isActive: true,
-    moduleIds: ["mod-1", "mod-2", "mod-3", "mod-4", "mod-5", "mod-6", "mod-7"],
-  },
-];
+export const PREVIEW_PACKAGES = SUBSCRIPTION_PACKAGES;
 
 export const PREVIEW_CMS_PAGES: Record<
   string,
@@ -613,9 +354,9 @@ export const PREVIEW_CMS_PAGES: Record<
     },
   },
   contact: {
-    title: "Contact Devashish Perfumery House",
+    title: "Contact & Official Bank Details",
     contentJson: {
-      headline: "Connect with Our Bulk Fragrance & Sample Dispatch Team",
+      headline: "Connect with Our Bulk Fragrance & Advance Payment Desk",
     },
   },
 };

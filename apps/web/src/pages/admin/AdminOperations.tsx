@@ -26,10 +26,24 @@ export function AdminConsultancyPage() {
     packages: Array<{ id: string; name: string; priceInr: number }>;
     modules: Array<{ id: string; moduleNumber: number; title: string }>;
     lessons: Array<{ id: string; title: string }>;
-  }>({ packages: [], modules: [], lessons: [] });
+    suppliers?: Array<{
+      id: string;
+      supplierName: string;
+      category: string;
+      city: string | null;
+      phone: string | null;
+      instagramHandle?: string | null;
+    }>;
+  }>({ packages: [], modules: [], lessons: [], suppliers: [] });
   const [pkgName, setPkgName] = React.useState("");
   const [pkgSlug, setPkgSlug] = React.useState("");
   const [pkgPrice, setPkgPrice] = React.useState("4999");
+  const [vName, setVName] = React.useState("");
+  const [vCity, setVCity] = React.useState("Indore");
+  const [vCategory, setVCategory] = React.useState("Perfume & Attar Suppliers");
+  const [vPhone, setVPhone] = React.useState("");
+  const [vInsta, setVInsta] = React.useState("");
+  const [vSpecialty, setVSpecialty] = React.useState("");
   const [uploadedKey, setUploadedKey] = React.useState("");
 
   const load = React.useCallback(() => {
@@ -126,6 +140,71 @@ export function AdminConsultancyPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Add Verified City Vendor &amp; Social Handle</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <Input
+              placeholder="Vendor / Agency Name"
+              value={vName}
+              onChange={(e) => setVName(e.target.value)}
+            />
+            <Input
+              placeholder="City (e.g. Indore, Bengaluru)"
+              value={vCity}
+              onChange={(e) => setVCity(e.target.value)}
+            />
+            <Input
+              placeholder="Category (e.g. Bamboo Sticks & Charcoal)"
+              value={vCategory}
+              onChange={(e) => setVCategory(e.target.value)}
+            />
+            <Input
+              placeholder="Phone / WhatsApp (+91 ...)"
+              value={vPhone}
+              onChange={(e) => setVPhone(e.target.value)}
+            />
+            <Input
+              placeholder="Instagram Handle (@handle)"
+              value={vInsta}
+              onChange={(e) => setVInsta(e.target.value)}
+            />
+            <Input
+              placeholder="Supply Specialty / MOQ"
+              value={vSpecialty}
+              onChange={(e) => setVSpecialty(e.target.value)}
+            />
+          </div>
+          <Button
+            variant="consultancy"
+            onClick={async () => {
+              await apiFetch("/api/admin/consultancy", {
+                method: "POST",
+                body: JSON.stringify({
+                  entity: "supplier",
+                  supplierName: vName,
+                  city: vCity,
+                  category: vCategory,
+                  phone: vPhone,
+                  whatsappNumber: vPhone,
+                  instagramHandle: vInsta || null,
+                  supplySpecialty: vSpecialty || null,
+                }),
+              });
+              setVName("");
+              setVPhone("");
+              setVInsta("");
+              setVSpecialty("");
+              load();
+            }}
+          >
+            Publish City Vendor
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

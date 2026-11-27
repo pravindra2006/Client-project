@@ -70,11 +70,18 @@ export const productFilterSchema = z.object({
   moq: z.string().trim().max(80).optional().default(""),
   featured: z.enum(["true", "false"]).optional(),
   sort: z
-    .enum(["featured", "name_asc", "name_desc", "newest"])
+    .enum([
+      "featured",
+      "name_asc",
+      "name_desc",
+      "price_asc",
+      "price_desc",
+      "newest",
+    ])
     .optional()
     .default("featured"),
   page: z.coerce.number().int().min(1).max(500).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(50).optional().default(12),
+  limit: z.coerce.number().int().min(1).max(150).optional().default(12),
 });
 
 export type ProductFilterInput = z.infer<typeof productFilterSchema>;

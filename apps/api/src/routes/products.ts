@@ -61,6 +61,10 @@ productsRoutes.get("/", async (c) => {
         list.sort((a, b) => a.name.localeCompare(b.name));
       } else if (filters.sort === "name_desc") {
         list.sort((a, b) => b.name.localeCompare(a.name));
+      } else if (filters.sort === "price_asc") {
+        list.sort((a, b) => (a.priceInr ?? 0) - (b.priceInr ?? 0));
+      } else if (filters.sort === "price_desc") {
+        list.sort((a, b) => (b.priceInr ?? 0) - (a.priceInr ?? 0));
       } else {
         list.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
       }
@@ -172,9 +176,13 @@ productsRoutes.get("/", async (c) => {
         ? [{ name: "asc" }]
         : filters.sort === "name_desc"
           ? [{ name: "desc" }]
-          : filters.sort === "newest"
-            ? [{ createdAt: "desc" }]
-            : [{ isFeatured: "desc" }, { name: "asc" }];
+          : filters.sort === "price_asc"
+            ? [{ priceInr: "asc" }]
+            : filters.sort === "price_desc"
+              ? [{ priceInr: "desc" }]
+              : filters.sort === "newest"
+                ? [{ createdAt: "desc" }]
+                : [{ isFeatured: "desc" }, { name: "asc" }];
 
     const [items, total, facetRows] = await Promise.all([
       prisma.product.findMany({

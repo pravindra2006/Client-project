@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { PackagePlus } from "lucide-react";
 import type { ProductDto } from "@devashish/shared";
-import { Badge, Button, Card, CardContent, CardFooter } from "@/components/ui";
+import { Button, Card, CardContent, CardFooter } from "@/components/ui";
 import { useQuoteBasket } from "@/lib/quote-basket";
 
 export function ProductB2BCard({ product }: { product: ProductDto }) {
@@ -12,8 +12,20 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
     ? product.packagingSizes.join(" / ")
     : "";
 
+  const specs = (product.specificationsJson ?? {}) as Record<string, unknown>;
+  const exclGst =
+    typeof specs.priceExclGst === "number"
+      ? specs.priceExclGst
+      : product.priceInr;
+  const inclGst =
+    typeof specs.priceInclGst === "number"
+      ? specs.priceInclGst
+      : exclGst !== null
+        ? Math.round(Number(exclGst) * 1.18)
+        : null;
+
   return (
-    <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-md">
+    <Card className="group card-hover-lift flex flex-col overflow-hidden">
       <Link
         to={`/products/${product.slug}`}
         className="block aspect-[4/3] w-full bg-champagne-soft overflow-hidden"
@@ -22,49 +34,48 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
           <img
             src={firstImage.url}
             alt={firstImage.alt || product.name}
-            className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+            loading="lazy"
+            decoding="async"
+            width={400}
+            height={300}
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-champagne">
-            {product.fragranceFamily || "B2B Formulation"}
+            {product.fragranceFamily || "B2B Fragrance"}
           </div>
         )}
       </Link>
 
-      <CardContent className="flex-1 p-5 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          {product.fragranceFamily ? (
-            <Badge variant="default">{product.fragranceFamily}</Badge>
-          ) : null}
-          <span className="font-mono text-[11px] text-muted">
-            {product.sku}
-          </span>
-        </div>
+      <CardContent className="flex-1 p-5 space-y-2.5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-champagne">
+          {product.fragranceFamily}
+        </p>
 
         <Link
           to={`/products/${product.slug}`}
-          className="block font-serif text-lg font-semibold text-charcoal hover:text-champagne"
+          className="block font-serif text-xl font-semibold text-charcoal transition-colors group-hover:text-champagne"
         >
           {product.name}
         </Link>
 
-        <div className="space-y-1 text-xs text-muted">
-          {product.moq ? (
-            <p>
-              <strong className="text-charcoal">MOQ:</strong> {product.moq}
-            </p>
-          ) : null}
-          {packaging ? (
-            <p>
-              <strong className="text-charcoal">Packaging:</strong> {packaging}
-            </p>
-          ) : null}
-          {product.showPrice && product.priceInr !== null ? (
-            <p className="font-mono text-sm font-semibold text-champagne pt-1">
-              ₹{Number(product.priceInr).toLocaleString("en-IN")}
-            </p>
-          ) : null}
-        </div>
+        {product.showPrice && exclGst !== null ? (
+          <div className="pt-1 flex items-baseline justify-between gap-2 border-t border-border-subtle">
+            <div>
+              <span className="font-mono text-lg font-bold text-charcoal">
+                ₹{Number(exclGst).toLocaleString("en-IN")}
+              </span>
+              <span className="text-xs text-muted"> / Kg</span>
+            </div>
+            {inclGst !== null ? (
+              <span className="font-mono text-xs text-muted">
+                ₹{Number(inclGst).toLocaleString("en-IN")} incl. GST
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <p className="text-xs text-muted">{product.moq}</p>
+        )}
       </CardContent>
 
       <CardFooter className="p-5 pt-0">

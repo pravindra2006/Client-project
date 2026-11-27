@@ -1,5 +1,10 @@
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { OFFICIAL_COMPANY_IDENTITY } from "../src/lib/rate-list-catalog";
+import {
+  FULL_VENDOR_DIRECTORY,
+  SUBSCRIPTION_PACKAGES,
+} from "../src/lib/vendor-directory";
 
 async function main() {
   const connectionString = process.env.DATABASE_URL;
@@ -13,24 +18,19 @@ async function main() {
   try {
     await prisma.siteSetting.upsert({
       where: { key: "company_identity" },
-      update: {},
+      update: {
+        valueJson: OFFICIAL_COMPANY_IDENTITY as unknown as Record<
+          string,
+          never
+        >,
+      },
       create: {
         key: "company_identity",
         groupName: "company",
-        valueJson: {
-          business_name: "Devashish Perfumery House",
-          established_year: 2002,
-          founder: "Mr. Ashish Vyas",
-          phone: "+91 75668 06680",
-          whatsapp: "+917566806680",
-          primary_email: "info@devashishperfumeryhouse.com",
-          secondary_email: "devashishperfumeryhouse@gmail.com",
-          working_hours: "Monday - Saturday, 10:00 AM - 07:00 PM",
-          palda_address:
-            "14, Udhyog Puri, Nemawar Road, Near Krishna Dharam Kata, Palda, Indore, M.P.",
-          machal_address:
-            "Khasra No. 524, 2/2/2, Gawla Road, Machal, Madhya Pradesh 453001",
-        },
+        valueJson: OFFICIAL_COMPANY_IDENTITY as unknown as Record<
+          string,
+          never
+        >,
       },
     });
 
@@ -259,6 +259,61 @@ async function main() {
           sortOrder: m.moduleNumber,
           isPublished: true,
         },
+      });
+    }
+
+    for (const pkg of SUBSCRIPTION_PACKAGES) {
+      await prisma.package.upsert({
+        where: { slug: pkg.slug },
+        update: {
+          name: pkg.name,
+          tagline: pkg.tagline,
+          priceInr: pkg.priceInr,
+          validityDays: pkg.validityDays,
+          featuresJson: pkg.featuresJson,
+          consultationCredits: pkg.consultationCredits,
+          liveClassQuota: pkg.liveClassQuota,
+          sortOrder: pkg.sortOrder,
+          isFeatured: pkg.isFeatured,
+          isActive: pkg.isActive,
+        },
+        create: {
+          name: pkg.name,
+          slug: pkg.slug,
+          tagline: pkg.tagline,
+          priceInr: pkg.priceInr,
+          validityDays: pkg.validityDays,
+          featuresJson: pkg.featuresJson,
+          consultationCredits: pkg.consultationCredits,
+          liveClassQuota: pkg.liveClassQuota,
+          sortOrder: pkg.sortOrder,
+          isFeatured: pkg.isFeatured,
+          isActive: pkg.isActive,
+        },
+      });
+    }
+
+    const existingSuppliers = await prisma.supplierResource.count();
+    if (existingSuppliers === 0) {
+      await prisma.supplierResource.createMany({
+        data: FULL_VENDOR_DIRECTORY.map((v) => ({
+          supplierName: v.supplierName,
+          category: v.category,
+          city: v.city,
+          state: v.state,
+          contactPerson: v.contactPerson,
+          phone: v.phone,
+          whatsappNumber: v.whatsappNumber,
+          email: v.email,
+          instagramHandle: v.instagramHandle,
+          youtubeHandle: v.youtubeHandle,
+          websiteUrl: v.websiteUrl,
+          supplySpecialty: v.supplySpecialty,
+          moqNotes: v.moqNotes,
+          rating: v.rating ?? 4.8,
+          isVerified: v.isVerified,
+          isActive: true,
+        })),
       });
     }
   } finally {

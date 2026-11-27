@@ -9,20 +9,28 @@ import {
   useParams,
 } from "react-router-dom";
 import {
+  AtSign,
   BookOpen,
   CalendarClock,
   CheckCircle2,
   CreditCard,
   Download,
+  ExternalLink,
   LayoutDashboard,
   Lock,
   LogOut,
+  MapPin,
+  MessageCircle,
+  Phone,
   PlayCircle,
+  Search,
   ShieldAlert,
   ShieldCheck,
   Truck,
   Video,
+  Youtube,
 } from "lucide-react";
+import { toCsv, type VendorDirectoryItemDto } from "@devashish/shared";
 import {
   Badge,
   Button,
@@ -111,28 +119,28 @@ export function StudentDashboardLayout() {
   const navLinks = [
     {
       href: "/consultancy/dashboard",
-      label: "Overview",
+      label: "Subscription Overview",
       icon: LayoutDashboard,
     },
     {
+      href: "/consultancy/dashboard/suppliers",
+      label: "City Vendor Directory",
+      icon: Truck,
+    },
+    {
       href: "/consultancy/dashboard/learning",
-      label: "Learning Modules",
+      label: "Business Blueprints",
       icon: BookOpen,
     },
     {
       href: "/consultancy/dashboard/classes",
-      label: "Live Classes",
+      label: "Live Q&A Sessions",
       icon: Video,
     },
     {
       href: "/consultancy/dashboard/bookings",
-      label: "1-on-1 Bookings",
+      label: "1-on-1 Advisory Calls",
       icon: CalendarClock,
-    },
-    {
-      href: "/consultancy/dashboard/suppliers",
-      label: "Supplier Directory",
-      icon: Truck,
     },
     {
       href: "/consultancy/dashboard/downloads",
@@ -141,7 +149,7 @@ export function StudentDashboardLayout() {
     },
     {
       href: "/consultancy/dashboard/payments",
-      label: "Payments",
+      label: "Subscription Billing",
       icon: CreditCard,
     },
   ];
@@ -237,11 +245,13 @@ function LockedGate({ title }: { title: string }) {
         </Badge>
         <h2 className="font-serif text-2xl font-semibold">{title}</h2>
         <p className="text-sm text-charcoal/80">
-          Complete a consultancy package payment via Razorpay to unlock lessons,
-          60s signed PDF/video downloads, supplier contacts, and live classes.
+          Subscribe via Razorpay to unlock city-wise verified top vendors
+          (Perfumes, Bamboo Sticks, Premix, Packaging, Machinery), direct
+          WhatsApp &amp; phone contacts, official Instagram/YouTube handles, and
+          1-on-1 business advisory calls.
         </p>
         <Button asChild variant="consultancy" size="lg">
-          <Link to="/consultancy/packages">Unlock via Package Payment</Link>
+          <Link to="/consultancy/packages">Unlock via Subscription Plan</Link>
         </Button>
       </CardContent>
     </Card>
@@ -251,7 +261,9 @@ function LockedGate({ title }: { title: string }) {
 export function StudentOverviewPage() {
   const { me } = useOutletContext<{ me: StudentMeData }>();
   if (!me.unlocked)
-    return <LockedGate title="Unlock Your Consultancy Portal" />;
+    return (
+      <LockedGate title="Subscribe to Unlock City Vendors &amp; Social Handles" />
+    );
 
   const pct =
     me.totalLessons > 0
@@ -260,27 +272,45 @@ export function StudentOverviewPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-serif text-3xl font-semibold">Learning Overview</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-indigo">
+            Active Subscription
+          </p>
+          <h1 className="font-serif text-3xl font-semibold">
+            Subscriber Directory Overview
+          </h1>
+        </div>
+        <Button asChild variant="consultancy">
+          <Link to="/consultancy/dashboard/suppliers">
+            Open City Vendor Directory
+          </Link>
+        </Button>
+      </div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <Card>
+        <Card className="card-hover-lift">
           <CardContent className="p-5">
-            <p className="text-xs uppercase text-muted">Course Progress</p>
+            <p className="text-xs uppercase text-muted">Blueprints Completed</p>
             <p className="font-mono text-2xl font-bold">{pct}%</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="card-hover-lift">
           <CardContent className="p-5">
-            <p className="text-xs uppercase text-muted">Access Expiry</p>
+            <p className="text-xs uppercase text-muted">
+              Subscription Validity
+            </p>
             <p className="font-mono text-lg font-bold">
               {me.earliestExpiry
                 ? new Date(me.earliestExpiry).toLocaleDateString("en-IN")
-                : "Lifetime"}
+                : "Active"}
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="card-hover-lift">
           <CardContent className="p-5">
-            <p className="text-xs uppercase text-muted">1-on-1 Credits</p>
+            <p className="text-xs uppercase text-muted">
+              1-on-1 Advisory Credits
+            </p>
             <p className="font-mono text-2xl font-bold">
               {me.totalConsultationCredits}
             </p>
@@ -627,52 +657,265 @@ export function StudentBookingsPage() {
 
 export function StudentSuppliersPage() {
   const { me } = useOutletContext<{ me: StudentMeData }>();
-  const [suppliers, setSuppliers] = React.useState<
-    Array<{
-      id: string;
-      supplierName: string;
-      category: string;
-      city: string | null;
-      phone: string | null;
-    }>
-  >([]);
+  const [suppliers, setSuppliers] = React.useState<VendorDirectoryItemDto[]>(
+    [],
+  );
+  const [cityFilter, setCityFilter] = React.useState("");
+  const [categoryFilter, setCategoryFilter] = React.useState("");
+  const [search, setSearch] = React.useState("");
 
   React.useEffect(() => {
     if (!me.unlocked) return;
-    apiFetch<{ suppliers: typeof suppliers }>("/api/lms/suppliers")
+    apiFetch<{ suppliers: VendorDirectoryItemDto[] }>("/api/lms/suppliers")
       .then((res) => setSuppliers(res.data.suppliers))
       .catch(() => {});
   }, [me.unlocked]);
 
-  if (!me.unlocked) return <LockedGate title="Supplier Directory Locked" />;
+  if (!me.unlocked) {
+    return (
+      <LockedGate title="City-Wise Top Vendor Directory & Social Handles Locked" />
+    );
+  }
+
+  const cities = Array.from(
+    new Set(
+      suppliers.map((s) => s.city).filter((x): x is string => Boolean(x)),
+    ),
+  ).sort();
+  const categories = Array.from(
+    new Set(suppliers.map((s) => s.category)),
+  ).sort();
+
+  const filtered = suppliers.filter((s) => {
+    if (cityFilter && s.city !== cityFilter) return false;
+    if (categoryFilter && s.category !== categoryFilter) return false;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      return (
+        s.supplierName.toLowerCase().includes(q) ||
+        (s.city ?? "").toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q) ||
+        (s.supplySpecialty ?? "").toLowerCase().includes(q) ||
+        (s.instagramHandle ?? "").toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  function downloadCsv() {
+    const csv = toCsv(
+      [
+        "Vendor Name",
+        "Category",
+        "City",
+        "State",
+        "Contact Person",
+        "Phone",
+        "WhatsApp",
+        "Instagram",
+        "YouTube",
+        "Website",
+        "Specialty",
+        "MOQ & Notes",
+      ],
+      filtered.map((v) => [
+        v.supplierName,
+        v.category,
+        v.city,
+        v.state,
+        v.contactPerson,
+        v.phone,
+        v.whatsappNumber,
+        v.instagramHandle,
+        v.youtubeHandle,
+        v.websiteUrl,
+        v.supplySpecialty,
+        v.moqNotes,
+      ]),
+    );
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "devashish-verified-vendors.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-3xl font-semibold">
-        Protected Supplier Directory
-      </h1>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Supplier</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>City</TableHead>
-            <TableHead>Phone</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {suppliers.map((s) => (
-            <TableRow key={s.id}>
-              <TableCell className="font-semibold">{s.supplierName}</TableCell>
-              <TableCell>{s.category}</TableCell>
-              <TableCell>{s.city ?? "-"}</TableCell>
-              <TableCell className="font-mono text-xs">
-                {s.phone ?? "-"}
-              </TableCell>
-            </TableRow>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-indigo">
+            Unlocked Subscriber Access
+          </p>
+          <h1 className="font-serif text-3xl font-semibold">
+            City-Wise Verified Vendors &amp; Social Handles
+          </h1>
+        </div>
+        <Button variant="outline" size="sm" onClick={downloadCsv}>
+          <Download className="h-4 w-4" />
+          Export Directory CSV ({filtered.length})
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-border-subtle bg-surface p-4 md:grid-cols-3">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search vendor, city, or @handle..."
+            className="pl-9"
+          />
+        </div>
+        <select
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+          className="h-10 rounded-md border border-border-strong bg-surface px-3 text-sm"
+        >
+          <option value="">All Cities ({cities.length})</option>
+          {cities.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
           ))}
-        </TableBody>
-      </Table>
+        </select>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          className="h-10 rounded-md border border-border-strong bg-surface px-3 text-sm"
+        >
+          <option value="">
+            All Business Categories ({categories.length})
+          </option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No verified vendors match this filter"
+          description="Try selecting All Cities or clearing search."
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {filtered.map((s) => {
+            const igHandle = s.instagramHandle?.replace(/^@/, "");
+            const ytHandle = s.youtubeHandle?.replace(/^@/, "");
+            const waClean = (s.whatsappNumber || s.phone || "").replace(
+              /\D/g,
+              "",
+            );
+            return (
+              <Card key={s.id} className="card-hover-lift bg-surface">
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant="indigo">
+                      <MapPin className="h-3 w-3" />
+                      {s.city ?? "India"}
+                      {s.state ? `, ${s.state}` : ""}
+                    </Badge>
+                    <Badge variant="success">
+                      <ShieldCheck className="h-3 w-3" />
+                      Verified Vendor
+                    </Badge>
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-champagne">
+                      {s.category}
+                    </p>
+                    <h2 className="font-serif text-xl font-semibold text-charcoal">
+                      {s.supplierName}
+                    </h2>
+                    {s.contactPerson ? (
+                      <p className="text-xs text-muted">
+                        Contact: <strong>{s.contactPerson}</strong>
+                      </p>
+                    ) : null}
+                  </div>
+
+                  {s.supplySpecialty ? (
+                    <p className="text-xs text-charcoal leading-relaxed">
+                      {s.supplySpecialty}
+                    </p>
+                  ) : null}
+
+                  {s.moqNotes ? (
+                    <p className="rounded bg-ivory px-2.5 py-1.5 font-mono text-[11px] text-muted">
+                      {s.moqNotes}
+                    </p>
+                  ) : null}
+
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-border-subtle">
+                    {s.phone ? (
+                      <Button asChild variant="outline" size="sm">
+                        <a href={`tel:${s.phone}`}>
+                          <Phone className="h-3.5 w-3.5 text-indigo" />
+                          {s.phone}
+                        </a>
+                      </Button>
+                    ) : null}
+                    {waClean ? (
+                      <Button asChild variant="consultancy" size="sm">
+                        <a
+                          href={`https://wa.me/${waClean}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          WhatsApp
+                        </a>
+                      </Button>
+                    ) : null}
+                    {igHandle ? (
+                      <Button asChild variant="outline" size="sm">
+                        <a
+                          href={`https://instagram.com/${igHandle}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <AtSign className="h-3.5 w-3.5 text-champagne" />
+                          {igHandle}
+                        </a>
+                      </Button>
+                    ) : null}
+                    {ytHandle ? (
+                      <Button asChild variant="outline" size="sm">
+                        <a
+                          href={`https://youtube.com/@${ytHandle}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Youtube className="h-3.5 w-3.5 text-locked" />@
+                          {ytHandle}
+                        </a>
+                      </Button>
+                    ) : null}
+                    {s.websiteUrl ? (
+                      <Button asChild variant="ghost" size="sm">
+                        <a
+                          href={s.websiteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Website
+                        </a>
+                      </Button>
+                    ) : null}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -435,23 +435,29 @@ model LessonResource {
 }
 
 model SupplierResource {
-  id            String   @id @default(uuid()) @db.Uuid
-  moduleId      String?  @map("module_id") @db.Uuid
-  module        Module?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
-  supplierName  String   @map("supplier_name")
-  category      String
-  city          String?
-  state         String?
-  contactPerson String?  @map("contact_person")
-  phone         String?
-  email         String?
-  moqNotes      String?  @map("moq_notes")
-  isVerified    Boolean  @default(true) @map("is_verified")
-  isActive      Boolean  @default(true) @map("is_active")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid()) @db.Uuid
+  moduleId        String?  @map("module_id") @db.Uuid
+  module          Module?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  supplierName    String   @map("supplier_name")
+  category        String
+  city            String?
+  state           String?
+  contactPerson   String?  @map("contact_person")
+  phone           String?
+  whatsappNumber  String?  @map("whatsapp_number")
+  email           String?
+  instagramHandle String?  @map("instagram_handle")
+  youtubeHandle   String?  @map("youtube_handle")
+  websiteUrl      String?  @map("website_url")
+  supplySpecialty String?  @map("supply_specialty")
+  moqNotes        String?  @map("moq_notes")
+  rating          Float?   @default(4.8)
+  isVerified      Boolean  @default(true) @map("is_verified")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
-  @@index([isActive, category])
+  @@index([isActive, city, category])
   @@map("supplier_resources")
 }
 

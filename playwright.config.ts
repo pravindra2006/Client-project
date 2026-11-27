@@ -8,7 +8,10 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "list",
   use: {
-    baseURL: process.env.VITE_SITE_URL ?? "http://localhost:5173",
+    baseURL:
+      process.env.PLAYWRIGHT_BASE_URL ??
+      process.env.VITE_SITE_URL ??
+      "http://localhost:8787",
     trace: "on-first-retry",
   },
   projects: [

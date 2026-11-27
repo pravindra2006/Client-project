@@ -39,6 +39,13 @@ export interface CompanyIdentitySettings {
   palda_address?: string;
   machal_address?: string;
   logo_url?: string;
+  bank_account_name?: string;
+  bank_name?: string;
+  bank_account_number?: string;
+  bank_ifsc?: string;
+  upi_number?: string;
+  upi_apps?: string;
+  terms_conditions?: string[];
 }
 
 export interface NavigationItemDto {
@@ -131,4 +138,34 @@ export interface PackageDto {
   isFeatured: boolean;
   isActive: boolean;
   moduleIds?: string[];
+}
+
+export interface VendorTeaserDto {
+  id: string;
+  city: string;
+  state: string;
+  category: string;
+  specialtySummary: string;
+  lockedPhonePreview: string;
+  lockedSocialPreview: string;
+  isVerified: boolean;
+}
+
+export interface VendorDirectoryItemDto {
+  id: string;
+  supplierName: string;
+  category: string;
+  city: string | null;
+  state: string | null;
+  contactPerson: string | null;
+  phone: string | null;
+  whatsappNumber: string | null;
+  email: string | null;
+  instagramHandle: string | null;
+  youtubeHandle: string | null;
+  websiteUrl: string | null;
+  supplySpecialty: string | null;
+  moqNotes: string | null;
+  rating: number | null;
+  isVerified: boolean;
 }

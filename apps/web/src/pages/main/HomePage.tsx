@@ -18,6 +18,7 @@ import {
   type TestimonialDto,
 } from "@devashish/shared";
 import { ProductB2BCard } from "@/components/main/product-card";
+import { BankDetailsCard } from "@/components/main/bank-details-card";
 import {
   Badge,
   Button,
@@ -135,42 +136,95 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="relative overflow-hidden border-b border-border-subtle bg-charcoal text-surface min-h-[540px] flex items-center"
+                className="relative overflow-hidden border-b border-border-subtle bg-charcoal text-surface py-16 lg:py-24"
               >
-                <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-                  <div className="max-w-3xl space-y-6">
-                    {str("eyebrow") ? (
-                      <Badge variant="champagne">{str("eyebrow")}</Badge>
-                    ) : null}
-                    <h1 className="font-serif text-4xl font-semibold leading-tight text-surface sm:text-5xl lg:text-6xl">
-                      {str("headline") ?? section.title}
-                    </h1>
-                    {str("subheadline") ? (
-                      <p className="text-base text-surface/85 sm:text-lg leading-relaxed">
-                        {str("subheadline")}
-                      </p>
-                    ) : null}
-                    <div className="flex flex-wrap gap-4 pt-2">
-                      {str("primary_cta_label") ? (
-                        <Button asChild variant="primary" size="lg">
-                          <Link to={str("primary_cta_href") ?? "/products"}>
-                            {str("primary_cta_label")}
-                            <ArrowRight className="h-4 w-4" />
-                          </Link>
-                        </Button>
+                <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+                    <div className="lg:col-span-7 space-y-6">
+                      {str("eyebrow") ? (
+                        <Badge variant="champagne">{str("eyebrow")}</Badge>
                       ) : null}
-                      {str("secondary_cta_label") ? (
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="lg"
-                          className="border-surface/40 bg-transparent text-surface hover:bg-surface hover:text-charcoal"
+                      <h1 className="font-serif text-4xl font-semibold leading-tight text-surface sm:text-5xl lg:text-6xl">
+                        {str("headline") ?? section.title}
+                      </h1>
+                      {str("subheadline") ? (
+                        <p className="max-w-2xl text-base text-surface/85 sm:text-lg leading-relaxed">
+                          {str("subheadline")}
+                        </p>
+                      ) : null}
+                      <div className="flex flex-wrap gap-4 pt-2">
+                        {str("primary_cta_label") ? (
+                          <Button asChild variant="primary" size="lg">
+                            <Link to={str("primary_cta_href") ?? "/products"}>
+                              {str("primary_cta_label")}
+                              <ArrowRight className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                        ) : null}
+                        {str("secondary_cta_label") ? (
+                          <Button
+                            asChild
+                            variant="outline"
+                            size="lg"
+                            className="border-surface/40 bg-transparent text-surface hover:bg-surface hover:text-charcoal"
+                          >
+                            <Link to={str("secondary_cta_href") ?? "/enquiry"}>
+                              {str("secondary_cta_label")}
+                            </Link>
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5">
+                      <div className="card-hover-lift rounded-2xl border border-champagne/40 bg-surface/5 p-7 backdrop-blur-xs space-y-5">
+                        <div className="flex items-center justify-between border-b border-surface/15 pb-3">
+                          <span className="text-xs font-semibold uppercase tracking-widest text-champagne-soft">
+                            Direct B2B Supply
+                          </span>
+                          <Badge variant="champagne">MOQ 5 Kg</Badge>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wider text-surface/65">
+                              Rate-Listed Scents
+                            </p>
+                            <p className="font-serif text-3xl font-semibold text-surface">
+                              107+
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[11px] uppercase tracking-wider text-surface/65">
+                              Starting From
+                            </p>
+                            <p className="font-serif text-3xl font-semibold text-champagne-soft">
+                              ₹650/Kg
+                            </p>
+                          </div>
+                        </div>
+                        <div className="rounded-lg border border-surface/15 bg-charcoal/60 p-4 space-y-1 text-xs">
+                          <p className="text-champagne-soft font-semibold">
+                            {data.identity.bank_name ??
+                              "HDFC Bank Ltd, Annpurna Road, Indore"}
+                          </p>
+                          <p className="font-mono text-surface">
+                            A/C{" "}
+                            {data.identity.bank_account_number ??
+                              "17717610000257"}{" "}
+                            &bull; {data.identity.bank_ifsc ?? "HDFC0001771"}
+                          </p>
+                          <p className="text-surface/75">
+                            UPI / PhonePe:{" "}
+                            {data.identity.upi_number ?? "98275-08826"}
+                          </p>
+                        </div>
+                        <Link
+                          to="/products?view=ratelist"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-champagne-soft hover:underline"
                         >
-                          <Link to={str("secondary_cta_href") ?? "/enquiry"}>
-                            {str("secondary_cta_label")}
-                          </Link>
-                        </Button>
-                      ) : null}
+                          Open Complete 107-Item Rate List &rarr;
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -245,16 +299,29 @@ export function HomePage() {
                         <Link
                           key={cat.id}
                           to={`/products?category=${encodeURIComponent(cat.slug)}`}
-                          className="rounded-lg border border-border-subtle bg-ivory p-6 hover:border-champagne"
+                          className="group card-hover-lift overflow-hidden rounded-lg border border-border-subtle bg-ivory"
                         >
-                          <h3 className="font-serif text-xl font-semibold">
-                            {cat.name}
-                          </h3>
-                          {cat.description ? (
-                            <p className="mt-2 text-sm text-muted line-clamp-2">
-                              {cat.description}
-                            </p>
+                          {cat.imageUrl ? (
+                            <div className="aspect-[16/9] w-full overflow-hidden bg-champagne-soft">
+                              <img
+                                src={cat.imageUrl}
+                                alt={cat.altText || cat.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                            </div>
                           ) : null}
+                          <div className="p-5">
+                            <h3 className="font-serif text-xl font-semibold transition-colors group-hover:text-champagne">
+                              {cat.name}
+                            </h3>
+                            {cat.description ? (
+                              <p className="mt-2 text-sm text-muted line-clamp-2">
+                                {cat.description}
+                              </p>
+                            ) : null}
+                          </div>
                         </Link>
                       ))}
                   </div>
@@ -279,7 +346,7 @@ export function HomePage() {
                       <Link
                         key={idx}
                         to={`/products?industry=${encodeURIComponent(label)}`}
-                        className="flex items-center gap-3 rounded-lg border border-border-subtle bg-surface p-4 hover:border-champagne"
+                        className="card-hover-lift flex items-center gap-3 rounded-lg border border-border-subtle bg-surface p-4"
                       >
                         <CheckCircle2 className="h-5 w-5 text-champagne shrink-0" />
                         <span className="text-sm font-semibold">{label}</span>
@@ -309,7 +376,7 @@ export function HomePage() {
                         raw && typeof raw === "object" ? raw : {}
                       ) as Record<string, unknown>;
                       return (
-                        <Card key={idx}>
+                        <Card key={idx} className="card-hover-lift">
                           <CardContent className="p-6 space-y-2">
                             <span className="font-mono text-xs font-semibold text-champagne">
                               STAGE 0
@@ -374,7 +441,7 @@ export function HomePage() {
                   {data.testimonials.length > 0 ? (
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                       {data.testimonials.map((t) => (
-                        <Card key={t.id} className="bg-ivory">
+                        <Card key={t.id} className="card-hover-lift bg-ivory">
                           <CardContent className="p-6 space-y-3">
                             <div className="flex gap-1 text-champagne">
                               {Array.from({ length: t.rating }).map(
@@ -395,6 +462,9 @@ export function HomePage() {
                       ))}
                     </div>
                   ) : null}
+                  <div className="pt-4">
+                    <BankDetailsCard identity={data.identity} />
+                  </div>
                 </div>
               </section>
             );

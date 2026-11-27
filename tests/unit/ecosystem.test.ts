@@ -167,6 +167,17 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
     const pkgs = await app.request("/api/packages", {}, {});
     expect(pkgs.status).toBe(200);
 
+    const previewPkgs = await app.request(
+      "/api/packages",
+      {},
+      { LOCAL_PREVIEW_MODE: "true" },
+    );
+    expect(previewPkgs.status).toBe(200);
+    const previewPkgsText = await previewPkgs.text();
+    expect(previewPkgsText).toContain("All-India Vendor Directory Pro");
+    expect(previewPkgsText).toContain("•••••");
+    expect(previewPkgsText).not.toContain("@devashishperfumery");
+
     const spam = await app.request(
       "/api/enquiries",
       {
@@ -190,6 +201,9 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
 
     const lms = await app.request("/api/lms/modules", {}, {});
     expect(lms.status).toBe(401);
+
+    const suppliers = await app.request("/api/lms/suppliers", {}, {});
+    expect(suppliers.status).toBe(401);
 
     const admin = await app.request("/api/admin/overview", {}, {});
     expect(admin.status).toBe(401);
