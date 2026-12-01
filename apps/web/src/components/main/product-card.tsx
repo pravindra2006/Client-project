@@ -28,7 +28,7 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
     <Card className="group card-hover-lift flex flex-col overflow-hidden">
       <Link
         to={`/products/${product.slug}`}
-        className="block aspect-[4/3] w-full bg-champagne-soft overflow-hidden"
+        className="flex aspect-square w-full items-center justify-center bg-[#FAF6EF] p-2 overflow-hidden"
       >
         {firstImage?.url ? (
           <img
@@ -37,8 +37,8 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
             loading="lazy"
             decoding="async"
             width={400}
-            height={300}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+            height={400}
+            className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-champagne">

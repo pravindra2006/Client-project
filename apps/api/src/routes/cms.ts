@@ -1,37 +1,21 @@
 import { Hono } from "hono";
 import type { WorkerBindings } from "../env";
 import { getDbClientFromEnv } from "../lib/guards";
-import {
-  PREVIEW_CATEGORIES,
-  PREVIEW_CMS_PAGES,
-  PREVIEW_GALLERY,
-  PREVIEW_IDENTITY,
-  PREVIEW_NAV,
-  PREVIEW_PRODUCTS,
-  PREVIEW_SECTIONS,
-  PREVIEW_TESTIMONIALS,
-} from "../lib/preview-data";
+import { getPreviewPrismaClient } from "../lib/preview-admin";
 import { jsonError, jsonSuccess } from "../lib/response";
+import { DEFAULT_CONSULTANCY_CONFIG } from "../lib/vendor-directory";
 
 export const cmsRoutes = new Hono<{ Bindings: WorkerBindings }>();
 
 cmsRoutes.get("/shell", async (c) => {
-  const prisma = getDbClientFromEnv(c.env);
+  const realPrisma = getDbClientFromEnv(c.env);
+  const previewMode = !realPrisma && c.env.LOCAL_PREVIEW_MODE === "true";
+  const prisma = realPrisma ?? (previewMode ? getPreviewPrismaClient() : null);
   if (!prisma) {
-    if (c.env.LOCAL_PREVIEW_MODE === "true") {
-      return jsonSuccess(c, {
-        configured: true,
-        previewMode: true,
-        identity: PREVIEW_IDENTITY,
-        mainNav: PREVIEW_NAV.filter((n) => n.vertical === "main"),
-        footerNav: PREVIEW_NAV.filter((n) => n.vertical === "footer"),
-        consultancyNav: PREVIEW_NAV.filter((n) => n.vertical === "consultancy"),
-        categories: PREVIEW_CATEGORIES,
-      });
-    }
     return jsonSuccess(c, {
       configured: false,
       identity: {},
+      consultancyConfig: {},
       mainNav: [],
       footerNav: [],
       consultancyNav: [],
@@ -40,21 +24,28 @@ cmsRoutes.get("/shell", async (c) => {
   }
 
   try {
-    const [identityRow, navItems, categories] = await Promise.all([
-      prisma.siteSetting.findUnique({ where: { key: "company_identity" } }),
-      prisma.navigationItem.findMany({
-        where: { isVisible: true },
-        orderBy: { sortOrder: "asc" },
-      }),
-      prisma.category.findMany({
-        where: { isActive: true },
-        orderBy: { sortOrder: "asc" },
-      }),
-    ]);
+    const [identityRow, consultancyRow, navItems, categories] =
+      await Promise.all([
+        prisma.siteSetting.findUnique({ where: { key: "company_identity" } }),
+        prisma.siteSetting.findUnique({ where: { key: "consultancy_config" } }),
+        prisma.navigationItem.findMany({
+          where: { isVisible: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.category.findMany({
+          where: { isActive: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+      ]);
 
     return jsonSuccess(c, {
       configured: true,
+      previewMode,
       identity: identityRow?.valueJson ?? {},
+      consultancyConfig: {
+        ...DEFAULT_CONSULTANCY_CONFIG,
+        ...((consultancyRow?.valueJson as Record<string, unknown>) ?? {}),
+      },
       mainNav: navItems.filter((n) => n.vertical === "main"),
       footerNav: navItems.filter((n) => n.vertical === "footer"),
       consultancyNav: navItems.filter((n) => n.vertical === "consultancy"),
@@ -71,34 +62,10 @@ cmsRoutes.get("/shell", async (c) => {
 });
 
 cmsRoutes.get("/home", async (c) => {
-  const prisma = getDbClientFromEnv(c.env);
+  const realPrisma = getDbClientFromEnv(c.env);
+  const previewMode = !realPrisma && c.env.LOCAL_PREVIEW_MODE === "true";
+  const prisma = realPrisma ?? (previewMode ? getPreviewPrismaClient() : null);
   if (!prisma) {
-    if (c.env.LOCAL_PREVIEW_MODE === "true") {
-      const featured = PREVIEW_PRODUCTS.filter((p) => p.isFeatured);
-      return jsonSuccess(
-        c,
-        {
-          configured: true,
-          previewMode: true,
-          identity: PREVIEW_IDENTITY,
-          mainNav: PREVIEW_NAV.filter((n) => n.vertical === "main"),
-          footerNav: PREVIEW_NAV.filter((n) => n.vertical === "footer"),
-          categories: PREVIEW_CATEGORIES,
-          sections: PREVIEW_SECTIONS,
-          featuredProducts: featured,
-          galleryItems: PREVIEW_GALLERY,
-          testimonials: PREVIEW_TESTIMONIALS,
-        },
-        {
-          meta: {
-            configured: true,
-            previewMode: true,
-            sectionCount: PREVIEW_SECTIONS.length,
-            featuredProductCount: featured.length,
-          },
-        },
-      );
-    }
     return jsonSuccess(
       c,
       {
@@ -160,6 +127,7 @@ cmsRoutes.get("/home", async (c) => {
       c,
       {
         configured: true,
+        previewMode,
         identity: identityRow?.valueJson ?? {},
         mainNav: navItems.filter((n) => n.vertical === "main"),
         footerNav: navItems.filter((n) => n.vertical === "footer"),
@@ -172,6 +140,7 @@ cmsRoutes.get("/home", async (c) => {
       {
         meta: {
           configured: true,
+          previewMode,
           sectionCount: sections.length,
           featuredProductCount: featuredProducts.length,
         },
@@ -189,21 +158,10 @@ cmsRoutes.get("/home", async (c) => {
 
 cmsRoutes.get("/page/:slug", async (c) => {
   const slug = c.req.param("slug");
-  const prisma = getDbClientFromEnv(c.env);
+  const realPrisma = getDbClientFromEnv(c.env);
+  const previewMode = !realPrisma && c.env.LOCAL_PREVIEW_MODE === "true";
+  const prisma = realPrisma ?? (previewMode ? getPreviewPrismaClient() : null);
   if (!prisma) {
-    if (c.env.LOCAL_PREVIEW_MODE === "true") {
-      const sectionKey = slug === "manufacturing" ? "manufacturing_qc" : slug;
-      return jsonSuccess(c, {
-        configured: true,
-        previewMode: true,
-        page: PREVIEW_CMS_PAGES[slug] ?? null,
-        section:
-          PREVIEW_SECTIONS.find((s) => s.sectionKey === sectionKey) ?? null,
-        identity: PREVIEW_IDENTITY,
-        galleryItems: PREVIEW_GALLERY,
-        testimonials: PREVIEW_TESTIMONIALS,
-      });
-    }
     return jsonSuccess(c, {
       configured: false,
       page: null,
@@ -234,6 +192,7 @@ cmsRoutes.get("/page/:slug", async (c) => {
 
   return jsonSuccess(c, {
     configured: true,
+    previewMode,
     page,
     section,
     identity: identityRow?.valueJson ?? {},

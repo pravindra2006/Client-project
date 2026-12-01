@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { WorkerBindings } from "../env";
 import { getActiveEnrollmentAccess, getDbClientFromEnv } from "../lib/guards";
+import { getPreviewMediaObject } from "../lib/preview-admin";
 import { verifySignedR2Token } from "../lib/r2-signed-url";
 import { jsonError } from "../lib/response";
 
@@ -74,6 +75,18 @@ storageRoutes.get("/private/stream", async (c) => {
 storageRoutes.get("/public/:key{.+}", async (c) => {
   const key = c.req.param("key");
   if (!c.env.R2_PUBLIC) {
+    if (!c.env.DATABASE_URL && c.env.LOCAL_PREVIEW_MODE === "true") {
+      const mem = getPreviewMediaObject(key);
+      if (mem) {
+        return new Response(mem.body, {
+          status: 200,
+          headers: {
+            "Content-Type": mem.contentType,
+            "Cache-Control": "public, max-age=86400",
+          },
+        });
+      }
+    }
     return jsonError(
       c,
       "PUBLIC_BUCKET_NOT_CONFIGURED",

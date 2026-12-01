@@ -2,7 +2,7 @@ import * as React from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GraduationCap, Lock } from "lucide-react";
+import { Briefcase, Lock } from "lucide-react";
 import {
   loginSchema,
   registerSchema,
@@ -52,12 +52,20 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
 
   async function onLogin(values: LoginInput) {
     setServerError(null);
-    const { error } = await authClient.signIn.email({
+    const { data, error } = await authClient.signIn.email({
       email: values.email,
       password: values.password,
     });
     if (error) {
       setServerError(error.message ?? "Sign in failed.");
+      return;
+    }
+    const role = (data?.user as { role?: string } | undefined)?.role;
+    if (
+      !searchParams.get("next") &&
+      (role === "admin" || role === "super_admin")
+    ) {
+      navigate("/admin");
       return;
     }
     navigate(safeNext);
@@ -83,26 +91,48 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-ivory px-4 py-12 flex items-center justify-center">
       <Card className="w-full max-w-md">
-        <CardHeader className="space-y-2 border-b border-border-subtle bg-champagne-soft/40">
+        <CardHeader className="space-y-3 border-b border-border-subtle bg-champagne-soft/40">
           <div className="flex items-center justify-between">
             <Badge variant="indigo">
-              <GraduationCap className="h-3.5 w-3.5" />
-              Consultancy Portal
+              <Briefcase className="h-3.5 w-3.5" />
+              B2B Partner Account
             </Badge>
             <Badge variant="outline">
               <Lock className="h-3 w-3" />
-              Better Auth
+              Secure Access
             </Badge>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 rounded-md bg-surface/80 p-1 border border-border-subtle">
+            <Link
+              to="/login"
+              className={`rounded px-3 py-1.5 text-center text-xs font-semibold transition-colors ${
+                mode === "login"
+                  ? "bg-charcoal text-surface"
+                  : "text-muted hover:text-charcoal"
+              }`}
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/register"
+              className={`rounded px-3 py-1.5 text-center text-xs font-semibold transition-colors ${
+                mode === "register"
+                  ? "bg-charcoal text-surface"
+                  : "text-muted hover:text-charcoal"
+              }`}
+            >
+              Create Account (Sign Up)
+            </Link>
           </div>
           <CardTitle className="text-2xl">
             {mode === "login"
-              ? "Student Portal Sign In"
-              : "Create Student Account"}
+              ? "B2B Partner Sign In"
+              : "Create B2B Partner Account"}
           </CardTitle>
           <CardDescription>
             {mode === "login"
-              ? "Sign in to access your enrolled modules, supplier directory, and live classes."
-              : "Register to enroll in a consultancy package via Razorpay."}
+              ? "Sign in with your business or administrator credentials to access your account and vendor directory."
+              : "Register your business account to unlock city-wise verified vendor directories and B2B consultancy."}
           </CardDescription>
         </CardHeader>
 
@@ -152,7 +182,7 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
                 className="w-full"
                 isLoading={loginForm.formState.isSubmitting}
               >
-                Sign In to Consultancy
+                Sign In
               </Button>
             </form>
           ) : (
@@ -236,7 +266,7 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
                 className="w-full"
                 isLoading={registerForm.formState.isSubmitting}
               >
-                Create Student Account
+                Create Business Account
               </Button>
             </form>
           )}
@@ -245,14 +275,14 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
         <CardFooter className="border-t border-border-subtle pt-4 justify-center text-xs text-muted">
           {mode === "login" ? (
             <Link
-              to={`/consultancy/register?next=${encodeURIComponent(safeNext)}`}
+              to={`/register?next=${encodeURIComponent(safeNext)}`}
               className="font-semibold text-indigo hover:underline"
             >
-              New student? Create Account
+              New B2B partner? Create Business Account
             </Link>
           ) : (
             <Link
-              to={`/consultancy/login?next=${encodeURIComponent(safeNext)}`}
+              to={`/login?next=${encodeURIComponent(safeNext)}`}
               className="font-semibold text-indigo hover:underline"
             >
               Already registered? Sign In

@@ -3,6 +3,8 @@ import type { R2Bucket } from "@cloudflare/workers-types";
 export interface WorkerBindings {
   DATABASE_URL?: string;
   LOCAL_PREVIEW_MODE?: string;
+  PREVIEW_ADMIN_EMAIL?: string;
+  PREVIEW_ADMIN_PASSWORD?: string;
   R2_PRIVATE?: R2Bucket;
   R2_PUBLIC?: R2Bucket;
   APP_URL?: string;

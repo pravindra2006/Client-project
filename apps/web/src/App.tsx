@@ -96,6 +96,14 @@ export function App() {
               />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/enquiry" element={<EnquiryPage />} />
+              <Route
+                path="/login"
+                element={<ConsultancyAuthPage mode="login" />}
+              />
+              <Route
+                path="/register"
+                element={<ConsultancyAuthPage mode="register" />}
+              />
             </Route>
 
             {/* Vertical B: Independent Agarbatti Consultancy */}

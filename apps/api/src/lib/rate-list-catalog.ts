@@ -44,7 +44,7 @@ export const OFFICIAL_CATEGORIES: CategoryDto[] = [
     slug: "agarbatti-attar-special",
     description:
       "Concentrated royal attars, oudh accords, and high-retention sandalwood compounds engineered for agarbatti, dhoop, and fine blending.",
-    imageUrl: "/images/products/oudh.svg",
+    imageUrl: "/images/products/amber-attar.webp",
     altText: "Agarbatti & Attar Special Fragrances",
     sortOrder: 1,
     isActive: true,
@@ -56,7 +56,7 @@ export const OFFICIAL_CATEGORIES: CategoryDto[] = [
     slug: "floral-jasmine-botanical",
     description:
       "Moghra, Chameli, Damask Rose, Tuberose, Lavender, and White Bloom extracts balanced for heat stability and clean throw.",
-    imageUrl: "/images/products/floral.svg",
+    imageUrl: "/images/products/floral-bloom.webp",
     altText: "Floral and Botanical Fragrance Compounds",
     sortOrder: 2,
     isActive: true,
@@ -68,7 +68,7 @@ export const OFFICIAL_CATEGORIES: CategoryDto[] = [
     slug: "soaps-citrus-home-care",
     description:
       "Alkali-stable citrus, pine, lemongrass, camphor, and fresh aquatic formulations built for soaps, phenyl, and surface cleaners.",
-    imageUrl: "/images/products/citrus.svg",
+    imageUrl: "/images/products/citrus-spice.webp",
     altText: "Soap, Citrus and Home Care Fragrances",
     sortOrder: 3,
     isActive: true,
@@ -80,7 +80,7 @@ export const OFFICIAL_CATEGORIES: CategoryDto[] = [
     slug: "woody-musk-herbal-amber",
     description:
       "Deep fixatives, musk bases, saffron reserves, vanilla balms, and herbal spice essential blends.",
-    imageUrl: "/images/products/sandalwood.svg",
+    imageUrl: "/images/products/woody-oudh.webp",
     altText: "Woody, Musk and Herbal Fragrances",
     sortOrder: 4,
     isActive: true,
@@ -969,10 +969,24 @@ function inferIndustries(group: string, catId: string): string[] {
   return ["Agarbatti", "Dhoop", "Soap", "Diffuser Oil"];
 }
 
+const PHOTO_BY_KEY: Record<string, string> = {
+  "sandalwood.svg": "woody-oudh.webp",
+  "oudh.svg": "amber-attar.webp",
+  "floral.svg": "floral-bloom.webp",
+  "jasmine.svg": "floral-bloom.webp",
+  "citrus.svg": "citrus-spice.webp",
+  "herbal.svg": "citrus-spice.webp",
+  "aqua.svg": "fresh-pine.webp",
+  "pine.svg": "fresh-pine.webp",
+  "musk.svg": "amber-attar.webp",
+  "vanilla.svg": "amber-attar.webp",
+};
+
 export const OFFICIAL_RATE_LIST_PRODUCTS: ProductDto[] = OFFICIAL_RATE_ROWS.map(
   ([name, exclGst, inclGst, group, family, img, catId, featured], idx) => {
     const num = String(idx + 1).padStart(3, "0");
     const prefix = group === "Attar Special" ? "DPH-AT" : "DPH-PF";
+    const resolvedPhoto = PHOTO_BY_KEY[img] ?? "woody-oudh.webp";
     return {
       id: `prod-${num}`,
       categoryId: catId,
@@ -994,8 +1008,8 @@ export const OFFICIAL_RATE_LIST_PRODUCTS: ProductDto[] = OFFICIAL_RATE_ROWS.map(
       },
       imagesJson: [
         {
-          url: `/images/products/${img}`,
-          alt: `${name} — ${group} Flacon`,
+          url: `/images/products/${resolvedPhoto}`,
+          alt: `${name} — ${group}`,
         },
       ],
       priceInr: exclGst,

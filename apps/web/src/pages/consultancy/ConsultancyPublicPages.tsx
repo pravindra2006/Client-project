@@ -1,17 +1,11 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  AtSign,
-  CheckCircle2,
-  CreditCard,
-  Lock,
-  MapPin,
-  Phone,
-  Sparkles,
-  Users,
-} from "lucide-react";
-import type { PackageDto, VendorTeaserDto } from "@devashish/shared";
+import { ArrowRight, Check, CreditCard, Lock, Sparkles } from "lucide-react";
+import type {
+  ConsultancyConfigSettings,
+  PackageDto,
+  VendorTeaserDto,
+} from "@devashish/shared";
 import {
   Badge,
   Button,
@@ -23,6 +17,12 @@ import {
   CardSkeletonGrid,
   CardTitle,
   EmptyState,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -35,6 +35,7 @@ declare global {
 
 interface PackagesDirectoryResponse {
   packages: PackageDto[];
+  consultancyConfig?: ConsultancyConfigSettings;
   directoryPreview?: {
     totalVendors: number;
     cities: string[];
@@ -59,6 +60,7 @@ function loadRazorpayScript(): Promise<boolean> {
 
 export function ConsultancyLandingPage() {
   const [packages, setPackages] = React.useState<PackageDto[]>([]);
+  const [cfg, setCfg] = React.useState<ConsultancyConfigSettings>({});
   const [cities, setCities] = React.useState<string[]>([]);
   const [teasers, setTeasers] = React.useState<VendorTeaserDto[]>([]);
   const [selectedCity, setSelectedCity] = React.useState<string>("");
@@ -71,6 +73,7 @@ export function ConsultancyLandingPage() {
     )
       .then((res) => {
         setPackages(res.data.packages);
+        setCfg(res.data.consultancyConfig ?? {});
         const dp = res.data.directoryPreview;
         if (dp) {
           setCities(dp.cities);
@@ -82,36 +85,42 @@ export function ConsultancyLandingPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const rowLimit = Math.max(1, Math.min(20, cfg.previewRowLimit ?? 6));
   const visibleSamples = (
     selectedCity ? teasers.filter((t) => t.city === selectedCity) : teasers
-  ).slice(0, 3);
+  ).slice(0, rowLimit);
+
+  const benefits =
+    cfg.benefitsList && cfg.benefitsList.length > 0
+      ? cfg.benefitsList
+      : [
+          "Direct phone & WhatsApp links per city",
+          "Verified Instagram & YouTube marketing handles",
+          "Bamboo sticks, charcoal, premix & box printers",
+          "CSV export & 1-on-1 sourcing support",
+        ];
 
   return (
-    <main className="pb-12">
-      {/* Clean Hero */}
-      <section className="bg-indigo text-surface border-b border-indigo/20">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+    <main className="pb-14">
+      <section className="border-b border-indigo/20 bg-indigo text-surface">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <Badge variant="champagne">
-                <Users className="h-3.5 w-3.5" />
-                Verified Supplier Network
-              </Badge>
+            <div className="lg:col-span-7 space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne-soft">
+                {cfg.heroEyebrow ?? "B2B Trade Network • All-India Coverage"}
+              </p>
               <h1 className="font-serif text-4xl font-semibold leading-tight text-surface sm:text-5xl">
-                Find Trusted Suppliers for Every City &amp; Start Easily
+                {cfg.heroHeadline ??
+                  "Direct Supplier Contacts & Business Directory by City"}
               </h1>
               <p className="max-w-xl text-base text-surface/85 leading-relaxed">
-                Get instant access to verified contacts for{" "}
-                <strong>Perfumes</strong>, <strong>Bamboo Sticks</strong>,{" "}
-                <strong>Premix</strong>, <strong>Boxes &amp; Pouches</strong>,{" "}
-                <strong>Machines</strong>, and{" "}
-                <strong>Social Media Marketing Handles</strong> in one clean
-                portal.
+                {cfg.heroSubheadline ??
+                  "Subscribe to unlock verified manufacturers and dealers across major hubs — Perfume & Attar suppliers, bamboo sticks, premix, packaging printers, machinery, and brand marketing agencies."}
               </p>
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="flex flex-wrap gap-3 pt-2">
                 <Button asChild variant="primary" size="lg">
                   <a href="#plans">
-                    See Plans (Starts ₹1,999)
+                    {cfg.heroPrimaryCtaLabel ?? "View Membership Plans"}
                     <ArrowRight className="h-4 w-4" />
                   </a>
                 </Button>
@@ -122,98 +131,48 @@ export function ConsultancyLandingPage() {
                   className="border-surface/40 bg-transparent text-surface hover:bg-surface hover:text-indigo"
                 >
                   <Link to="/consultancy/dashboard/suppliers">
-                    Already Subscribed? Open Portal
+                    {cfg.heroSecondaryCtaLabel ?? "Subscriber Login"}
                   </Link>
                 </Button>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-surface/15 bg-surface/10 p-7 space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-widest text-champagne-soft">
-                  Included Inside Your Subscription
-                </p>
-                <ul className="space-y-3 text-sm text-surface/95">
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-4 w-4 text-champagne-soft shrink-0" />
-                    Direct Phone &amp; WhatsApp of {cities.length || 10}+ Cities
+            <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-surface/20 pt-6 lg:pt-0 lg:pl-8 space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-soft">
+                {cfg.benefitsHeading ?? "Included With Active Membership"}
+              </p>
+              <ul className="divide-y divide-surface/15 text-sm text-surface/90">
+                {benefits.map((line, i) => (
+                  <li key={i} className="py-2.5">
+                    {line}
                   </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-4 w-4 text-champagne-soft shrink-0" />
-                    Instagram &amp; YouTube Marketing Handles
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-4 w-4 text-champagne-soft shrink-0" />
-                    Bamboo Sticks, Charcoal, Boxes &amp; Machine Dealers
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-4 w-4 text-champagne-soft shrink-0" />
-                    1-on-1 Call Support with Devashish Perfumery
-                  </li>
-                </ul>
-              </div>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Easy 3-Step Flow */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {[
-            {
-              step: "Step 1",
-              title: "Pick Your Plan",
-              desc: "Choose 90-day city access or full 1-year All-India directory pass.",
-            },
-            {
-              step: "Step 2",
-              title: "Pay Safely Online",
-              desc: "Pay in seconds via UPI, Card, or Netbanking through Razorpay.",
-            },
-            {
-              step: "Step 3",
-              title: "Call & Connect Directly",
-              desc: "Filter any city, tap WhatsApp/Instagram handles, and order factory-direct.",
-            },
-          ].map((item) => (
-            <Card key={item.step} className="card-hover-lift bg-surface">
-              <CardContent className="p-6 space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo">
-                  {item.step}
-                </span>
-                <h2 className="font-serif text-xl font-semibold text-charcoal">
-                  {item.title}
-                </h2>
-                <p className="text-sm text-muted leading-relaxed">
-                  {item.desc}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* Calm Sample Preview with Single Clean City Selector */}
-      <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border-subtle pb-4">
           <div>
-            <h2 className="font-serif text-3xl font-semibold text-charcoal">
-              Preview Vendor Cards
-            </h2>
-            <p className="text-sm text-muted">
-              Contacts &amp; Instagram handles unlock right after your
-              subscription.
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo">
+              {cfg.ledgerEyebrow ?? "Sample Directory Ledger"}
             </p>
+            <h2 className="font-serif text-3xl font-semibold text-charcoal mt-1">
+              {cfg.ledgerHeading ?? "City Coverage Preview"}
+            </h2>
           </div>
           {cities.length > 0 ? (
             <select
               aria-label="Filter preview by city"
               value={selectedCity}
               onChange={(e) => setSelectedCity(e.target.value)}
-              className="h-10 rounded-lg border border-border-strong bg-surface px-4 text-sm font-medium text-charcoal sm:w-56"
+              className="h-10 rounded-md border border-border-strong bg-surface px-3 text-sm text-charcoal sm:w-52"
             >
-              <option value="">All Cities ({cities.length})</option>
+              <option value="">
+                {cfg.cityFilterAllLabel ?? "All Cities"} ({cities.length})
+              </option>
               {cities.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -223,56 +182,53 @@ export function ConsultancyLandingPage() {
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {visibleSamples.map((t) => (
-            <Card key={t.id} className="card-hover-lift bg-surface">
-              <CardContent className="p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <Badge variant="indigo">
-                    <MapPin className="h-3 w-3" />
+        <div className="w-full overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>City</TableHead>
+                <TableHead>Supply Category</TableHead>
+                <TableHead className="hidden md:table-cell">
+                  Specialty
+                </TableHead>
+                <TableHead>Direct Phone / Social</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibleSamples.map((t) => (
+                <TableRow key={t.id}>
+                  <TableCell className="font-semibold text-charcoal whitespace-nowrap">
                     {t.city}
-                  </Badge>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-champagne">
-                    <Lock className="h-3 w-3" />
-                    Members Only
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-muted">
-                    {t.category}
-                  </p>
-                  <p className="text-sm font-medium text-charcoal leading-snug">
+                  </TableCell>
+                  <TableCell>{t.category}</TableCell>
+                  <TableCell className="hidden md:table-cell text-muted">
                     {t.specialtySummary}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-ivory p-3 space-y-1 text-xs text-muted">
-                  <p className="flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 text-indigo" />
-                    {t.lockedPhonePreview}
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <AtSign className="h-3.5 w-3.5 text-champagne" />
-                    {t.lockedSocialPreview}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  </TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted whitespace-nowrap">
+                      <Lock className="h-3.5 w-3.5 text-champagne shrink-0" />
+                      {t.lockedPhonePreview} &bull;{" "}
+                      {cfg.lockedContactLabel ?? "Members Only"}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       </section>
 
-      {/* Clean Plans Grid */}
       <section
         id="plans"
         className="border-t border-border-subtle bg-surface py-14"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-champagne">
-              Simple Subscription Plans
+          <div className="max-w-2xl space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">
+              {cfg.plansEyebrow ?? "Membership Tiers"}
             </p>
             <h2 className="font-serif text-3xl font-semibold sm:text-4xl">
-              Choose Your Plan &amp; Start Today
+              {cfg.plansHeading ?? "Choose Your Directory Subscription"}
             </h2>
           </div>
 
@@ -291,7 +247,7 @@ export function ConsultancyLandingPage() {
                   key={pkg.id}
                   className={
                     pkg.isFeatured
-                      ? "card-hover-lift flex flex-col border-2 border-indigo shadow-md"
+                      ? "card-hover-lift flex flex-col border-2 border-indigo"
                       : "card-hover-lift flex flex-col"
                   }
                 >
@@ -299,7 +255,7 @@ export function ConsultancyLandingPage() {
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle>{pkg.name}</CardTitle>
                       {pkg.isFeatured ? (
-                        <Badge variant="indigo">Popular</Badge>
+                        <Badge variant="indigo">Recommended</Badge>
                       ) : null}
                     </div>
                     {pkg.tagline ? (
@@ -307,20 +263,20 @@ export function ConsultancyLandingPage() {
                     ) : null}
                   </CardHeader>
                   <CardContent className="flex-1 space-y-5">
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex items-baseline gap-2 border-b border-border-subtle pb-4">
                       <span className="font-mono text-3xl font-bold text-indigo">
                         ₹{pkg.priceInr.toLocaleString("en-IN")}
                       </span>
                       {pkg.validityDays ? (
                         <span className="text-xs text-muted">
-                          for {pkg.validityDays} days
+                          / {pkg.validityDays} days
                         </span>
                       ) : null}
                     </div>
                     <ul className="space-y-2.5 text-sm text-charcoal">
                       {(pkg.featuresJson ?? []).map((f, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-indigo shrink-0 mt-0.5" />
+                          <Check className="h-4 w-4 text-indigo shrink-0 mt-0.5" />
                           <span>{f}</span>
                         </li>
                       ))}
@@ -332,9 +288,7 @@ export function ConsultancyLandingPage() {
                       variant={pkg.isFeatured ? "consultancy" : "outline"}
                       className="w-full"
                     >
-                      <Link to="/consultancy/packages">
-                        Start with {pkg.name}
-                      </Link>
+                      <Link to="/consultancy/packages">Select {pkg.name}</Link>
                     </Button>
                   </CardFooter>
                 </Card>
@@ -351,6 +305,7 @@ export function ConsultancyPackagesPage() {
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();
   const [packages, setPackages] = React.useState<PackageDto[]>([]);
+  const [cfg, setCfg] = React.useState<ConsultancyConfigSettings>({});
   const [configured, setConfigured] = React.useState(true);
   const [loading, setLoading] = React.useState(true);
   const [busyPkgId, setBusyPkgId] = React.useState<string | null>(null);
@@ -362,6 +317,7 @@ export function ConsultancyPackagesPage() {
     )
       .then((res) => {
         setPackages(res.data.packages);
+        setCfg(res.data.consultancyConfig ?? {});
         setConfigured(Boolean(res.meta?.configured));
       })
       .catch(() => setConfigured(false))
@@ -430,14 +386,16 @@ export function ConsultancyPackagesPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
-      <header className="text-center max-w-2xl mx-auto space-y-2 pb-4">
-        <Badge variant="indigo">Instant Access After Payment</Badge>
+      <header className="max-w-2xl space-y-2 border-b border-border-subtle pb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo">
+          {cfg.packagesPageEyebrow ?? "Membership Plans"}
+        </p>
         <h1 className="font-serif text-3xl font-semibold sm:text-4xl">
-          Subscription Plans
+          {cfg.packagesPageHeading ?? "Subscribe to Unlock City Vendors"}
         </h1>
         <p className="text-sm text-muted">
-          Choose a plan below to unlock city-wise supplier phone numbers,
-          WhatsApp contacts, and official Instagram/YouTube handles.
+          {cfg.packagesPageSubheading ??
+            "Instant directory unlock across 10+ cities upon payment verification."}
         </p>
       </header>
 
@@ -465,7 +423,7 @@ export function ConsultancyPackagesPage() {
               key={pkg.id}
               className={
                 pkg.isFeatured
-                  ? "card-hover-lift flex flex-col border-2 border-indigo shadow-md"
+                  ? "card-hover-lift flex flex-col border-2 border-indigo"
                   : "card-hover-lift flex flex-col"
               }
             >
@@ -473,7 +431,7 @@ export function ConsultancyPackagesPage() {
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle>{pkg.name}</CardTitle>
                   {pkg.isFeatured ? (
-                    <Badge variant="indigo">Recommended</Badge>
+                    <Badge variant="indigo">Popular</Badge>
                   ) : null}
                 </div>
                 {pkg.tagline ? (
@@ -481,7 +439,7 @@ export function ConsultancyPackagesPage() {
                 ) : null}
               </CardHeader>
               <CardContent className="flex-1 space-y-5">
-                <div className="flex items-baseline gap-2">
+                <div className="flex items-baseline gap-2 border-b border-border-subtle pb-4">
                   <p className="font-mono text-3xl font-bold text-indigo">
                     ₹{pkg.priceInr.toLocaleString("en-IN")}
                   </p>
@@ -495,7 +453,7 @@ export function ConsultancyPackagesPage() {
                   <ul className="space-y-2.5 text-sm">
                     {pkg.featuresJson.map((f, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-indigo shrink-0 mt-0.5" />
+                        <Check className="h-4 w-4 text-indigo shrink-0 mt-0.5" />
                         <span>{f}</span>
                       </li>
                     ))}

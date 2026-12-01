@@ -30,7 +30,11 @@ import {
   Video,
   Youtube,
 } from "lucide-react";
-import { toCsv, type VendorDirectoryItemDto } from "@devashish/shared";
+import {
+  toCsv,
+  type ConsultancyConfigSettings,
+  type VendorDirectoryItemDto,
+} from "@devashish/shared";
 import {
   Badge,
   Button,
@@ -78,6 +82,9 @@ interface StudentMeData {
 }
 
 export function StudentDashboardLayout() {
+  const parentCtx = useOutletContext<{
+    consultancyConfig?: ConsultancyConfigSettings;
+  } | null>();
   const location = useLocation();
   const navigate = useNavigate();
   const [me, setMe] = React.useState<StudentMeData | null>(null);
@@ -164,7 +171,7 @@ export function StudentDashboardLayout() {
       <aside className="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-border-subtle bg-surface p-5 space-y-6">
         <div className="space-y-2 border-b border-border-subtle pb-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            Student Portal
+            B2B Partner Portal
           </p>
           <p className="font-serif text-lg font-semibold truncate">
             {me.user.name || me.user.email}
@@ -172,7 +179,7 @@ export function StudentDashboardLayout() {
           {me.unlocked ? (
             <Badge variant="indigo">
               <ShieldCheck className="h-3 w-3" />
-              {me.activeEnrollments[0]?.package.name ?? "Active Package"}
+              {me.activeEnrollments[0]?.package.name ?? "Active Membership"}
             </Badge>
           ) : (
             <Badge variant="locked">
@@ -226,13 +233,25 @@ export function StudentDashboardLayout() {
       </aside>
 
       <div className="flex-1 p-6 sm:p-8">
-        <Outlet context={{ me, reloadMe: loadMe }} />
+        <Outlet
+          context={{
+            me,
+            reloadMe: loadMe,
+            consultancyConfig: parentCtx?.consultancyConfig ?? {},
+          }}
+        />
       </div>
     </div>
   );
 }
 
-function LockedGate({ title }: { title: string }) {
+function LockedGate({
+  title,
+  config,
+}: {
+  title: string;
+  config?: ConsultancyConfigSettings;
+}) {
   return (
     <Card className="border-locked/30 bg-locked-soft/60">
       <CardContent className="p-8 text-center space-y-4 max-w-2xl mx-auto">
@@ -243,15 +262,17 @@ function LockedGate({ title }: { title: string }) {
           <ShieldAlert className="h-3.5 w-3.5" />
           Access Locked — Active Enrollment Required
         </Badge>
-        <h2 className="font-serif text-2xl font-semibold">{title}</h2>
+        <h2 className="font-serif text-2xl font-semibold">
+          {config?.portalLockedTitle || title}
+        </h2>
         <p className="text-sm text-charcoal/80">
-          Subscribe via Razorpay to unlock city-wise verified top vendors
-          (Perfumes, Bamboo Sticks, Premix, Packaging, Machinery), direct
-          WhatsApp &amp; phone contacts, official Instagram/YouTube handles, and
-          1-on-1 business advisory calls.
+          {config?.portalLockedDescription ??
+            "Subscribe via Razorpay to unlock city-wise verified top vendors (Perfumes, Bamboo Sticks, Premix, Packaging, Machinery), direct WhatsApp & phone contacts, official Instagram/YouTube handles, and 1-on-1 business advisory calls."}
         </p>
         <Button asChild variant="consultancy" size="lg">
-          <Link to="/consultancy/packages">Unlock via Subscription Plan</Link>
+          <Link to="/consultancy/packages">
+            {config?.portalLockedCtaLabel ?? "Unlock via Subscription Plan"}
+          </Link>
         </Button>
       </CardContent>
     </Card>
@@ -259,10 +280,16 @@ function LockedGate({ title }: { title: string }) {
 }
 
 export function StudentOverviewPage() {
-  const { me } = useOutletContext<{ me: StudentMeData }>();
+  const { me, consultancyConfig } = useOutletContext<{
+    me: StudentMeData;
+    consultancyConfig?: ConsultancyConfigSettings;
+  }>();
   if (!me.unlocked)
     return (
-      <LockedGate title="Subscribe to Unlock City Vendors &amp; Social Handles" />
+      <LockedGate
+        title="Subscribe to Unlock City Vendors & Social Handles"
+        config={consultancyConfig}
+      />
     );
 
   const pct =
@@ -278,7 +305,8 @@ export function StudentOverviewPage() {
             Active Subscription
           </p>
           <h1 className="font-serif text-3xl font-semibold">
-            Subscriber Directory Overview
+            {consultancyConfig?.portalWelcomeHeading ??
+              "Subscriber Directory Overview"}
           </h1>
         </div>
         <Button asChild variant="consultancy">
@@ -656,7 +684,10 @@ export function StudentBookingsPage() {
 }
 
 export function StudentSuppliersPage() {
-  const { me } = useOutletContext<{ me: StudentMeData }>();
+  const { me, consultancyConfig } = useOutletContext<{
+    me: StudentMeData;
+    consultancyConfig?: ConsultancyConfigSettings;
+  }>();
   const [suppliers, setSuppliers] = React.useState<VendorDirectoryItemDto[]>(
     [],
   );
@@ -673,7 +704,10 @@ export function StudentSuppliersPage() {
 
   if (!me.unlocked) {
     return (
-      <LockedGate title="City-Wise Top Vendor Directory & Social Handles Locked" />
+      <LockedGate
+        title="City-Wise Top Vendor Directory & Social Handles Locked"
+        config={consultancyConfig}
+      />
     );
   }
 
@@ -753,10 +787,12 @@ export function StudentSuppliersPage() {
             City-Wise Verified Vendors &amp; Social Handles
           </h1>
         </div>
-        <Button variant="outline" size="sm" onClick={downloadCsv}>
-          <Download className="h-4 w-4" />
-          Export Directory CSV ({filtered.length})
-        </Button>
+        {consultancyConfig?.enableCsvExport !== false ? (
+          <Button variant="outline" size="sm" onClick={downloadCsv}>
+            <Download className="h-4 w-4" />
+            Export Directory CSV ({filtered.length})
+          </Button>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-border-subtle bg-surface p-4 md:grid-cols-3">

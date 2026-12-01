@@ -175,8 +175,17 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
     expect(previewPkgs.status).toBe(200);
     const previewPkgsText = await previewPkgs.text();
     expect(previewPkgsText).toContain("All-India Vendor Directory Pro");
+    expect(previewPkgsText).toContain("consultancyConfig");
     expect(previewPkgsText).toContain("•••••");
     expect(previewPkgsText).not.toContain("@devashishperfumery");
+
+    const previewShell = await app.request(
+      "/api/cms/shell",
+      {},
+      { LOCAL_PREVIEW_MODE: "true" },
+    );
+    expect(previewShell.status).toBe(200);
+    expect(await previewShell.text()).toContain("consultancyConfig");
 
     const spam = await app.request(
       "/api/enquiries",
@@ -207,6 +216,23 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
 
     const admin = await app.request("/api/admin/overview", {}, {});
     expect(admin.status).toBe(401);
+
+    const adminConsultancy = await app.request(
+      "/api/admin/consultancy",
+      {
+        method: "POST",
+        body: JSON.stringify({ entity: "consultancy_config", config: {} }),
+      },
+      {},
+    );
+    expect(adminConsultancy.status).toBe(401);
+
+    const adminConsultancyDel = await app.request(
+      "/api/admin/consultancy?entity=supplier&id=test",
+      { method: "DELETE" },
+      {},
+    );
+    expect(adminConsultancyDel.status).toBe(401);
 
     const robotsRes = await app.request("/robots.txt", {}, {});
     const robotsTxt = await robotsRes.text();
@@ -239,5 +265,129 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
     ]) {
       expect(schema).toContain(model);
     }
+  });
+
+  it("authenticates local preview admin via signed cookie while failing closed without login and supports product image upload", async () => {
+    const previewEnv = {
+      LOCAL_PREVIEW_MODE: "true",
+      PREVIEW_ADMIN_EMAIL: "admin@test.local",
+      PREVIEW_ADMIN_PASSWORD: "TestPassword@2026",
+    };
+
+    const unauthOverview = await app.request(
+      "/api/admin/overview",
+      {},
+      previewEnv,
+    );
+    expect(unauthOverview.status).toBe(401);
+
+    const badLogin = await app.request(
+      "/api/auth/sign-in/email",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "admin@test.local",
+          password: "wrong-password",
+        }),
+      },
+      previewEnv,
+    );
+    expect(badLogin.status).toBe(401);
+
+    const goodLogin = await app.request(
+      "/api/auth/sign-in/email",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "admin@test.local",
+          password: "TestPassword@2026",
+        }),
+      },
+      previewEnv,
+    );
+    expect(goodLogin.status).toBe(200);
+    const setCookie = goodLogin.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain("dph_preview_admin=");
+    const cookieHeader = setCookie.split(";")[0] ?? "";
+
+    const adminOverview = await app.request(
+      "/api/admin/overview",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    expect(adminOverview.status).toBe(200);
+    const overviewJson = (await adminOverview.json()) as {
+      data: { totalProducts: number };
+    };
+    expect(overviewJson.data.totalProducts).toBeGreaterThan(100);
+
+    const fd = new FormData();
+    fd.append(
+      "file",
+      new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], "bottle-4x5.png", {
+        type: "image/png",
+      }),
+    );
+    fd.append("bucket", "public");
+
+    const uploadRes = await app.request(
+      "/api/admin/storage/upload",
+      {
+        method: "POST",
+        headers: { Cookie: cookieHeader },
+        body: fd,
+      },
+      previewEnv,
+    );
+    expect(uploadRes.status).toBe(201);
+    const uploaded = (await uploadRes.json()) as {
+      data: { publicUrl: string | null };
+    };
+    expect(uploaded.data.publicUrl).toMatch(/^\/api\/storage\/public\//);
+
+    const fetchedMedia = await app.request(
+      uploaded.data.publicUrl!,
+      {},
+      previewEnv,
+    );
+    expect(fetchedMedia.status).toBe(200);
+    expect(fetchedMedia.headers.get("content-type")).toBe("image/png");
+
+    // B2B Partner sign-up on main site unlocks Partner Portal (/api/student/me) while blocked from /api/admin/*
+    const regRes = await app.request(
+      "/api/auth/sign-up/email",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Rohan Mehta",
+          email: "rohan@jaipursugandh.in",
+          password: "PartnerPassword@123",
+          phone: "9829012345",
+          companyName: "Jaipur Sugandh Trading",
+        }),
+      },
+      previewEnv,
+    );
+    expect(regRes.status).toBe(200);
+    const partnerCookie =
+      (regRes.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    expect(partnerCookie).toContain("dph_preview_admin=");
+
+    const partnerMe = await app.request(
+      "/api/student/me",
+      { headers: { Cookie: partnerCookie } },
+      previewEnv,
+    );
+    expect(partnerMe.status).toBe(200);
+
+    const forbiddenAdmin = await app.request(
+      "/api/admin/overview",
+      { headers: { Cookie: partnerCookie } },
+      previewEnv,
+    );
+    expect(forbiddenAdmin.status).toBe(403);
   });
 });

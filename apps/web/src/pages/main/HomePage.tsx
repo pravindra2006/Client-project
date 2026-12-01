@@ -1,13 +1,12 @@
 import * as React from "react";
-import { Link } from "react-router-dom";
 import {
-  ArrowRight,
-  CheckCircle2,
+  ArrowUpRight,
   Database,
-  Factory,
+  LogIn,
   MessageCircle,
-  Star,
+  UserPlus,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import {
   buildWhatsAppLink,
   type CategoryDto,
@@ -17,19 +16,17 @@ import {
   type ProductDto,
   type TestimonialDto,
 } from "@devashish/shared";
-import { ProductB2BCard } from "@/components/main/product-card";
 import { BankDetailsCard } from "@/components/main/bank-details-card";
+import { ProductB2BCard } from "@/components/main/product-card";
 import {
-  Badge,
   Button,
-  Card,
-  CardContent,
   CardSkeletonGrid,
   EmptyState,
   ErrorState,
   Skeleton,
 } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 
 interface HomeCmsResponse {
   configured: boolean;
@@ -41,7 +38,20 @@ interface HomeCmsResponse {
   testimonials: TestimonialDto[];
 }
 
+const QC_STAGE_NOTES: Record<number, string> = {
+  1: "Botanicals, essential isolates, and DEP solvents sourced directly from vetted origin distillers.",
+  2: "Calibrated batch compounding inside dedicated stainless bays at our Palda & Machal plants.",
+  3: "Stick burn-throw trials, pH stability checks for soaps, and master-sample retention matching.",
+  4: "Sealed 5 Kg, 25 Kg HDPE drums & 200 Kg GI barrels dispatched pan-India against advance booking.",
+};
+
 export function HomePage() {
+  const { data: session } = authClient.useSession();
+  const sessionUser = session?.user as
+    | { name?: string | null; email?: string | null; role?: string | null }
+    | undefined;
+  const isAdmin =
+    sessionUser?.role === "admin" || sessionUser?.role === "super_admin";
   const [data, setData] = React.useState<HomeCmsResponse | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -68,7 +78,7 @@ export function HomePage() {
   if (loading) {
     return (
       <div className="space-y-10 pb-16">
-        <Skeleton className="h-[520px] w-full rounded-none" />
+        <Skeleton className="h-[460px] w-full rounded-none" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <CardSkeletonGrid count={4} />
         </div>
@@ -95,23 +105,14 @@ export function HomePage() {
           icon={<Database className="h-6 w-6" aria-hidden="true" />}
           title={
             data?.configured
-              ? "Homepage CMS sections are empty"
-              : "Neon PostgreSQL & Worker CMS connection pending"
+              ? "Homepage sections are empty"
+              : "Database configuration pending"
           }
-          description={
-            data?.configured
-              ? "Configure homepage sections in /admin/cms to render the dynamic B2B storefront."
-              : "Configure Neon DATABASE_URL in apps/api/.dev.vars, run Prisma migrations + seed, and all dynamic B2B sections will render from PostgreSQL."
-          }
+          description="Configure Neon DATABASE_URL and manage dynamic sections in /admin/cms."
           action={
-            <div className="flex flex-wrap justify-center gap-3">
-              <Button asChild variant="primary" size="sm">
-                <Link to="/admin/login">Open Admin CMS</Link>
-              </Button>
-              <Button asChild variant="consultancy" size="sm">
-                <Link to="/consultancy">Consultancy Portal</Link>
-              </Button>
-            </div>
+            <Button asChild variant="primary" size="sm">
+              <Link to="/admin/login">Open Admin CMS</Link>
+            </Button>
           }
         />
       </main>
@@ -136,95 +137,121 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="relative overflow-hidden border-b border-border-subtle bg-charcoal text-surface py-16 lg:py-24"
+                className="border-b border-border-subtle bg-ivory"
               >
-                <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
                   <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-                    <div className="lg:col-span-7 space-y-6">
-                      {str("eyebrow") ? (
-                        <Badge variant="champagne">{str("eyebrow")}</Badge>
-                      ) : null}
-                      <h1 className="font-serif text-4xl font-semibold leading-tight text-surface sm:text-5xl lg:text-6xl">
+                    <div className="lg:col-span-6 space-y-6">
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-champagne">
+                        {str("eyebrow") ?? "Est. 2002 • Palda & Machal, Indore"}
+                      </p>
+                      <h1 className="font-serif text-4xl font-semibold leading-[1.1] text-charcoal sm:text-5xl lg:text-[56px]">
                         {str("headline") ?? section.title}
                       </h1>
                       {str("subheadline") ? (
-                        <p className="max-w-2xl text-base text-surface/85 sm:text-lg leading-relaxed">
+                        <p className="max-w-xl text-base text-muted sm:text-lg leading-relaxed">
                           {str("subheadline")}
                         </p>
                       ) : null}
-                      <div className="flex flex-wrap gap-4 pt-2">
+
+                      <div className="flex flex-wrap gap-3 pt-1">
                         {str("primary_cta_label") ? (
                           <Button asChild variant="primary" size="lg">
                             <Link to={str("primary_cta_href") ?? "/products"}>
                               {str("primary_cta_label")}
-                              <ArrowRight className="h-4 w-4" />
+                              <ArrowUpRight className="h-4 w-4" />
                             </Link>
                           </Button>
                         ) : null}
                         {str("secondary_cta_label") ? (
-                          <Button
-                            asChild
-                            variant="outline"
-                            size="lg"
-                            className="border-surface/40 bg-transparent text-surface hover:bg-surface hover:text-charcoal"
-                          >
+                          <Button asChild variant="outline" size="lg">
                             <Link to={str("secondary_cta_href") ?? "/enquiry"}>
                               {str("secondary_cta_label")}
                             </Link>
                           </Button>
                         ) : null}
                       </div>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+                        <span className="font-medium text-charcoal">
+                          B2B Trade Account:
+                        </span>
+                        {sessionUser ? (
+                          <Link
+                            to={isAdmin ? "/admin" : "/consultancy/dashboard"}
+                            className="inline-flex items-center gap-1.5 font-semibold text-champagne hover:underline"
+                          >
+                            {isAdmin
+                              ? "Open Admin Panel"
+                              : "Open Partner Portal"}{" "}
+                            ({sessionUser.name || sessionUser.email})
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </Link>
+                        ) : (
+                          <>
+                            <Link
+                              to="/login"
+                              className="inline-flex items-center gap-1 font-semibold text-charcoal hover:text-champagne hover:underline"
+                            >
+                              <LogIn className="h-3.5 w-3.5 text-champagne" />
+                              Partner Login
+                            </Link>
+                            <span aria-hidden="true">&bull;</span>
+                            <Link
+                              to="/register"
+                              className="inline-flex items-center gap-1 font-semibold text-champagne hover:underline"
+                            >
+                              <UserPlus className="h-3.5 w-3.5" />
+                              Create Business Account (Sign Up)
+                            </Link>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-4 border-t border-border-subtle pt-6">
+                        <div>
+                          <p className="font-serif text-2xl font-semibold text-charcoal">
+                            2002
+                          </p>
+                          <p className="text-xs text-muted">Established</p>
+                        </div>
+                        <div>
+                          <p className="font-serif text-2xl font-semibold text-charcoal">
+                            107+
+                          </p>
+                          <p className="text-xs text-muted">Rate-Listed Oils</p>
+                        </div>
+                        <div>
+                          <p className="font-serif text-2xl font-semibold text-charcoal">
+                            5 Kg
+                          </p>
+                          <p className="text-xs text-muted">Minimum Order</p>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="lg:col-span-5">
-                      <div className="card-hover-lift rounded-2xl border border-champagne/40 bg-surface/5 p-7 backdrop-blur-xs space-y-5">
-                        <div className="flex items-center justify-between border-b border-surface/15 pb-3">
-                          <span className="text-xs font-semibold uppercase tracking-widest text-champagne-soft">
-                            Direct B2B Supply
+                    <div className="lg:col-span-6">
+                      <figure className="overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-sm">
+                        <img
+                          src="/images/hero-lab.webp"
+                          alt="Devashish Perfumery House industrial compounding studio, Indore"
+                          width={1280}
+                          height={720}
+                          className="aspect-[16/10] w-full object-cover"
+                        />
+                        <figcaption className="flex items-center justify-between border-t border-border-subtle bg-surface px-4 py-2.5 text-xs text-muted">
+                          <span>
+                            Indore Compounding Atelier — Perfumes, Attars &amp;
+                            Industrial Bases
                           </span>
-                          <Badge variant="champagne">MOQ 5 Kg</Badge>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <p className="text-[11px] uppercase tracking-wider text-surface/65">
-                              Rate-Listed Scents
-                            </p>
-                            <p className="font-serif text-3xl font-semibold text-surface">
-                              107+
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-[11px] uppercase tracking-wider text-surface/65">
-                              Starting From
-                            </p>
-                            <p className="font-serif text-3xl font-semibold text-champagne-soft">
-                              ₹650/Kg
-                            </p>
-                          </div>
-                        </div>
-                        <div className="rounded-lg border border-surface/15 bg-charcoal/60 p-4 space-y-1 text-xs">
-                          <p className="text-champagne-soft font-semibold">
-                            {data.identity.bank_name ??
-                              "HDFC Bank Ltd, Annpurna Road, Indore"}
-                          </p>
-                          <p className="font-mono text-surface">
-                            A/C{" "}
-                            {data.identity.bank_account_number ??
-                              "17717610000257"}{" "}
-                            &bull; {data.identity.bank_ifsc ?? "HDFC0001771"}
-                          </p>
-                          <p className="text-surface/75">
-                            UPI / PhonePe:{" "}
-                            {data.identity.upi_number ?? "98275-08826"}
-                          </p>
-                        </div>
-                        <Link
-                          to="/products?view=ratelist"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-champagne-soft hover:underline"
-                        >
-                          Open Complete 107-Item Rate List &rarr;
-                        </Link>
-                      </div>
+                          <Link
+                            to="/products?view=ratelist"
+                            className="font-semibold text-champagne hover:underline shrink-0 ml-3"
+                          >
+                            View Rate Sheet &rarr;
+                          </Link>
+                        </figcaption>
+                      </figure>
                     </div>
                   </div>
                 </div>
@@ -235,40 +262,54 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+                className="border-b border-border-subtle bg-surface"
               >
-                <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
-                  <div className="space-y-4">
-                    {str("eyebrow") ? (
-                      <p className="text-xs font-semibold uppercase tracking-widest text-champagne">
-                        {str("eyebrow")}
-                      </p>
-                    ) : null}
-                    <h2 className="font-serif text-3xl font-semibold text-charcoal sm:text-4xl">
-                      {str("headline") ?? section.title}
-                    </h2>
-                    {str("body") ? (
-                      <p className="text-muted">{str("body")}</p>
-                    ) : null}
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    {arr("metrics").map((m, idx) => {
-                      const rec = (
-                        m && typeof m === "object" ? m : {}
-                      ) as Record<string, unknown>;
-                      return (
-                        <Card key={idx} className="bg-champagne-soft/60">
-                          <CardContent className="p-5 space-y-1">
-                            <p className="font-serif text-2xl font-semibold text-champagne">
-                              {typeof rec.value === "string" ? rec.value : "-"}
-                            </p>
-                            <p className="text-xs font-medium uppercase tracking-wider text-charcoal">
+                <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+                  <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+                    <div className="lg:col-span-7 space-y-4">
+                      {str("eyebrow") ? (
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">
+                          {str("eyebrow")}
+                        </p>
+                      ) : null}
+                      <h2 className="font-serif text-3xl font-semibold text-charcoal sm:text-4xl">
+                        {str("headline") ?? section.title}
+                      </h2>
+                      {str("body") ? (
+                        <p className="max-w-2xl text-base text-muted leading-relaxed">
+                          {str("body")}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="lg:col-span-5 divide-y divide-border-subtle border-y border-border-subtle">
+                      {arr("metrics").map((m, idx) => {
+                        const rec = (
+                          m && typeof m === "object" ? m : {}
+                        ) as Record<string, unknown>;
+                        return (
+                          <div
+                            key={idx}
+                            className="flex items-baseline justify-between py-4"
+                          >
+                            <span className="text-xs font-medium uppercase tracking-wider text-muted">
                               {typeof rec.label === "string" ? rec.label : ""}
-                            </p>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
+                            </span>
+                            <span className="font-serif text-2xl font-semibold text-charcoal">
+                              {typeof rec.value === "string" ? rec.value : "-"}
+                            </span>
+                          </div>
+                        );
+                      })}
+                      <div className="flex items-baseline justify-between py-4">
+                        <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                          Manufacturing Plants
+                        </span>
+                        <span className="text-sm font-semibold text-charcoal">
+                          Palda &amp; Machal, Indore
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -278,31 +319,36 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="border-y border-border-subtle bg-surface py-16"
+                className="border-b border-border-subtle bg-ivory py-16"
               >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-                  <div className="flex items-end justify-between">
-                    <h2 className="font-serif text-3xl font-semibold">
-                      {str("headline") ?? section.title}
-                    </h2>
+                  <div className="flex items-end justify-between border-b border-border-subtle pb-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">
+                        Product Collections
+                      </p>
+                      <h2 className="font-serif text-3xl font-semibold text-charcoal mt-1">
+                        {str("headline") ?? section.title}
+                      </h2>
+                    </div>
                     <Link
                       to="/products"
                       className="text-sm font-semibold text-champagne hover:underline"
                     >
-                      Explore All &rarr;
+                      All 107 Formulations &rarr;
                     </Link>
                   </div>
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {data.categories
                       .filter((cat) => !cat.parentId)
                       .map((cat) => (
                         <Link
                           key={cat.id}
                           to={`/products?category=${encodeURIComponent(cat.slug)}`}
-                          className="group card-hover-lift overflow-hidden rounded-lg border border-border-subtle bg-ivory"
+                          className="group card-hover-lift overflow-hidden rounded-lg border border-border-subtle bg-surface"
                         >
                           {cat.imageUrl ? (
-                            <div className="aspect-[16/9] w-full overflow-hidden bg-champagne-soft">
+                            <div className="aspect-[4/3] w-full overflow-hidden bg-champagne-soft">
                               <img
                                 src={cat.imageUrl}
                                 alt={cat.altText || cat.name}
@@ -313,11 +359,11 @@ export function HomePage() {
                             </div>
                           ) : null}
                           <div className="p-5">
-                            <h3 className="font-serif text-xl font-semibold transition-colors group-hover:text-champagne">
+                            <h3 className="font-serif text-xl font-semibold text-charcoal transition-colors group-hover:text-champagne">
                               {cat.name}
                             </h3>
                             {cat.description ? (
-                              <p className="mt-2 text-sm text-muted line-clamp-2">
+                              <p className="mt-1.5 text-xs text-muted line-clamp-2 leading-relaxed">
                                 {cat.description}
                               </p>
                             ) : null}
@@ -333,26 +379,47 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-8"
+                className="border-b border-border-subtle bg-surface py-16"
               >
-                <h2 className="font-serif text-3xl font-semibold">
-                  {str("headline") ?? section.title}
-                </h2>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {arr("items").map((item, idx) => {
-                    const label = typeof item === "string" ? item : "";
-                    if (!label) return null;
-                    return (
-                      <Link
-                        key={idx}
-                        to={`/products?industry=${encodeURIComponent(label)}`}
-                        className="card-hover-lift flex items-center gap-3 rounded-lg border border-border-subtle bg-surface p-4"
-                      >
-                        <CheckCircle2 className="h-5 w-5 text-champagne shrink-0" />
-                        <span className="text-sm font-semibold">{label}</span>
-                      </Link>
-                    );
-                  })}
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+                    <div className="lg:col-span-5 space-y-3">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">
+                        Industrial Applications
+                      </p>
+                      <h2 className="font-serif text-3xl font-semibold text-charcoal">
+                        {str("headline") ?? section.title}
+                      </h2>
+                      <p className="text-sm text-muted leading-relaxed">
+                        Every base substrate reacts differently to heat, high pH
+                        alkali, and water dilution. Select an industry to filter
+                        tested compounds calibrated for your line.
+                      </p>
+                    </div>
+                    <div className="lg:col-span-7 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                      {arr("items").map((item, idx) => {
+                        const label = typeof item === "string" ? item : "";
+                        if (!label) return null;
+                        return (
+                          <Link
+                            key={idx}
+                            to={`/products?industry=${encodeURIComponent(label)}`}
+                            className="group flex items-center justify-between border-b border-border-subtle py-3.5 transition-colors hover:border-champagne"
+                          >
+                            <span className="flex items-center gap-3">
+                              <span className="font-mono text-xs text-muted">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              <span className="text-sm font-medium text-charcoal group-hover:text-champagne transition-colors">
+                                {label}
+                              </span>
+                            </span>
+                            <ArrowUpRight className="h-4 w-4 text-muted opacity-0 transition-all group-hover:opacity-100 group-hover:text-champagne" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </section>
             );
@@ -361,34 +428,41 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="border-y border-border-subtle bg-champagne-soft/50 py-16"
+                className="border-b border-border-subtle bg-champagne-soft/35 py-16"
               >
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-                  <div className="flex items-center gap-2.5">
-                    <Factory className="h-6 w-6 text-champagne" />
-                    <h2 className="font-serif text-3xl font-semibold">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+                  <div className="max-w-2xl space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">
+                      Production Discipline
+                    </p>
+                    <h2 className="font-serif text-3xl font-semibold text-charcoal">
                       {str("headline") ?? section.title}
                     </h2>
                   </div>
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
                     {arr("steps").map((raw, idx) => {
                       const s = (
                         raw && typeof raw === "object" ? raw : {}
                       ) as Record<string, unknown>;
+                      const num = typeof s.step === "number" ? s.step : idx + 1;
                       return (
-                        <Card key={idx} className="card-hover-lift">
-                          <CardContent className="p-6 space-y-2">
-                            <span className="font-mono text-xs font-semibold text-champagne">
-                              STAGE 0
-                              {typeof s.step === "number" ? s.step : idx + 1}
-                            </span>
-                            <h3 className="font-serif text-xl font-semibold">
-                              {typeof s.title === "string"
-                                ? s.title
-                                : `Stage ${idx + 1}`}
-                            </h3>
-                          </CardContent>
-                        </Card>
+                        <div
+                          key={idx}
+                          className="border-t-2 border-champagne pt-5 space-y-2"
+                        >
+                          <p className="font-mono text-xs font-semibold text-champagne">
+                            STAGE 0{num}
+                          </p>
+                          <h3 className="font-serif text-xl font-semibold text-charcoal">
+                            {typeof s.title === "string"
+                              ? s.title
+                              : `Stage ${idx + 1}`}
+                          </h3>
+                          <p className="text-xs text-muted leading-relaxed">
+                            {QC_STAGE_NOTES[num] ??
+                              "Standardized quality check prior to bulk dispatch."}
+                          </p>
+                        </div>
                       );
                     })}
                   </div>
@@ -400,68 +474,105 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-8"
+                className="border-b border-border-subtle bg-surface py-16"
               >
-                <div className="flex items-end justify-between">
-                  <h2 className="font-serif text-3xl font-semibold">
-                    {str("headline") ?? section.title}
-                  </h2>
-                  <Link
-                    to="/products"
-                    className="text-sm font-semibold text-champagne hover:underline"
-                  >
-                    View Full Catalogue &rarr;
-                  </Link>
-                </div>
-                {data.featuredProducts.length === 0 ? (
-                  <EmptyState
-                    title="No featured formulations published yet"
-                    description="Publish featured B2B products in /admin/products."
-                  />
-                ) : (
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    {data.featuredProducts.map((p) => (
-                      <ProductB2BCard key={p.id} product={p} />
-                    ))}
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+                  <div className="flex items-end justify-between border-b border-border-subtle pb-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">
+                        Wholesale Selection
+                      </p>
+                      <h2 className="font-serif text-3xl font-semibold text-charcoal mt-1">
+                        {str("headline") ?? section.title}
+                      </h2>
+                    </div>
+                    <Link
+                      to="/products?view=ratelist"
+                      className="text-sm font-semibold text-champagne hover:underline"
+                    >
+                      Open 107-Item Rate Sheet &rarr;
+                    </Link>
                   </div>
-                )}
+                  {data.featuredProducts.length === 0 ? (
+                    <EmptyState
+                      title="No featured formulations published yet"
+                      description="Publish featured B2B products in /admin/products."
+                    />
+                  ) : (
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                      {data.featuredProducts.map((p) => (
+                        <ProductB2BCard key={p.id} product={p} />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </section>
             );
 
           case "gallery_testimonials":
             return (
-              <section
-                key={section.id}
-                className="border-t border-border-subtle bg-surface py-16"
-              >
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-                  <h2 className="font-serif text-3xl font-semibold">
-                    {str("headline") ?? section.title}
-                  </h2>
-                  {data.testimonials.length > 0 ? (
+              <section key={section.id} className="bg-ivory py-16">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+                  <div className="space-y-2 border-b border-border-subtle pb-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">
+                      Indore Facilities &amp; Trade Trust
+                    </p>
+                    <h2 className="font-serif text-3xl font-semibold text-charcoal">
+                      {str("headline") ?? section.title}
+                    </h2>
+                  </div>
+
+                  {data.galleryItems.length > 0 ? (
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                      {data.testimonials.map((t) => (
-                        <Card key={t.id} className="card-hover-lift bg-ivory">
-                          <CardContent className="p-6 space-y-3">
-                            <div className="flex gap-1 text-champagne">
-                              {Array.from({ length: t.rating }).map(
-                                (_, idx) => (
-                                  <Star
-                                    key={idx}
-                                    className="h-4 w-4 fill-champagne"
-                                  />
-                                ),
-                              )}
-                            </div>
-                            <p className="text-sm">&ldquo;{t.quote}&rdquo;</p>
-                            <p className="text-xs font-semibold text-muted">
-                              {t.clientName}
+                      {data.galleryItems.slice(0, 3).map((g) => (
+                        <figure
+                          key={g.id}
+                          className="group overflow-hidden rounded-lg border border-border-subtle bg-surface"
+                        >
+                          <img
+                            src={g.mediaUrl}
+                            alt={g.altText}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <figcaption className="p-4">
+                            <p className="font-serif text-lg font-semibold text-charcoal">
+                              {g.title}
                             </p>
-                          </CardContent>
-                        </Card>
+                            {g.caption ? (
+                              <p className="text-xs text-muted mt-0.5">
+                                {g.caption}
+                              </p>
+                            ) : null}
+                          </figcaption>
+                        </figure>
                       ))}
                     </div>
                   ) : null}
+
+                  {data.testimonials.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-3 pt-2">
+                      {data.testimonials.map((t) => (
+                        <blockquote
+                          key={t.id}
+                          className="border-l-2 border-champagne pl-5 space-y-2"
+                        >
+                          <p className="text-sm text-charcoal leading-relaxed">
+                            &ldquo;{t.quote}&rdquo;
+                          </p>
+                          <footer className="text-xs text-muted">
+                            <strong className="text-charcoal">
+                              {t.clientName}
+                            </strong>
+                            {t.companyName ? ` — ${t.companyName}` : ""}
+                            {t.location ? ` (${t.location})` : ""}
+                          </footer>
+                        </blockquote>
+                      ))}
+                    </div>
+                  ) : null}
+
                   <div className="pt-4">
                     <BankDetailsCard identity={data.identity} />
                   </div>
@@ -473,27 +584,38 @@ export function HomePage() {
             return (
               <section
                 key={section.id}
-                className="bg-champagne-soft py-14 border-t border-border-subtle"
+                className="border-t border-border-subtle bg-charcoal text-surface py-14"
               >
-                <div className="mx-auto max-w-4xl px-4 text-center space-y-5">
-                  <h2 className="font-serif text-3xl font-semibold">
-                    {str("headline") ?? section.title}
-                  </h2>
-                  <div className="flex flex-wrap justify-center gap-4">
+                <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                  <div className="space-y-1.5 max-w-xl">
+                    <h2 className="font-serif text-3xl font-semibold text-surface">
+                      {str("headline") ?? section.title}
+                    </h2>
+                    <p className="text-sm text-surface/75">
+                      Request trial sample kits or book wholesale drum volume
+                      directly with our Indore compounding desk.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-3 shrink-0">
                     <Button asChild variant="primary" size="lg">
                       <Link to={str("cta_href") ?? "/enquiry"}>
                         {str("cta_label") ?? "Submit Bulk Enquiry"}
                       </Link>
                     </Button>
                     {whatsappUrl ? (
-                      <Button asChild variant="outline" size="lg">
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="lg"
+                        className="border-surface/40 bg-transparent text-surface hover:bg-surface hover:text-charcoal"
+                      >
                         <a
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
                           <MessageCircle className="h-4 w-4" />
-                          WhatsApp B2B Desk
+                          WhatsApp Desk
                         </a>
                       </Button>
                     ) : null}

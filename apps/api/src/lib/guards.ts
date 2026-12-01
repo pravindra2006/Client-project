@@ -5,6 +5,10 @@ import type { WorkerBindings } from "../env";
 import type { Enrollment, Package, User } from "../generated/prisma/client";
 import { createAuth } from "./auth";
 import { recordAdminActivity } from "./audit";
+import {
+  getPreviewPrismaClient,
+  verifyPreviewSessionRequest,
+} from "./preview-admin";
 import { jsonError } from "./response";
 
 export interface AuthenticatedContext {
@@ -30,7 +34,17 @@ export async function getAuthenticatedContext(
   c: Context<{ Bindings: WorkerBindings }>,
 ): Promise<AuthenticatedContext | null> {
   const prisma = getDbClientFromEnv(c.env);
-  if (!prisma) return null;
+  if (!prisma) {
+    const previewAdmin = await verifyPreviewSessionRequest(
+      c.req.raw.headers,
+      c.env,
+    );
+    if (!previewAdmin) return null;
+    return {
+      prisma: getPreviewPrismaClient(),
+      user: previewAdmin,
+    };
+  }
 
   const auth = createAuth(prisma, c.env);
   const sessionResult = await auth.api.getSession({

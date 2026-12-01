@@ -151,6 +151,37 @@ export interface VendorTeaserDto {
   isVerified: boolean;
 }
 
+export interface ConsultancyConfigSettings {
+  brandTitle?: string;
+  brandSubtitle?: string;
+  backToStoreLabel?: string;
+  headerLoginLabel?: string;
+  headerPlansLabel?: string;
+  heroEyebrow?: string;
+  heroHeadline?: string;
+  heroSubheadline?: string;
+  heroPrimaryCtaLabel?: string;
+  heroSecondaryCtaLabel?: string;
+  benefitsHeading?: string;
+  benefitsList?: string[];
+  ledgerEyebrow?: string;
+  ledgerHeading?: string;
+  cityFilterAllLabel?: string;
+  lockedContactLabel?: string;
+  previewRowLimit?: number;
+  plansEyebrow?: string;
+  plansHeading?: string;
+  packagesPageEyebrow?: string;
+  packagesPageHeading?: string;
+  packagesPageSubheading?: string;
+  portalLockedTitle?: string;
+  portalLockedDescription?: string;
+  portalLockedCtaLabel?: string;
+  portalWelcomeHeading?: string;
+  enableCsvExport?: boolean;
+  footerTitle?: string;
+}
+
 export interface VendorDirectoryItemDto {
   id: string;
   supplierName: string;

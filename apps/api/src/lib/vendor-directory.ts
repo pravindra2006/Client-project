@@ -1,8 +1,47 @@
 import type {
+  ConsultancyConfigSettings,
   PackageDto,
   VendorDirectoryItemDto,
   VendorTeaserDto,
 } from "@devashish/shared";
+
+export const DEFAULT_CONSULTANCY_CONFIG: ConsultancyConfigSettings = {
+  brandTitle: "Vendor Directory",
+  backToStoreLabel: "B2B Site",
+  headerLoginLabel: "Login",
+  headerPlansLabel: "Plans",
+  heroEyebrow: "B2B Trade Network • All-India Coverage",
+  heroHeadline: "Direct Supplier Contacts & Business Directory by City",
+  heroSubheadline:
+    "Subscribe to unlock verified manufacturers and dealers across major hubs — Perfume & Attar suppliers, bamboo sticks, premix, packaging printers, machinery, and brand marketing agencies.",
+  heroPrimaryCtaLabel: "View Membership Plans",
+  heroSecondaryCtaLabel: "Subscriber Login",
+  benefitsHeading: "Included With Active Membership",
+  benefitsList: [
+    "Direct phone & WhatsApp links per city",
+    "Verified Instagram & YouTube marketing handles",
+    "Bamboo sticks, charcoal, premix & box printers",
+    "CSV export & 1-on-1 sourcing support",
+  ],
+  ledgerEyebrow: "Sample Directory Ledger",
+  ledgerHeading: "City Coverage Preview",
+  cityFilterAllLabel: "All Cities",
+  lockedContactLabel: "Members Only",
+  previewRowLimit: 6,
+  plansEyebrow: "Membership Tiers",
+  plansHeading: "Choose Your Directory Subscription",
+  packagesPageEyebrow: "Membership Plans",
+  packagesPageHeading: "Subscribe to Unlock City Vendors",
+  packagesPageSubheading:
+    "Instant directory unlock across 10+ cities upon payment verification.",
+  portalLockedTitle: "Subscribe to Unlock City Vendors & Social Handles",
+  portalLockedDescription:
+    "Subscribe via Razorpay to unlock city-wise verified top vendors (Perfumes, Bamboo Sticks, Premix, Packaging, Machinery), direct WhatsApp & phone contacts, official Instagram/YouTube handles, and 1-on-1 business advisory calls.",
+  portalLockedCtaLabel: "Unlock via Subscription Plan",
+  portalWelcomeHeading: "Subscriber Directory Overview",
+  enableCsvExport: true,
+  footerTitle: "Vendor Directory & Consultancy",
+};
 
 export const VENDOR_BUSINESS_CATEGORIES = [
   "Perfume & Attar Suppliers",

@@ -2,6 +2,7 @@ import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { OFFICIAL_COMPANY_IDENTITY } from "../src/lib/rate-list-catalog";
 import {
+  DEFAULT_CONSULTANCY_CONFIG,
   FULL_VENDOR_DIRECTORY,
   SUBSCRIPTION_PACKAGES,
 } from "../src/lib/vendor-directory";
@@ -28,6 +29,19 @@ async function main() {
         key: "company_identity",
         groupName: "company",
         valueJson: OFFICIAL_COMPANY_IDENTITY as unknown as Record<
+          string,
+          never
+        >,
+      },
+    });
+
+    await prisma.siteSetting.upsert({
+      where: { key: "consultancy_config" },
+      update: {},
+      create: {
+        key: "consultancy_config",
+        groupName: "consultancy",
+        valueJson: DEFAULT_CONSULTANCY_CONFIG as unknown as Record<
           string,
           never
         >,
@@ -189,7 +203,7 @@ async function main() {
           },
           {
             vertical: "consultancy",
-            label: "Student Portal",
+            label: "Partner Portal",
             href: "/consultancy/dashboard",
             sortOrder: 3,
           },

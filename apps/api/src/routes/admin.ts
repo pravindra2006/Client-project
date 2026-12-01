@@ -5,8 +5,10 @@ import type { WorkerBindings } from "../env";
 import type { Prisma } from "../generated/prisma/client";
 import { recordAdminActivity } from "../lib/audit";
 import { requireApiAdmin } from "../lib/guards";
+import { putPreviewMediaObject } from "../lib/preview-admin";
 import { refundRazorpayPayment } from "../lib/razorpay";
 import { jsonError, jsonSuccess } from "../lib/response";
+import { DEFAULT_CONSULTANCY_CONFIG } from "../lib/vendor-directory";
 
 export const adminRoutes = new Hono<{ Bindings: WorkerBindings }>();
 
@@ -87,6 +89,7 @@ const cmsMutationSchema = z.discriminatedUnion("entity", [
   }),
   z.object({
     entity: z.literal("navigation_item"),
+    id: z.string().uuid().optional(),
     vertical: z.enum(["main", "consultancy", "footer"]),
     label: z.string().trim().min(1).max(80),
     href: z.string().trim().min(1).max(200),
@@ -106,6 +109,7 @@ const cmsMutationSchema = z.discriminatedUnion("entity", [
   }),
   z.object({
     entity: z.literal("testimonial"),
+    id: z.string().uuid().optional(),
     clientName: z.string().trim().min(2).max(120),
     companyName: z.string().trim().max(160).optional().default(""),
     location: z.string().trim().max(100).nullable().optional(),
@@ -115,10 +119,11 @@ const cmsMutationSchema = z.discriminatedUnion("entity", [
   }),
   z.object({
     entity: z.literal("gallery_item"),
+    id: z.string().uuid().optional(),
     title: z.string().trim().min(2).max(160),
     caption: z.string().trim().max(300).nullable().optional(),
     altText: z.string().trim().min(3).max(240),
-    mediaUrl: z.string().trim().url(),
+    mediaUrl: z.string().trim().min(1).max(500),
     mediaType: z.enum(["image", "video"]).optional().default("image"),
     category: z.string().trim().min(2).max(60).optional().default("factory"),
     sortOrder: z.number().int().min(0).max(500).optional().default(0),
@@ -241,16 +246,20 @@ adminRoutes.put("/cms", async (c) => {
     }
 
     case "navigation_item": {
-      const data = await prisma.navigationItem.create({
-        data: {
-          vertical: p.vertical,
-          label: p.label,
-          href: p.href,
-          sortOrder: p.sortOrder,
-          isVisible: p.isVisible,
-          openInNewTab: p.openInNewTab,
-        },
-      });
+      const payload = {
+        vertical: p.vertical,
+        label: p.label,
+        href: p.href,
+        sortOrder: p.sortOrder,
+        isVisible: p.isVisible,
+        openInNewTab: p.openInNewTab,
+      };
+      const data = p.id
+        ? await prisma.navigationItem.update({
+            where: { id: p.id },
+            data: payload,
+          })
+        : await prisma.navigationItem.create({ data: payload });
       return jsonSuccess(c, data);
     }
 
@@ -279,32 +288,40 @@ adminRoutes.put("/cms", async (c) => {
     }
 
     case "testimonial": {
-      const data = await prisma.testimonial.create({
-        data: {
-          clientName: p.clientName,
-          companyName: p.companyName,
-          location: p.location ?? null,
-          quote: p.quote,
-          rating: p.rating,
-          isVisible: p.isVisible,
-        },
-      });
+      const payload = {
+        clientName: p.clientName,
+        companyName: p.companyName,
+        location: p.location ?? null,
+        quote: p.quote,
+        rating: p.rating,
+        isVisible: p.isVisible,
+      };
+      const data = p.id
+        ? await prisma.testimonial.update({
+            where: { id: p.id },
+            data: payload,
+          })
+        : await prisma.testimonial.create({ data: payload });
       return jsonSuccess(c, data);
     }
 
     case "gallery_item": {
-      const data = await prisma.galleryItem.create({
-        data: {
-          title: p.title,
-          caption: p.caption ?? null,
-          altText: p.altText,
-          mediaUrl: p.mediaUrl,
-          mediaType: p.mediaType,
-          category: p.category,
-          sortOrder: p.sortOrder,
-          isVisible: p.isVisible,
-        },
-      });
+      const payload = {
+        title: p.title,
+        caption: p.caption ?? null,
+        altText: p.altText,
+        mediaUrl: p.mediaUrl,
+        mediaType: p.mediaType,
+        category: p.category,
+        sortOrder: p.sortOrder,
+        isVisible: p.isVisible,
+      };
+      const data = p.id
+        ? await prisma.galleryItem.update({
+            where: { id: p.id },
+            data: payload,
+          })
+        : await prisma.galleryItem.create({ data: payload });
       return jsonSuccess(c, data);
     }
   }
@@ -325,6 +342,8 @@ adminRoutes.delete("/cms", async (c) => {
     await prisma.testimonial.delete({ where: { id } });
   } else if (entity === "gallery_items") {
     await prisma.galleryItem.delete({ where: { id } });
+  } else if (entity === "cms_pages") {
+    await prisma.cmsPage.delete({ where: { id } });
   } else {
     return jsonError(c, "INVALID_DELETE", "Unsupported entity", 400);
   }
@@ -339,6 +358,7 @@ const productMutationSchema = z.discriminatedUnion("entity", [
     name: z.string().trim().min(2).max(120),
     slug: z.string().trim().min(2).max(120),
     description: z.string().trim().max(500).nullable().optional(),
+    imageUrl: z.string().trim().max(500).nullable().optional(),
     sortOrder: z.number().int().min(0).optional().default(0),
     isActive: z.boolean().optional().default(true),
   }),
@@ -354,6 +374,10 @@ const productMutationSchema = z.discriminatedUnion("entity", [
     description: z.string().trim().max(5000).nullable().optional(),
     moq: z.string().trim().max(100).optional().default(""),
     packagingSizes: z.array(z.string().trim()).optional().default([]),
+    specificationsJson: z.record(z.string(), z.unknown()).optional(),
+    imagesJson: z
+      .array(z.object({ url: z.string(), alt: z.string() }))
+      .optional(),
     priceInr: z.number().nonnegative().nullable().optional(),
     showPrice: z.boolean().optional().default(false),
     isFeatured: z.boolean().optional().default(false),
@@ -444,6 +468,7 @@ adminRoutes.post("/products", async (c) => {
       update: {
         name: p.name,
         description: p.description ?? null,
+        ...(p.imageUrl !== undefined ? { imageUrl: p.imageUrl } : {}),
         sortOrder: p.sortOrder,
         isActive: p.isActive,
       },
@@ -451,6 +476,7 @@ adminRoutes.post("/products", async (c) => {
         name: p.name,
         slug: p.slug,
         description: p.description ?? null,
+        imageUrl: p.imageUrl ?? null,
         sortOrder: p.sortOrder,
         isActive: p.isActive,
       },
@@ -522,6 +548,12 @@ adminRoutes.post("/products", async (c) => {
       description: p.description ?? null,
       moq: p.moq,
       packagingSizes: p.packagingSizes,
+      ...(p.specificationsJson
+        ? { specificationsJson: p.specificationsJson as Prisma.InputJsonValue }
+        : {}),
+      ...(p.imagesJson
+        ? { imagesJson: p.imagesJson as Prisma.InputJsonValue }
+        : {}),
       priceInr: p.priceInr ?? null,
       showPrice: p.showPrice,
       isFeatured: p.isFeatured,
@@ -538,6 +570,8 @@ adminRoutes.post("/products", async (c) => {
       description: p.description ?? null,
       moq: p.moq,
       packagingSizes: p.packagingSizes,
+      specificationsJson: (p.specificationsJson ?? {}) as Prisma.InputJsonValue,
+      imagesJson: (p.imagesJson ?? []) as Prisma.InputJsonValue,
       priceInr: p.priceInr ?? null,
       showPrice: p.showPrice,
       isFeatured: p.isFeatured,
@@ -667,6 +701,7 @@ adminRoutes.get("/consultancy", async (c) => {
 
   const prisma = auth.ctx.prisma;
   const [
+    configRow,
     packages,
     modules,
     lessons,
@@ -675,6 +710,7 @@ adminRoutes.get("/consultancy", async (c) => {
     liveClasses,
     bookings,
   ] = await Promise.all([
+    prisma.siteSetting.findUnique({ where: { key: "consultancy_config" } }),
     prisma.package.findMany({
       include: { packageModules: true },
       orderBy: { sortOrder: "asc" },
@@ -682,12 +718,18 @@ adminRoutes.get("/consultancy", async (c) => {
     prisma.module.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.lesson.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.lessonResource.findMany({ orderBy: { sortOrder: "asc" } }),
-    prisma.supplierResource.findMany({ orderBy: { category: "asc" } }),
+    prisma.supplierResource.findMany({
+      orderBy: [{ city: "asc" }, { category: "asc" }, { supplierName: "asc" }],
+    }),
     prisma.liveClass.findMany({ orderBy: { scheduledAt: "asc" } }),
     prisma.consultationBooking.findMany({ orderBy: { slotAt: "desc" } }),
   ]);
 
   return jsonSuccess(c, {
+    consultancyConfig: {
+      ...DEFAULT_CONSULTANCY_CONFIG,
+      ...((configRow?.valueJson as Record<string, unknown>) ?? {}),
+    },
     packages: packages.map((p) => ({ ...p, priceInr: Number(p.priceInr) })),
     modules,
     lessons,
@@ -704,21 +746,43 @@ adminRoutes.post("/consultancy", async (c) => {
 
   const schema = z.discriminatedUnion("entity", [
     z.object({
+      entity: z.literal("consultancy_config"),
+      config: z.record(z.string(), z.unknown()),
+    }),
+    z.object({
       entity: z.literal("package"),
+      id: z.string().uuid().optional(),
       name: z.string().trim().min(2),
       slug: z.string().trim().min(2),
+      tagline: z.string().trim().nullable().optional(),
       priceInr: z.number().nonnegative(),
       validityDays: z.number().int().positive().nullable().optional(),
+      featuresJson: z.array(z.string()).optional().default([]),
       consultationCredits: z.number().int().min(0).optional().default(0),
+      liveClassQuota: z.number().int().min(0).optional().default(0),
+      sortOrder: z.number().int().min(0).optional().default(0),
       moduleIds: z.array(z.string().uuid()).optional().default([]),
+      isFeatured: z.boolean().optional().default(false),
       isActive: z.boolean().optional().default(true),
     }),
     z.object({
+      entity: z.literal("module"),
+      id: z.string().uuid().optional(),
+      moduleNumber: z.number().int().min(1).max(100),
+      title: z.string().trim().min(2),
+      summary: z.string().nullable().optional(),
+      sortOrder: z.number().int().min(0).optional().default(0),
+      isPublished: z.boolean().optional().default(true),
+    }),
+    z.object({
       entity: z.literal("lesson"),
+      id: z.string().uuid().optional(),
       moduleId: z.string().uuid(),
       title: z.string().trim().min(2),
+      durationMinutes: z.number().int().min(0).nullable().optional(),
       videoPath: z.string().nullable().optional(),
       contentMd: z.string().nullable().optional(),
+      sortOrder: z.number().int().min(0).optional().default(0),
       isPublished: z.boolean().optional().default(true),
     }),
     z.object({
@@ -732,6 +796,7 @@ adminRoutes.post("/consultancy", async (c) => {
     }),
     z.object({
       entity: z.literal("supplier"),
+      id: z.string().uuid().optional(),
       supplierName: z.string().trim().min(2),
       category: z.string().trim().min(2),
       city: z.string().nullable().optional(),
@@ -745,18 +810,29 @@ adminRoutes.post("/consultancy", async (c) => {
       websiteUrl: z.string().nullable().optional(),
       supplySpecialty: z.string().nullable().optional(),
       moqNotes: z.string().nullable().optional(),
+      rating: z.number().min(1).max(5).nullable().optional(),
+      isVerified: z.boolean().optional().default(true),
+      isActive: z.boolean().optional().default(true),
     }),
     z.object({
       entity: z.literal("live_class"),
+      id: z.string().uuid().optional(),
       packageId: z.string().uuid(),
       title: z.string().trim().min(2),
+      description: z.string().nullable().optional(),
       scheduledAt: z.string().datetime(),
       meetingUrl: z.string().url(),
+      status: z
+        .enum(["scheduled", "live", "completed", "cancelled"])
+        .optional()
+        .default("scheduled"),
     }),
     z.object({
       entity: z.literal("booking_status"),
       id: z.string().uuid(),
       status: z.enum(["pending", "confirmed", "completed", "cancelled"]),
+      meetingUrl: z.string().nullable().optional(),
+      notes: z.string().nullable().optional(),
     }),
   ]);
 
@@ -773,26 +849,52 @@ adminRoutes.post("/consultancy", async (c) => {
   const prisma = auth.ctx.prisma;
   const p = parsed.data;
 
+  if (p.entity === "consultancy_config") {
+    const saved = await prisma.siteSetting.upsert({
+      where: { key: "consultancy_config" },
+      update: {
+        groupName: "consultancy",
+        valueJson: p.config as Prisma.InputJsonValue,
+        updatedBy: auth.ctx.user.id,
+      },
+      create: {
+        key: "consultancy_config",
+        groupName: "consultancy",
+        valueJson: p.config as Prisma.InputJsonValue,
+        updatedBy: auth.ctx.user.id,
+      },
+    });
+    await recordAdminActivity(prisma, {
+      actorId: auth.ctx.user.id,
+      action: "UPDATE_CONSULTANCY_CONFIG",
+      entityType: "site_settings",
+      entityId: saved.id,
+    });
+    return jsonSuccess(c, saved);
+  }
+
   if (p.entity === "package") {
     const pkg = await prisma.$transaction(async (tx) => {
-      const saved = await tx.package.upsert({
-        where: { slug: p.slug },
-        update: {
-          name: p.name,
-          priceInr: p.priceInr,
-          validityDays: p.validityDays ?? null,
-          consultationCredits: p.consultationCredits,
-          isActive: p.isActive,
-        },
-        create: {
-          name: p.name,
-          slug: p.slug,
-          priceInr: p.priceInr,
-          validityDays: p.validityDays ?? null,
-          consultationCredits: p.consultationCredits,
-          isActive: p.isActive,
-        },
-      });
+      const data = {
+        name: p.name,
+        slug: p.slug,
+        tagline: p.tagline ?? null,
+        priceInr: p.priceInr,
+        validityDays: p.validityDays ?? null,
+        featuresJson: p.featuresJson as unknown as Prisma.InputJsonValue,
+        consultationCredits: p.consultationCredits,
+        liveClassQuota: p.liveClassQuota,
+        sortOrder: p.sortOrder,
+        isFeatured: p.isFeatured,
+        isActive: p.isActive,
+      };
+      const saved = p.id
+        ? await tx.package.update({ where: { id: p.id }, data })
+        : await tx.package.upsert({
+            where: { slug: p.slug },
+            update: data,
+            create: data,
+          });
       await tx.packageModule.deleteMany({ where: { packageId: saved.id } });
       if (p.moduleIds.length > 0) {
         await tx.packageModule.createMany({
@@ -807,16 +909,37 @@ adminRoutes.post("/consultancy", async (c) => {
     return jsonSuccess(c, pkg, { status: 201 });
   }
 
+  if (p.entity === "module") {
+    const data = {
+      moduleNumber: p.moduleNumber,
+      title: p.title,
+      summary: p.summary ?? null,
+      sortOrder: p.sortOrder,
+      isPublished: p.isPublished,
+    };
+    const mod = p.id
+      ? await prisma.module.update({ where: { id: p.id }, data })
+      : await prisma.module.upsert({
+          where: { moduleNumber: p.moduleNumber },
+          update: data,
+          create: data,
+        });
+    return jsonSuccess(c, mod, { status: 201 });
+  }
+
   if (p.entity === "lesson") {
-    const lesson = await prisma.lesson.create({
-      data: {
-        moduleId: p.moduleId,
-        title: p.title,
-        videoPath: p.videoPath ?? null,
-        contentMd: p.contentMd ?? null,
-        isPublished: p.isPublished,
-      },
-    });
+    const data = {
+      moduleId: p.moduleId,
+      title: p.title,
+      durationMinutes: p.durationMinutes ?? null,
+      videoPath: p.videoPath ?? null,
+      contentMd: p.contentMd ?? null,
+      sortOrder: p.sortOrder,
+      isPublished: p.isPublished,
+    };
+    const lesson = p.id
+      ? await prisma.lesson.update({ where: { id: p.id }, data })
+      : await prisma.lesson.create({ data });
     return jsonSuccess(c, lesson, { status: 201 });
   }
 
@@ -835,43 +958,100 @@ adminRoutes.post("/consultancy", async (c) => {
   }
 
   if (p.entity === "supplier") {
-    const sup = await prisma.supplierResource.create({
-      data: {
-        supplierName: p.supplierName,
-        category: p.category,
-        city: p.city ?? null,
-        state: p.state ?? null,
-        contactPerson: p.contactPerson ?? null,
-        phone: p.phone ?? null,
-        whatsappNumber: p.whatsappNumber ?? null,
-        email: p.email ?? null,
-        instagramHandle: p.instagramHandle ?? null,
-        youtubeHandle: p.youtubeHandle ?? null,
-        websiteUrl: p.websiteUrl ?? null,
-        supplySpecialty: p.supplySpecialty ?? null,
-        moqNotes: p.moqNotes ?? null,
-      },
+    const data = {
+      supplierName: p.supplierName,
+      category: p.category,
+      city: p.city ?? null,
+      state: p.state ?? null,
+      contactPerson: p.contactPerson ?? null,
+      phone: p.phone ?? null,
+      whatsappNumber: p.whatsappNumber ?? null,
+      email: p.email ?? null,
+      instagramHandle: p.instagramHandle ?? null,
+      youtubeHandle: p.youtubeHandle ?? null,
+      websiteUrl: p.websiteUrl ?? null,
+      supplySpecialty: p.supplySpecialty ?? null,
+      moqNotes: p.moqNotes ?? null,
+      rating: p.rating ?? 4.8,
+      isVerified: p.isVerified,
+      isActive: p.isActive,
+    };
+    const sup = p.id
+      ? await prisma.supplierResource.update({ where: { id: p.id }, data })
+      : await prisma.supplierResource.create({ data });
+    await recordAdminActivity(prisma, {
+      actorId: auth.ctx.user.id,
+      action: p.id ? "UPDATE_SUPPLIER_VENDOR" : "CREATE_SUPPLIER_VENDOR",
+      entityType: "supplier_resources",
+      entityId: sup.id,
     });
     return jsonSuccess(c, sup, { status: 201 });
   }
 
   if (p.entity === "live_class") {
-    const cls = await prisma.liveClass.create({
-      data: {
-        packageId: p.packageId,
-        title: p.title,
-        scheduledAt: new Date(p.scheduledAt),
-        meetingUrl: p.meetingUrl,
-      },
-    });
+    const data = {
+      packageId: p.packageId,
+      title: p.title,
+      description: p.description ?? null,
+      scheduledAt: new Date(p.scheduledAt),
+      meetingUrl: p.meetingUrl,
+      status: p.status,
+    };
+    const cls = p.id
+      ? await prisma.liveClass.update({ where: { id: p.id }, data })
+      : await prisma.liveClass.create({ data });
     return jsonSuccess(c, cls, { status: 201 });
   }
 
   const booking = await prisma.consultationBooking.update({
     where: { id: p.id },
-    data: { status: p.status },
+    data: {
+      status: p.status,
+      ...(p.meetingUrl !== undefined ? { meetingUrl: p.meetingUrl } : {}),
+      ...(p.notes !== undefined ? { notes: p.notes } : {}),
+    },
   });
   return jsonSuccess(c, booking);
+});
+
+adminRoutes.delete("/consultancy", async (c) => {
+  const auth = await requireApiAdmin(c, "/api/admin/consultancy");
+  if (!auth.ok) return auth.response;
+
+  const entity = c.req.query("entity");
+  const id = c.req.query("id");
+  if (!id) return jsonError(c, "VALIDATION_ERROR", "id is required", 400);
+
+  const prisma = auth.ctx.prisma;
+  if (entity === "package") {
+    await prisma.package.delete({ where: { id } });
+  } else if (entity === "supplier") {
+    await prisma.supplierResource.delete({ where: { id } });
+  } else if (entity === "module") {
+    await prisma.module.delete({ where: { id } });
+  } else if (entity === "lesson") {
+    await prisma.lesson.delete({ where: { id } });
+  } else if (entity === "lesson_resource") {
+    await prisma.lessonResource.delete({ where: { id } });
+  } else if (entity === "live_class") {
+    await prisma.liveClass.delete({ where: { id } });
+  } else {
+    return jsonError(
+      c,
+      "INVALID_DELETE",
+      "Unsupported consultancy entity",
+      400,
+    );
+  }
+
+  await recordAdminActivity(prisma, {
+    actorId: auth.ctx.user.id,
+    action: `DELETE_CONSULTANCY_${entity.toUpperCase()}`,
+    entityType: entity,
+    entityId: id,
+  });
+
+  return jsonSuccess(c, { deleted: true, id });
 });
 
 // Direct Admin Upload into Cloudflare R2 Private/Public Buckets
@@ -888,8 +1068,45 @@ adminRoutes.post("/storage/upload", async (c) => {
   }
 
   const isPublic = bucketChoice === "public";
+  const maxBytes = isPublic ? 10 * 1024 * 1024 : 50 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    return jsonError(
+      c,
+      "FILE_TOO_LARGE",
+      `File exceeds maximum size (${isPublic ? "10 MB" : "50 MB"}).`,
+      400,
+    );
+  }
+
+  if (isPublic) {
+    const allowedMime = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (file.type && !allowedMime.includes(file.type)) {
+      return jsonError(
+        c,
+        "UNSUPPORTED_IMAGE_TYPE",
+        "Please upload JPG, PNG, WebP, or AVIF product images (1:1 or 4:5 supported).",
+        400,
+      );
+    }
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const key = `${Date.now()}-${safeName}`;
+  const buffer = await file.arrayBuffer();
+  const contentType = file.type || "application/octet-stream";
+
   const bucket = isPublic ? c.env.R2_PUBLIC : c.env.R2_PRIVATE;
-  if (!bucket) {
+  if (bucket) {
+    await bucket.put(key, buffer, {
+      httpMetadata: { contentType },
+    });
+  } else if (
+    isPublic &&
+    !c.env.DATABASE_URL &&
+    c.env.LOCAL_PREVIEW_MODE === "true"
+  ) {
+    putPreviewMediaObject(key, buffer, contentType);
+  } else {
     return jsonError(
       c,
       "STORAGE_NOT_CONFIGURED",
@@ -897,12 +1114,6 @@ adminRoutes.post("/storage/upload", async (c) => {
       503,
     );
   }
-
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const key = `${Date.now()}-${safeName}`;
-  await bucket.put(key, await file.arrayBuffer(), {
-    httpMetadata: { contentType: file.type || "application/octet-stream" },
-  });
 
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,

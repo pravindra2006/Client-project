@@ -144,10 +144,10 @@ const ADMIN_NAV = [
   { href: "/admin/enquiries", label: "B2B Enquiry CRM", icon: Inbox },
   {
     href: "/admin/consultancy",
-    label: "Consultancy & LMS",
+    label: "Consultancy & Directory",
     icon: BookOpenCheck,
   },
-  { href: "/admin/students", label: "Students & Access", icon: Users },
+  { href: "/admin/students", label: "B2B Members & Access", icon: Users },
   { href: "/admin/payments", label: "Payments & Webhooks", icon: CreditCard },
   { href: "/admin/users", label: "RBAC & Audit Logs", icon: ShieldCheck },
 ];
@@ -259,12 +259,15 @@ export function AdminExecutivePage() {
   const kpis = [
     { label: "Total Products", value: String(data.totalProducts) },
     { label: "New B2B Enquiries", value: String(data.newEnquiries) },
-    { label: "Active Paid Students", value: String(data.activePaidStudents) },
+    { label: "Active Paid Members", value: String(data.activePaidStudents) },
     {
       label: "Monthly Revenue",
       value: `₹${data.monthlyRevenueInr.toLocaleString("en-IN")}`,
     },
-    { label: "Upcoming Live Classes", value: String(data.upcomingLiveClasses) },
+    {
+      label: "Upcoming Advisory Sessions",
+      value: String(data.upcomingLiveClasses),
+    },
   ];
 
   return (

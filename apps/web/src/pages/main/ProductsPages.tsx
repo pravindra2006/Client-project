@@ -495,12 +495,12 @@ export function ProductDetailPage() {
       </Link>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div className="aspect-[4/3] overflow-hidden rounded-lg border border-border-subtle bg-champagne-soft flex items-center justify-center">
+        <div className="aspect-[4/5] max-h-[540px] w-full overflow-hidden rounded-xl border border-border-subtle bg-[#FAF6EF] p-3 flex items-center justify-center">
           {images[0]?.url ? (
             <img
               src={images[0].url}
               alt={images[0].alt || product.name}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           ) : (
             <span className="text-xs uppercase tracking-widest text-champagne">
