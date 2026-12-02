@@ -8,7 +8,18 @@
     "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/robots.txt", "/sitemap.xml"]
+    "run_worker_first": [
+      "/",
+      "/login",
+      "/register",
+      "/consultancy",
+      "/consultancy/*",
+      "/admin",
+      "/admin/*",
+      "/api/*",
+      "/robots.txt",
+      "/sitemap.xml"
+    ]
   },
   "d1_databases": [
     {

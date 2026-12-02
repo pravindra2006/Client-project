@@ -1,6 +1,9 @@
 import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
 
 export interface WorkerBindings {
+  ASSETS?: {
+    fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  };
   DB?: D1Database;
   DATABASE_URL?: string;
   LOCAL_PREVIEW_MODE?: string;

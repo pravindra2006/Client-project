@@ -229,35 +229,72 @@ export function MainHeader({
             </Button>
 
             {sessionUser ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="hidden sm:inline-flex"
-                  >
-                    <ShieldCheck
-                      className="h-4 w-4 text-champagne"
-                      aria-hidden="true"
-                    />
-                    <span className="hidden md:inline">{portalLabel}</span>
-                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>
+              <>
+                <Link
+                  to={portalHref}
+                  className="inline-flex sm:hidden items-center gap-1.5 rounded-full border border-border-subtle bg-champagne-soft/60 px-2.5 py-1 text-xs font-semibold text-charcoal max-w-[8.5rem]"
+                >
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full bg-success"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">
                     {sessionUser.name || sessionUser.email}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to={portalHref}>{portalLabel}</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => void authClient.signOut()}>
-                    <LogOut className="h-4 w-4 text-muted" aria-hidden="true" />
-                    Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </span>
+                </Link>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="hidden sm:inline-flex max-w-[13rem]"
+                    >
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full bg-success"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">
+                        {sessionUser.name || sessionUser.email}
+                      </span>
+                      <ChevronDown
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel className="space-y-0.5">
+                      <p className="font-semibold">
+                        {sessionUser.name || "Signed in"}
+                      </p>
+                      {sessionUser.email ? (
+                        <p className="text-xs font-normal text-muted">
+                          {sessionUser.email}
+                        </p>
+                      ) : null}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to={portalHref}>
+                        <ShieldCheck
+                          className="h-4 w-4 text-champagne"
+                          aria-hidden="true"
+                        />
+                        {portalLabel}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => void authClient.signOut()}
+                    >
+                      <LogOut
+                        className="h-4 w-4 text-muted"
+                        aria-hidden="true"
+                      />
+                      Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
             ) : (
               <>
                 <Button
@@ -349,6 +386,22 @@ export function MainHeader({
             <div className="border-t border-border-subtle pt-4 space-y-2">
               {sessionUser ? (
                 <>
+                  <div className="flex items-center gap-2 rounded-md border border-border-subtle bg-champagne-soft/40 px-3 py-2 text-xs">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full bg-success"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-charcoal truncate">
+                        {sessionUser.name || "Signed in"}
+                      </p>
+                      {sessionUser.email ? (
+                        <p className="text-muted truncate">
+                          {sessionUser.email}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
                   <Button asChild variant="outline" className="w-full">
                     <Link to={portalHref} onClick={() => setMobileOpen(false)}>
                       Open {portalLabel}

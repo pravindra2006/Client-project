@@ -1,6 +1,6 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
-import { CreditCard, Sparkles } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { CheckCircle2, CreditCard, Sparkles } from "lucide-react";
 import type { PackageDto } from "@devashish/shared";
 import { fetchPackagesDirectory } from "@/api/packages";
 import {
@@ -112,6 +112,28 @@ export function ConsultancyPackagesPage() {
         tone="indigo"
         className="border-b border-border-subtle pb-6"
       />
+
+      {session?.user ? (
+        <Alert variant="success">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                Signed in as{" "}
+                <strong>{session.user.name || session.user.email}</strong> (
+                {session.user.email}). Choose a plan below to unlock the vendor
+                directory.
+              </span>
+            </span>
+            <Link
+              to="/consultancy/dashboard"
+              className="text-xs font-semibold underline"
+            >
+              Open Partner Portal
+            </Link>
+          </div>
+        </Alert>
+      ) : null}
 
       {payError ? <Alert variant="error">{payError}</Alert> : null}
 

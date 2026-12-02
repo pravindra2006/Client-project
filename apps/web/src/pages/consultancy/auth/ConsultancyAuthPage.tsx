@@ -7,7 +7,7 @@ import {
 } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Briefcase, Lock } from "lucide-react";
+import { Briefcase, CheckCircle2, Lock, LogOut } from "lucide-react";
 import {
   loginSchema,
   registerSchema,
@@ -28,8 +28,43 @@ import {
   FormField,
   Input,
 } from "@/components/ui";
-import { authClient, getAuthPaths, isAdminRole } from "@/lib/auth";
+import {
+  authClient,
+  getAuthPaths,
+  isAdminRole,
+  type SessionUser,
+} from "@/lib/auth";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+
+function appendQueryFlag(path: string, key: string, value: string): string {
+  const sep = path.includes("?") ? "&" : "?";
+  return `${path}${sep}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+}
+
+function formatOAuthError(
+  code: string | null,
+  description: string | null,
+): string | null {
+  if (!code) return null;
+  switch (code) {
+    case "state_mismatch":
+    case "state_not_found":
+      return "Google sign-in session expired or did not match this domain. Please try Continue with Google again.";
+    case "access_denied":
+      return "Google sign-in was cancelled or blocked. If your Google OAuth app is in Testing mode, add your Gmail under Test Users in Google Cloud Console.";
+    case "invalid_code":
+    case "oauth_failed":
+      return "Google sign-in verification failed. Please confirm your Google Client ID, Client Secret, and Authorized Redirect URI match, then try again.";
+    case "account_not_linked":
+      return "An account with this email already exists. Please sign in with email & password or try again.";
+    case "unable_to_create_user":
+      return "Unable to create your account from Google profile. Please try again or sign up with email.";
+    default:
+      return description
+        ? `Google sign-in error (${code}): ${description}`
+        : `Google sign-in failed (${code}). Please try again.`;
+  }
+}
 
 export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
   const navigate = useNavigate();
@@ -43,13 +78,36 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
     mode === "register" ? "/consultancy/packages" : authPaths.defaultRedirect,
   );
   const nextQuery = rawNext ? `?next=${encodeURIComponent(safeNext)}` : "";
-  const [serverError, setServerError] = React.useState<string | null>(null);
+  const oauthError = formatOAuthError(
+    searchParams.get("error"),
+    searchParams.get("error_description"),
+  );
+  const [serverError, setServerError] = React.useState<string | null>(
+    oauthError,
+  );
+  React.useEffect(() => {
+    if (oauthError) setServerError(oauthError);
+  }, [oauthError]);
+
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const activeUser = session?.user as SessionUser | undefined;
+  const targetAfterAuth = React.useMemo(
+    () => appendQueryFlag(safeNext, "welcome", "1"),
+    [safeNext],
+  );
   const googleCallbackUrl = React.useMemo(
     () =>
       typeof window === "undefined"
-        ? safeNext
-        : `${window.location.origin}${safeNext}`,
-    [safeNext],
+        ? targetAfterAuth
+        : `${window.location.origin}${targetAfterAuth}`,
+    [targetAfterAuth],
+  );
+  const googleErrorCallbackUrl = React.useMemo(
+    () =>
+      typeof window === "undefined"
+        ? location.pathname
+        : `${window.location.origin}${location.pathname}${nextQuery}`,
+    [location.pathname, nextQuery],
   );
 
   const loginForm = useForm<LoginInput>({
@@ -81,10 +139,10 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
     }
     const role = (data?.user as { role?: string } | undefined)?.role;
     if (!rawNext && isAdminRole(role)) {
-      navigate("/admin");
+      navigate("/admin?welcome=1");
       return;
     }
-    navigate(safeNext);
+    navigate(targetAfterAuth);
   }
 
   async function onRegister(values: RegisterInput) {
@@ -101,7 +159,55 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
       setServerError(res.error.message ?? "Registration failed.");
       return;
     }
-    navigate(safeNext);
+    navigate(targetAfterAuth);
+  }
+
+  if (!sessionPending && activeUser) {
+    const portalDest =
+      !rawNext && isAdminRole(activeUser.role) ? "/admin" : safeNext;
+    const portalText = isAdminRole(activeUser.role)
+      ? "Open Admin Panel"
+      : "Go to Partner Portal";
+
+    return (
+      <div className="min-h-[calc(100vh-var(--header-height))] bg-ivory px-4 py-12 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader className="space-y-3 border-b border-border-subtle bg-champagne-soft/40">
+            <Badge variant="success" className="w-fit gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Signed In
+            </Badge>
+            <CardTitle className="text-2xl">You are logged in</CardTitle>
+            <CardDescription>
+              Active account:{" "}
+              <span className="font-semibold text-charcoal">
+                {activeUser.name || activeUser.email}
+              </span>{" "}
+              ({activeUser.email})
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-6 space-y-3">
+            <Button
+              type="button"
+              variant="consultancy"
+              className="w-full"
+              onClick={() => navigate(portalDest)}
+            >
+              {portalText}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => void authClient.signOut()}
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              Sign Out &amp; Switch Account
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
@@ -158,6 +264,7 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
           <div className="space-y-3">
             <GoogleSignInButton
               callbackURL={googleCallbackUrl}
+              errorCallbackURL={googleErrorCallbackUrl}
               label={
                 mode === "login" ? "Sign in with Google" : "Sign up with Google"
               }

@@ -28,6 +28,8 @@ export function GoogleGlyph(props: React.SVGProps<SVGSVGElement>) {
 export interface GoogleSignInButtonProps {
   /** Absolute URL the user is sent to after a successful Google sign-in. */
   callbackURL: string;
+  /** Absolute URL the user is sent to if Google OAuth fails. */
+  errorCallbackURL?: string;
   onError?: (message: string) => void;
   label?: string;
   variant?: ButtonVariant;
@@ -36,6 +38,7 @@ export interface GoogleSignInButtonProps {
 
 export function GoogleSignInButton({
   callbackURL,
+  errorCallbackURL,
   onError,
   label = "Continue with Google",
   variant = "outline",
@@ -56,7 +59,7 @@ export function GoogleSignInButton({
       const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL,
-        errorCallbackURL: callbackURL,
+        errorCallbackURL: errorCallbackURL ?? callbackURL,
       });
       if (error) {
         onError?.(error.message ?? "Google sign-in failed. Please try again.");

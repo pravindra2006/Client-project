@@ -65,6 +65,7 @@ export function createAuth(prisma: DbClient, env: WorkerBindings) {
       accountLinking: {
         enabled: true,
         trustedProviders: ["google"],
+        requireLocalEmailVerified: false,
       },
     },
     advanced: {

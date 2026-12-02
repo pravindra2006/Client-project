@@ -1,12 +1,20 @@
 import * as React from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { ArrowLeft, Briefcase, LogOut, Menu, X } from "lucide-react";
+import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  Briefcase,
+  CheckCircle2,
+  LogOut,
+  Menu,
+  X,
+} from "lucide-react";
 import type {
   CompanyIdentitySettings,
   ConsultancyConfigSettings,
   NavigationItemDto,
 } from "@devashish/shared";
 import {
+  Alert,
   Button,
   Sheet,
   SheetClose,
@@ -18,6 +26,7 @@ import { authClient, isAdminRole, type SessionUser } from "@/lib/auth";
 
 export function ConsultancyLayout() {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: session } = authClient.useSession();
   const sessionUser = session?.user as SessionUser | undefined;
   const isAdmin = isAdminRole(sessionUser?.role);
@@ -25,6 +34,11 @@ export function ConsultancyLayout() {
   const [config, setConfig] = React.useState<ConsultancyConfigSettings>({});
   const [navItems, setNavItems] = React.useState<NavigationItemDto[]>([]);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [welcomeDismissed, setWelcomeDismissed] = React.useState(false);
+  const showWelcome =
+    !welcomeDismissed &&
+    searchParams.get("welcome") === "1" &&
+    Boolean(sessionUser);
 
   React.useEffect(() => {
     let active = true;
@@ -109,9 +123,18 @@ export function ConsultancyLayout() {
                   asChild
                   variant="outline"
                   size="sm"
-                  className="hidden sm:inline-flex"
+                  className="inline-flex max-w-[12rem]"
+                  title={`Signed in as ${sessionUser.email ?? sessionUser.name ?? ""}`}
                 >
-                  <Link to={portalHref}>{portalLabel}</Link>
+                  <Link to={portalHref} className="flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full bg-success"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">
+                      {sessionUser.name || sessionUser.email}
+                    </span>
+                  </Link>
                 </Button>
                 <Button
                   variant="ghost"
@@ -190,6 +213,22 @@ export function ConsultancyLayout() {
               ))}
               {sessionUser ? (
                 <>
+                  <div className="flex items-center gap-2 rounded-md border border-border-subtle bg-champagne-soft/40 px-3 py-2 text-xs">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full bg-success"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-charcoal truncate">
+                        {sessionUser.name || "Signed in"}
+                      </p>
+                      {sessionUser.email ? (
+                        <p className="text-muted truncate">
+                          {sessionUser.email}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
                   <Link
                     to={portalHref}
                     onClick={() => setMobileOpen(false)}
@@ -232,6 +271,37 @@ export function ConsultancyLayout() {
       </header>
 
       <div className="flex-1 min-w-0">
+        {showWelcome && sessionUser ? (
+          <div className="section-container pt-4">
+            <Alert variant="success">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Login successful! Signed in as{" "}
+                    <strong>{sessionUser.name || sessionUser.email}</strong>
+                    {sessionUser.email ? ` (${sessionUser.email})` : ""}.
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWelcomeDismissed(true);
+                    const next = new URLSearchParams(searchParams);
+                    next.delete("welcome");
+                    setSearchParams(next, { replace: true });
+                  }}
+                  className="text-xs font-semibold underline cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </Alert>
+          </div>
+        ) : null}
         <Outlet context={{ consultancyConfig: config, identity }} />
       </div>
 

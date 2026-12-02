@@ -243,6 +243,17 @@ app.on(["POST", "GET"], "/api/auth/*", async (c) => {
       503,
     );
   }
+  if (c.req.method === "GET" && c.req.path === "/api/auth/error") {
+    const appBase = (
+      c.env.APP_URL || "https://devashish-web.pages.dev"
+    ).replace(/\/$/, "");
+    const reqUrl = new URL(c.req.url);
+    const errorCode = reqUrl.searchParams.get("error") || "oauth_failed";
+    const desc = reqUrl.searchParams.get("error_description");
+    const params = new URLSearchParams({ error: errorCode });
+    if (desc) params.set("error_description", desc);
+    return c.redirect(`${appBase}/login?${params.toString()}`, 302);
+  }
   const auth = createAuth(prisma, c.env);
   return auth.handler(c.req.raw);
 });
@@ -258,6 +269,22 @@ app.route("/api/webhooks", webhooksRoutes);
 app.route("/api/storage", storageRoutes);
 app.route("/api/admin", adminRoutes);
 app.route("/", seoRoutes);
+
+app.get("*", (c) => {
+  const reqUrl = new URL(c.req.url);
+  if (
+    c.env.APP_URL?.startsWith("https://") &&
+    reqUrl.hostname.endsWith(".workers.dev") &&
+    !c.req.path.startsWith("/api/")
+  ) {
+    const targetBase = c.env.APP_URL.replace(/\/$/, "");
+    return c.redirect(`${targetBase}${c.req.path}${reqUrl.search}`, 302);
+  }
+  if (c.env.ASSETS) {
+    return c.env.ASSETS.fetch(c.req.raw);
+  }
+  return c.notFound();
+});
 
 export default app;
 export { app };

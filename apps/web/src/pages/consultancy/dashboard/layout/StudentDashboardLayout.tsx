@@ -128,11 +128,23 @@ export function StudentDashboardLayout() {
     return (
       <div className="flex flex-col h-full space-y-6">
         <div className="space-y-2 border-b border-border-subtle pb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            B2B Partner Portal
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+              B2B Partner Portal
+            </p>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-success"
+                aria-hidden="true"
+              />
+              Logged in
+            </span>
+          </div>
           <p className="font-serif text-lg font-semibold truncate">
             {currentUser.user.name || currentUser.user.email}
+          </p>
+          <p className="text-xs text-muted truncate">
+            {currentUser.user.email}
           </p>
           {currentUser.unlocked ? (
             <Badge variant="indigo">
