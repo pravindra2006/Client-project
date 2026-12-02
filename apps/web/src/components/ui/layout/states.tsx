@@ -108,13 +108,26 @@ export function ErrorState({
   );
 }
 
+function isChunkLoadError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const msg = error.message.toLowerCase();
+  return (
+    msg.includes("dynamically imported module") ||
+    msg.includes("importing a module script failed") ||
+    msg.includes("chunkloaderror") ||
+    msg.includes("loading chunk")
+  );
+}
+
+const CHUNK_RELOAD_KEY = "dph_chunk_reloaded_at";
+
 export class ErrorBoundary extends React.Component<
   {
     children: React.ReactNode;
     fallbackTitle?: string;
     fallbackDescription?: string;
   },
-  { hasError: boolean }
+  { hasError: boolean; isChunkError: boolean }
 > {
   constructor(props: {
     children: React.ReactNode;
@@ -122,20 +135,47 @@ export class ErrorBoundary extends React.Component<
     fallbackDescription?: string;
   }) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, isChunkError: false };
   }
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown) {
+    return { hasError: true, isChunkError: isChunkLoadError(error) };
+  }
+
+  componentDidCatch(error: unknown) {
+    if (!isChunkLoadError(error) || typeof window === "undefined") return;
+    try {
+      const last = Number(window.sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0);
+      if (Date.now() - last > 15_000) {
+        window.sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+        window.location.reload();
+      }
+    } catch {
+      window.location.reload();
+    }
   }
 
   render() {
     if (this.state.hasError) {
       return (
         <ErrorState
-          title={this.props.fallbackTitle}
-          description={this.props.fallbackDescription}
-          onRetry={() => this.setState({ hasError: false })}
+          title={
+            this.state.isChunkError
+              ? "App updated — please refresh"
+              : this.props.fallbackTitle
+          }
+          description={
+            this.state.isChunkError
+              ? "A new version of the site was deployed. Click Retry to reload the latest page."
+              : this.props.fallbackDescription
+          }
+          onRetry={() => {
+            if (this.state.isChunkError && typeof window !== "undefined") {
+              window.location.reload();
+              return;
+            }
+            this.setState({ hasError: false, isChunkError: false });
+          }}
         />
       );
     }
