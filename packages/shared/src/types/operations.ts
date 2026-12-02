@@ -78,6 +78,27 @@ export interface UserSummaryDto {
   createdAt: string;
 }
 
+export type SignInMethod = "google" | "email" | "mixed";
+
+/** Full row for the admin "Users & Logins" screen. */
+export interface AdminUserRowDto extends UserSummaryDto {
+  emailVerified: boolean;
+  signInMethod: SignInMethod;
+  providers: string[];
+  lastLoginAt: string | null;
+  lastLoginIp: string | null;
+  isOnline: boolean;
+}
+
+export interface AdminUsersStats {
+  totalUsers: number;
+  googleUsers: number;
+  emailUsers: number;
+  onlineNow: number;
+  activeMembers: number;
+  suspendedUsers: number;
+}
+
 export interface StudentMeData {
   user: {
     id: string;

@@ -18,6 +18,8 @@ import type {
 } from "./consultancy";
 import type {
   ActivityLogDto,
+  AdminUserRowDto,
+  AdminUsersStats,
   EnquiryDto,
   EnrollmentDto,
   PaymentDto,
@@ -75,6 +77,7 @@ export interface AdminPaymentsPayload {
 }
 
 export interface AdminUsersPayload {
-  users: UserSummaryDto[];
+  users: AdminUserRowDto[];
   activityLogs: ActivityLogDto[];
+  stats: AdminUsersStats;
 }

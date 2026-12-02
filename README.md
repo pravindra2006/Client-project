@@ -98,6 +98,18 @@ devashish-ecosystem/
 2. Configure required runtime variables and Cloudflare secrets (`BETTER_AUTH_SECRET`, `R2_SIGNING_SECRET`, `APP_URL`, `API_URL`, `BETTER_AUTH_URL`, and optionally `RAZORPAY_*`, `RESEND_API_KEY`) and bind Cloudflare D1 (`DB`) in `apps/api/wrangler.jsonc`.
 3. Keep all `.env*` (except `.env.example`) and `.dev.vars` files untracked — they are ignored by `.gitignore`.
 
+### Google Sign-In (free, unlimited users)
+
+Google sign-in runs entirely on Better Auth + Cloudflare D1 — no third-party auth vendor and no per-user billing.
+
+1. Create an OAuth client at [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials) (type: **Web application**) and add these authorized redirect URIs:
+   - `http://localhost:5173/api/auth/callback/google`
+   - `http://localhost:8787/api/auth/callback/google`
+   - `https://<your-worker-domain>/api/auth/callback/google`
+2. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` locally in `apps/api/.dev.vars`, and in production with `wrangler secret put GOOGLE_CLIENT_ID` / `wrangler secret put GOOGLE_CLIENT_SECRET`.
+3. The "Sign in with Google" button is rendered automatically on `/login`, `/register`, `/consultancy/login`, and `/consultancy/register` as soon as `GET /api/health` reports `googleAuthEnabled: true`.
+4. Google sign-ups get `role = student` (roles are never client-writable) and verified emails are linked to existing password accounts automatically.
+
 ---
 
 ## Development & Verification Scripts

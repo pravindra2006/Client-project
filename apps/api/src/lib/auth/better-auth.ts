@@ -4,6 +4,27 @@ import type { DbClient } from "../../db/prisma";
 import type { WorkerBindings } from "../../env";
 
 /**
+ * Google sign-in is optional: the provider is only registered when both OAuth
+ * credentials are present, so local/preview environments keep working without
+ * them.
+ */
+export function isGoogleAuthEnabled(env: WorkerBindings): boolean {
+  return Boolean(
+    env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim(),
+  );
+}
+
+function socialProviders(env: WorkerBindings) {
+  if (!isGoogleAuthEnabled(env)) return {};
+  return {
+    google: {
+      clientId: env.GOOGLE_CLIENT_ID!.trim(),
+      clientSecret: env.GOOGLE_CLIENT_SECRET!.trim(),
+    },
+  };
+}
+
+/**
  * Creates a per-request Better Auth instance bound to Cloudflare D1 Prisma and Worker secrets.
  */
 export function createAuth(prisma: DbClient, env: WorkerBindings) {
@@ -34,6 +55,15 @@ export function createAuth(prisma: DbClient, env: WorkerBindings) {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
+    },
+    socialProviders: socialProviders(env),
+    account: {
+      // Google emails are verified by Google, so linking a Google identity to an
+      // existing email/password account with the same verified email is safe.
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+      },
     },
     advanced: {
       database: {

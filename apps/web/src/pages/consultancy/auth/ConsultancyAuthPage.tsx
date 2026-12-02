@@ -29,6 +29,7 @@ import {
   Input,
 } from "@/components/ui";
 import { authClient, getAuthPaths, isAdminRole } from "@/lib/auth";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
   const navigate = useNavigate();
@@ -43,6 +44,13 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
   );
   const nextQuery = rawNext ? `?next=${encodeURIComponent(safeNext)}` : "";
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const googleCallbackUrl = React.useMemo(
+    () =>
+      typeof window === "undefined"
+        ? safeNext
+        : `${window.location.origin}${safeNext}`,
+    [safeNext],
+  );
 
   const loginForm = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -146,6 +154,23 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
 
         <CardContent className="pt-6 space-y-4">
           {serverError ? <Alert variant="error">{serverError}</Alert> : null}
+
+          <div className="space-y-3">
+            <GoogleSignInButton
+              callbackURL={googleCallbackUrl}
+              label={
+                mode === "login" ? "Sign in with Google" : "Sign up with Google"
+              }
+              onError={setServerError}
+            />
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border-subtle" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                or use email
+              </span>
+              <span className="h-px flex-1 bg-border-subtle" />
+            </div>
+          </div>
 
           {mode === "login" ? (
             <form

@@ -450,8 +450,15 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
       previewEnv,
     );
     const usersJson = (await usersGet.json()) as {
-      data: { users: Array<{ id: string; role: string }> };
+      data: {
+        users: Array<{ id: string; role: string; signInMethod: string }>;
+        stats: { totalUsers: number };
+      };
     };
+    expect(usersJson.data.stats.totalUsers).toBe(usersJson.data.users.length);
+    expect(
+      usersJson.data.users.every((u) => typeof u.signInMethod === "string"),
+    ).toBe(true);
     const superAdmin = usersJson.data.users.find(
       (u) => u.role === "super_admin",
     );

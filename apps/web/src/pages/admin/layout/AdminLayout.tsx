@@ -10,12 +10,12 @@ import {
   BookOpenCheck,
   CreditCard,
   FileEdit,
+  GraduationCap,
   Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
-  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
@@ -43,9 +43,9 @@ const ADMIN_NAV = [
     label: "Consultancy & Vendors",
     icon: BookOpenCheck,
   },
-  { href: "/admin/students", label: "Members & Access", icon: Users },
+  { href: "/admin/students", label: "Members & Access", icon: GraduationCap },
   { href: "/admin/payments", label: "Payments & Refunds", icon: CreditCard },
-  { href: "/admin/users", label: "Team & Accounts", icon: ShieldCheck },
+  { href: "/admin/users", label: "Users & Logins", icon: Users },
 ];
 
 export function AdminLayout() {

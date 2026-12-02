@@ -3,7 +3,11 @@ import { cors } from "hono/cors";
 import { loginSchema } from "@devashish/shared";
 import { z } from "zod";
 import type { WorkerBindings } from "./env";
-import { createAuth, getDbClientFromEnv } from "./lib/auth";
+import {
+  createAuth,
+  getDbClientFromEnv,
+  isGoogleAuthEnabled,
+} from "./lib/auth";
 import { jsonError, jsonSuccess } from "./lib/http";
 import {
   authenticatePreviewUser,
@@ -110,6 +114,7 @@ app.get("/api/health", (c) => {
     runtime: "cloudflare-workers",
     databaseConfigured,
     previewMode: isPreviewAuthEnabled(c.env),
+    googleAuthEnabled: isGoogleAuthEnabled(c.env),
     r2PrivateBound: Boolean(c.env.R2_PRIVATE),
   });
 });
