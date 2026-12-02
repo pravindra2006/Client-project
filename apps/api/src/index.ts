@@ -83,6 +83,8 @@ app.use(
       if (!origin) return "";
       const allowed = [
         c.env.APP_URL,
+        c.env.API_URL,
+        "https://devashish-api.devashish-api.workers.dev",
         "http://localhost:8787",
         "http://127.0.0.1:8787",
         "http://localhost:5173",
@@ -102,7 +104,7 @@ app.use(
 );
 
 app.get("/api/health", (c) => {
-  const databaseConfigured = Boolean(c.env.DATABASE_URL);
+  const databaseConfigured = Boolean(c.env.DB);
   return jsonSuccess(c, {
     status: "ok",
     runtime: "cloudflare-workers",

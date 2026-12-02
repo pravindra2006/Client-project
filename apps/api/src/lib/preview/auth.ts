@@ -19,7 +19,7 @@ function getPreviewSigningSecret(env: WorkerBindings): string {
 }
 
 export function isPreviewAuthEnabled(env: WorkerBindings): boolean {
-  return !env.DATABASE_URL && env.LOCAL_PREVIEW_MODE === "true";
+  return !env.DB && env.LOCAL_PREVIEW_MODE === "true";
 }
 
 export async function hashPreviewPassword(

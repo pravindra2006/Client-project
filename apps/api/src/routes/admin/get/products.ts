@@ -37,7 +37,7 @@ adminProductsGetRoute.get("/products", async (c) => {
         p.slug,
         p.categoryId,
         p.fragranceFamily,
-        p.industries.join("|"),
+        Array.isArray(p.industries) ? p.industries.join("|") : "",
         p.moq,
         p.priceInr ? Number(p.priceInr) : null,
         p.showPrice,

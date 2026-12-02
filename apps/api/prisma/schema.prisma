@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 enum UserRole {
@@ -84,7 +84,7 @@ enum BookingStatus {
 // ============================================================================
 
 model User {
-  id            String     @id @default(uuid()) @db.Uuid
+  id            String     @id @default(uuid())
   name          String     @default("")
   email         String     @unique
   emailVerified Boolean    @default(false) @map("email_verified")
@@ -113,14 +113,14 @@ model User {
 }
 
 model Session {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid())
   expiresAt DateTime @map("expires_at")
   token     String   @unique
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   ipAddress String?  @map("ip_address")
   userAgent String?  @map("user_agent")
-  userId    String   @map("user_id") @db.Uuid
+  userId    String   @map("user_id")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
@@ -128,10 +128,10 @@ model Session {
 }
 
 model Account {
-  id                    String    @id @default(uuid()) @db.Uuid
+  id                    String    @id @default(uuid())
   accountId             String    @map("account_id")
   providerId            String    @map("provider_id")
-  userId                String    @map("user_id") @db.Uuid
+  userId                String    @map("user_id")
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?   @map("access_token")
   refreshToken          String?   @map("refresh_token")
@@ -148,7 +148,7 @@ model Account {
 }
 
 model Verification {
-  id         String   @id @default(uuid()) @db.Uuid
+  id         String   @id @default(uuid())
   identifier String
   value      String
   expiresAt  DateTime @map("expires_at")
@@ -164,11 +164,11 @@ model Verification {
 // ============================================================================
 
 model SiteSetting {
-  id        String   @id @default(uuid()) @db.Uuid
+  id        String   @id @default(uuid())
   key       String   @unique
   valueJson Json     @default("{}") @map("value_json")
   groupName String   @default("general") @map("group_name")
-  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedBy String?  @map("updated_by")
   updater   User?    @relation("SettingsUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -178,7 +178,7 @@ model SiteSetting {
 }
 
 model HomepageSection {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   sectionKey  String   @unique @map("section_key")
   title       String
   contentJson Json     @default("{}") @map("content_json")
@@ -192,9 +192,9 @@ model HomepageSection {
 }
 
 model NavigationItem {
-  id           String      @id @default(uuid()) @db.Uuid
+  id           String      @id @default(uuid())
   vertical     NavVertical
-  parentId     String?     @map("parent_id") @db.Uuid
+  parentId     String?     @map("parent_id")
   parent       NavigationItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
   children     NavigationItem[] @relation("NavTree")
   label        String
@@ -210,7 +210,7 @@ model NavigationItem {
 }
 
 model CmsPage {
-  id             String   @id @default(uuid()) @db.Uuid
+  id             String   @id @default(uuid())
   slug           String   @unique
   vertical       String   @default("main")
   title          String
@@ -226,7 +226,7 @@ model CmsPage {
 }
 
 model Testimonial {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   clientName  String   @map("client_name")
   companyName String   @default("") @map("company_name")
   location    String?
@@ -243,7 +243,7 @@ model Testimonial {
 }
 
 model GalleryItem {
-  id        String    @id @default(uuid()) @db.Uuid
+  id        String    @id @default(uuid())
   title     String
   caption   String?
   altText   String    @map("alt_text")
@@ -260,8 +260,8 @@ model GalleryItem {
 }
 
 model Category {
-  id          String     @id @default(uuid()) @db.Uuid
-  parentId    String?    @map("parent_id") @db.Uuid
+  id          String     @id @default(uuid())
+  parentId    String?    @map("parent_id")
   parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
   children    Category[] @relation("CategoryTree")
   name        String
@@ -281,21 +281,21 @@ model Category {
 }
 
 model Product {
-  id                 String        @id @default(uuid()) @db.Uuid
-  categoryId         String        @map("category_id") @db.Uuid
+  id                 String        @id @default(uuid())
+  categoryId         String        @map("category_id")
   category           Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   name               String
   slug               String        @unique
   sku                String        @unique
   fragranceFamily    String        @default("") @map("fragrance_family")
-  industries         String[]      @default([])
+  industries         Json          @default("[]")
   shortDescription   String?       @map("short_description")
   description        String?
   moq                String        @default("")
   packagingSizes     Json          @default("[]") @map("packaging_sizes")
   specificationsJson Json          @default("{}") @map("specifications_json")
   imagesJson         Json          @default("[]") @map("images_json")
-  priceInr           Decimal?      @map("price_inr") @db.Decimal(12, 2)
+  priceInr           Float?      @map("price_inr")
   showPrice          Boolean       @default(false) @map("show_price")
   isFeatured         Boolean       @default(false) @map("is_featured")
   status             ProductStatus @default(draft)
@@ -309,7 +309,7 @@ model Product {
 }
 
 model Enquiry {
-  id            String        @id @default(uuid()) @db.Uuid
+  id            String        @id @default(uuid())
   name          String
   companyName   String        @default("") @map("company_name")
   businessType  String        @default("") @map("business_type")
@@ -321,7 +321,7 @@ model Enquiry {
   quantityReq   String?       @map("quantity_req")
   message       String?
   status        EnquiryStatus @default(new)
-  assignedTo    String?       @map("assigned_to") @db.Uuid
+  assignedTo    String?       @map("assigned_to")
   assignee      User?         @relation("EnquiryAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
   internalNotes String?       @map("internal_notes")
   sourcePage    String?       @map("source_page")
@@ -338,11 +338,11 @@ model Enquiry {
 // ============================================================================
 
 model Package {
-  id                  String   @id @default(uuid()) @db.Uuid
+  id                  String   @id @default(uuid())
   name                String
   slug                String   @unique
   tagline             String?
-  priceInr            Decimal  @map("price_inr") @db.Decimal(12, 2)
+  priceInr            Float  @map("price_inr")
   validityDays        Int?     @map("validity_days")
   featuresJson        Json     @default("[]") @map("features_json")
   consultationCredits Int      @default(0) @map("consultation_credits")
@@ -363,7 +363,7 @@ model Package {
 }
 
 model Module {
-  id           String   @id @default(uuid()) @db.Uuid
+  id           String   @id @default(uuid())
   moduleNumber Int      @unique @map("module_number")
   title        String
   summary      String?
@@ -382,8 +382,8 @@ model Module {
 }
 
 model PackageModule {
-  packageId String   @map("package_id") @db.Uuid
-  moduleId  String   @map("module_id") @db.Uuid
+  packageId String   @map("package_id")
+  moduleId  String   @map("module_id")
   createdAt DateTime @default(now()) @map("created_at")
 
   package Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
@@ -395,8 +395,8 @@ model PackageModule {
 }
 
 model Lesson {
-  id              String   @id @default(uuid()) @db.Uuid
-  moduleId        String   @map("module_id") @db.Uuid
+  id              String   @id @default(uuid())
+  moduleId        String   @map("module_id")
   module          Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   title           String
   durationMinutes Int?     @map("duration_minutes")
@@ -415,16 +415,16 @@ model Lesson {
 }
 
 model LessonResource {
-  id            String       @id @default(uuid()) @db.Uuid
-  lessonId      String       @map("lesson_id") @db.Uuid
+  id            String       @id @default(uuid())
+  lessonId      String       @map("lesson_id")
   lesson        Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  moduleId      String       @map("module_id") @db.Uuid
+  moduleId      String       @map("module_id")
   module        Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   title         String
   resourceType  ResourceType @map("resource_type")
   storagePath   String?      @map("storage_path")
   externalUrl   String?      @map("external_url")
-  fileSizeBytes BigInt?      @map("file_size_bytes")
+  fileSizeBytes Int?      @map("file_size_bytes")
   sortOrder     Int          @default(0) @map("sort_order")
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @updatedAt @map("updated_at")
@@ -435,8 +435,8 @@ model LessonResource {
 }
 
 model SupplierResource {
-  id              String   @id @default(uuid()) @db.Uuid
-  moduleId        String?  @map("module_id") @db.Uuid
+  id              String   @id @default(uuid())
+  moduleId        String?  @map("module_id")
   module          Module?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
   supplierName    String   @map("supplier_name")
   category        String
@@ -462,10 +462,10 @@ model SupplierResource {
 }
 
 model Payment {
-  id                 String        @id @default(uuid()) @db.Uuid
-  userId             String        @map("user_id") @db.Uuid
+  id                 String        @id @default(uuid())
+  userId             String        @map("user_id")
   user               User          @relation(fields: [userId], references: [id], onDelete: Restrict)
-  packageId          String        @map("package_id") @db.Uuid
+  packageId          String        @map("package_id")
   package            Package       @relation(fields: [packageId], references: [id], onDelete: Restrict)
   razorpayOrderId    String        @unique @map("razorpay_order_id")
   razorpayPaymentId  String?       @unique @map("razorpay_payment_id")
@@ -487,7 +487,7 @@ model Payment {
 }
 
 model WebhookEvent {
-  id          String   @id @default(uuid()) @db.Uuid
+  id          String   @id @default(uuid())
   eventId     String   @unique @map("event_id")
   eventType   String   @map("event_type")
   payload     Json     @default("{}")
@@ -499,17 +499,17 @@ model WebhookEvent {
 }
 
 model Enrollment {
-  id        String           @id @default(uuid()) @db.Uuid
-  userId    String           @map("user_id") @db.Uuid
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
   user      User             @relation("StudentEnrollments", fields: [userId], references: [id], onDelete: Cascade)
-  packageId String           @map("package_id") @db.Uuid
+  packageId String           @map("package_id")
   package   Package          @relation(fields: [packageId], references: [id], onDelete: Restrict)
-  paymentId String?          @map("payment_id") @db.Uuid
+  paymentId String?          @map("payment_id")
   payment   Payment?         @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   status    EnrollmentStatus @default(active)
   startsAt  DateTime         @default(now()) @map("starts_at")
   expiresAt DateTime?        @map("expires_at")
-  grantedBy String?          @map("granted_by") @db.Uuid
+  grantedBy String?          @map("granted_by")
   granter   User?            @relation("GrantedEnrollments", fields: [grantedBy], references: [id], onDelete: SetNull)
   notes     String?
   createdAt DateTime         @default(now()) @map("created_at")
@@ -523,10 +523,10 @@ model Enrollment {
 }
 
 model LearningProgress {
-  id                 String    @id @default(uuid()) @db.Uuid
-  userId             String    @map("user_id") @db.Uuid
+  id                 String    @id @default(uuid())
+  userId             String    @map("user_id")
   user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lessonId           String    @map("lesson_id") @db.Uuid
+  lessonId           String    @map("lesson_id")
   lesson             Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   isCompleted        Boolean   @default(false) @map("is_completed")
   completedAt        DateTime? @map("completed_at")
@@ -540,8 +540,8 @@ model LearningProgress {
 }
 
 model LiveClass {
-  id              String          @id @default(uuid()) @db.Uuid
-  packageId       String          @map("package_id") @db.Uuid
+  id              String          @id @default(uuid())
+  packageId       String          @map("package_id")
   package         Package         @relation(fields: [packageId], references: [id], onDelete: Cascade)
   title           String
   description     String?
@@ -558,10 +558,10 @@ model LiveClass {
 }
 
 model ConsultationBooking {
-  id           String        @id @default(uuid()) @db.Uuid
-  userId       String        @map("user_id") @db.Uuid
+  id           String        @id @default(uuid())
+  userId       String        @map("user_id")
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  enrollmentId String        @map("enrollment_id") @db.Uuid
+  enrollmentId String        @map("enrollment_id")
   enrollment   Enrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   slotAt       DateTime      @map("slot_at")
   topic        String
@@ -577,8 +577,8 @@ model ConsultationBooking {
 }
 
 model ActivityLog {
-  id         String   @id @default(uuid()) @db.Uuid
-  actorId    String?  @map("actor_id") @db.Uuid
+  id         String   @id @default(uuid())
+  actorId    String?  @map("actor_id")
   actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
   action     String
   entityType String   @map("entity_type")

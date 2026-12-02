@@ -16,17 +16,15 @@ lmsGetSuppliersRoutes.get("/suppliers", async (c) => {
   const suppliers = await guard.ctx.prisma.supplierResource.findMany({
     where: {
       isActive: true,
-      ...(city ? { city: { equals: city, mode: "insensitive" } } : {}),
-      ...(category
-        ? { category: { equals: category, mode: "insensitive" } }
-        : {}),
+      ...(city ? { city: { equals: city } } : {}),
+      ...(category ? { category: { equals: category } } : {}),
       ...(q
         ? {
             OR: [
-              { supplierName: { contains: q, mode: "insensitive" } },
-              { supplySpecialty: { contains: q, mode: "insensitive" } },
-              { instagramHandle: { contains: q, mode: "insensitive" } },
-              { city: { contains: q, mode: "insensitive" } },
+              { supplierName: { contains: q } },
+              { supplySpecialty: { contains: q } },
+              { instagramHandle: { contains: q } },
+              { city: { contains: q } },
             ],
           }
         : {}),

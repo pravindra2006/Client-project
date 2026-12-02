@@ -77,23 +77,20 @@ productsGetListRoutes.get("/", async (c) => {
   }
 
   if (filters.family) {
-    where.fragranceFamily = { equals: filters.family, mode: "insensitive" };
-  }
-  if (filters.industry) {
-    where.industries = { has: filters.industry };
+    where.fragranceFamily = { equals: filters.family };
   }
   if (filters.moq) {
-    where.moq = { contains: filters.moq, mode: "insensitive" };
+    where.moq = { contains: filters.moq };
   }
   if (filters.featured === "true") {
     where.isFeatured = true;
   }
   if (filters.q) {
     where.OR = [
-      { name: { contains: filters.q, mode: "insensitive" } },
-      { sku: { contains: filters.q, mode: "insensitive" } },
-      { fragranceFamily: { contains: filters.q, mode: "insensitive" } },
-      { shortDescription: { contains: filters.q, mode: "insensitive" } },
+      { name: { contains: filters.q } },
+      { sku: { contains: filters.q } },
+      { fragranceFamily: { contains: filters.q } },
+      { shortDescription: { contains: filters.q } },
     ];
   }
 
@@ -110,26 +107,47 @@ productsGetListRoutes.get("/", async (c) => {
               ? [{ createdAt: "desc" }]
               : [{ isFeatured: "desc" }, { name: "asc" }];
 
-  const [items, total, facetRows] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      orderBy,
-      skip: (filters.page - 1) * filters.limit,
-      take: filters.limit,
-    }),
-    prisma.product.count({ where }),
-    prisma.product.findMany({
-      where: { status: "published" },
-      select: { fragranceFamily: true, industries: true },
-    }),
-  ]);
+  const facetRowsPromise = prisma.product.findMany({
+    where: { status: "published" },
+    select: { fragranceFamily: true, industries: true },
+  });
 
+  let items;
+  let total: number;
+
+  if (filters.industry) {
+    const allMatched = await prisma.product.findMany({ where, orderBy });
+    const filtered = allMatched.filter((p) => {
+      const inds = Array.isArray(p.industries) ? p.industries : [];
+      return inds.some(
+        (ind) =>
+          typeof ind === "string" &&
+          ind.toLowerCase() === filters.industry.toLowerCase(),
+      );
+    });
+    total = filtered.length;
+    const start = (filters.page - 1) * filters.limit;
+    items = filtered.slice(start, start + filters.limit);
+  } else {
+    [items, total] = await Promise.all([
+      prisma.product.findMany({
+        where,
+        orderBy,
+        skip: (filters.page - 1) * filters.limit,
+        take: filters.limit,
+      }),
+      prisma.product.count({ where }),
+    ]);
+  }
+
+  const facetRows = await facetRowsPromise;
   const familySet = new Set<string>();
   const industrySet = new Set<string>();
   for (const r of facetRows) {
     if (r.fragranceFamily) familySet.add(r.fragranceFamily);
-    for (const ind of r.industries) {
-      if (ind) industrySet.add(ind);
+    const inds = Array.isArray(r.industries) ? r.industries : [];
+    for (const ind of inds) {
+      if (typeof ind === "string" && ind) industrySet.add(ind);
     }
   }
 

@@ -9,5 +9,13 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/robots.txt", "/sitemap.xml"]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "devashish-db",
+      "database_id": "97eac7fd-1a4e-47b1-afbe-e7197549f705",
+      "migrations_dir": "prisma/migrations"
+    }
+  ]
 }

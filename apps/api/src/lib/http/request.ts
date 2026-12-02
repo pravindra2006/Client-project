@@ -6,8 +6,8 @@ import type { WorkerBindings } from "../../env";
 import { getPreviewPrismaClient, isPreviewAuthEnabled } from "../preview";
 
 export function getDbClientFromEnv(env: WorkerBindings): DbClient | null {
-  if (!env.DATABASE_URL) return null;
-  return createPrismaClient(env.DATABASE_URL);
+  if (!env.DB) return null;
+  return createPrismaClient(env.DB);
 }
 
 export function resolvePrismaContext(env: WorkerBindings): {

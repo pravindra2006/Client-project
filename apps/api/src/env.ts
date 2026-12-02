@@ -1,6 +1,7 @@
-import type { R2Bucket } from "@cloudflare/workers-types";
+import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
 
 export interface WorkerBindings {
+  DB?: D1Database;
   DATABASE_URL?: string;
   LOCAL_PREVIEW_MODE?: string;
   PREVIEW_ADMIN_EMAIL?: string;

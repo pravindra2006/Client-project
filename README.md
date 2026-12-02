@@ -16,7 +16,7 @@ A full-stack edge web application and centralized operations CMS built as a Type
 | **Frontend**               | React 19, Vite 8, React Router DOM 7, Tailwind CSS v4 (`@tailwindcss/vite`), Radix UI primitives, Lucide Icons, React Hook Form + `@hookform/resolvers` |
 | **Backend & Edge Runtime** | Hono 4 running on Cloudflare Workers (`wrangler` 4) with unified Static Assets binding (`ASSETS`)                                                       |
 | **Shared Contracts**       | `@devashish/shared` workspace package — shared Zod 3 schemas, TypeScript DTOs, CSV parser/exporter, and sanitization utilities                          |
-| **Database & ORM**         | Neon Serverless PostgreSQL (`@neondatabase/serverless`) + Prisma 7 (`@prisma/adapter-neon`), normalized schema with Postgres RLS policies               |
+| **Database & ORM**         | Cloudflare D1 Serverless SQLite (`env.DB`) + Prisma 7 (`@prisma/adapter-d1`) with versioned D1 SQL migrations and idempotent seeding                    |
 | **Authentication & RBAC**  | Better Auth 1.7 (`better-auth`) with session cookies, fail-closed API guards, and role-based access (`b2b_member` / `admin` / `super_admin`)            |
 | **Media & Storage**        | Cloudflare R2 (`R2_PUBLIC` for storefront/product imagery, `R2_PRIVATE` with 60-second HMAC-SHA256 signed streaming tokens for paid resources)          |
 | **Payments & Email**       | Razorpay order verification + server-side HMAC-SHA256 webhook idempotency; Resend transactional email notifications                                     |
@@ -43,7 +43,7 @@ A full-stack edge web application and centralized operations CMS built as a Type
   - Both backend (`apps/api/src/routes/<domain>/<method>/`) and frontend (`apps/web/src/api/<domain>/<method>/`) mirror the same domain + HTTP-method folder structure (`get`, `post`, `put`, `patch`, `delete`).
   - Frontend primitives (`apps/web/src/components/ui/{primitives,layout}/`) and CSS design tokens (`apps/web/src/index.css`) enforce reusable accessibility and styling across all portals, with technical errors logged server-side and sanitized before reaching end users.
 - **Visual CMS & Vendor Directory Workflow:**
-  Storefront copy, navigation menus, bank settlement cards, and consultancy settings use guided visual editors, upload-first media pickers, and route/category dropdowns (no raw JSON editing required). Adding a city vendor requires Name, Phone Number, Supply Category, City, and State, while Website and social handles remain optional. During offline local development without PostgreSQL, `LOCAL_PREVIEW_MODE` in local `.dev.vars` enables testing against an in-memory store.
+  Storefront copy, navigation menus, bank settlement cards, and consultancy settings use guided visual editors, upload-first media pickers, and route/category dropdowns (no raw JSON editing required). Adding a city vendor requires Name, Phone Number, Supply Category, City, and State, while Website and social handles remain optional. During offline local development without a D1 binding, `LOCAL_PREVIEW_MODE` in local `.dev.vars` enables testing against an in-memory store.
 
 ---
 
@@ -52,11 +52,11 @@ A full-stack edge web application and centralized operations CMS built as a Type
 ```text
 devashish-ecosystem/
 ├── apps/
-│   ├── api/                        # Cloudflare Worker (Hono API + R2 + Auth + Prisma)
-│   │   ├── prisma/                 # Prisma schema, RLS SQL policies, seed script
+│   ├── api/                        # Cloudflare Worker (Hono API + D1 + Auth + Prisma)
+│   │   ├── prisma/                 # Prisma SQLite/D1 schema, SQL migrations, D1 seed generator
 │   │   ├── src/
 │   │   │   ├── data/               # Master 107-SKU wholesale rate list dataset
-│   │   │   ├── db/                 # Neon Serverless Prisma client factory
+│   │   │   ├── db/                 # Cloudflare D1 Prisma client factory (`@prisma/adapter-d1`)
 │   │   │   ├── lib/
 │   │   │   │   ├── auth/           # Better Auth setup, fail-closed API/role/enrollment guards
 │   │   │   │   ├── catalog/        # Catalog builders, vendor directory & preview defaults
@@ -95,7 +95,7 @@ devashish-ecosystem/
 ## Environment Configuration
 
 1. Copy `.env.example` to `.env` (and `.dev.vars` inside `apps/api/` for local Cloudflare Worker runs).
-2. Configure required runtime variables and Cloudflare secrets (`DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET`, `R2_SIGNING_SECRET`, `RAZORPAY_*`, `RESEND_API_KEY`, `APP_URL`, `API_URL`).
+2. Configure required runtime variables and Cloudflare secrets (`BETTER_AUTH_SECRET`, `R2_SIGNING_SECRET`, `APP_URL`, `API_URL`, `BETTER_AUTH_URL`, and optionally `RAZORPAY_*`, `RESEND_API_KEY`) and bind Cloudflare D1 (`DB`) in `apps/api/wrangler.jsonc`.
 3. Keep all `.env*` (except `.env.example`) and `.dev.vars` files untracked — they are ignored by `.gitignore`.
 
 ---
@@ -106,13 +106,17 @@ devashish-ecosystem/
 # Install workspace dependencies
 pnpm install
 
-# Generate Prisma client, apply migrations, and seed initial CMS & catalog data
+# Generate Prisma client, apply D1 migrations, and generate + apply D1 seed SQL
 pnpm db:generate
-pnpm db:migrate
+pnpm --filter @devashish/api exec wrangler d1 migrations apply devashish-db --local -y
 pnpm db:seed
+pnpm --filter @devashish/api exec wrangler d1 execute devashish-db --local --file=prisma/seed-d1.sql -y
 
 # Build shared package + frontend SPA + verify Worker bundle
 pnpm build
+
+# Deploy to Cloudflare Workers + D1 (free tier, no credit card required)
+pnpm deploy
 
 # Run local Cloudflare Worker + static SPA preview server (port 8787)
 pnpm dev:api

@@ -4,20 +4,32 @@ import type { DbClient } from "../../db/prisma";
 import type { WorkerBindings } from "../../env";
 
 /**
- * Creates a per-request Better Auth instance bound to Neon Prisma and Worker secrets.
+ * Creates a per-request Better Auth instance bound to Cloudflare D1 Prisma and Worker secrets.
  */
 export function createAuth(prisma: DbClient, env: WorkerBindings) {
   const secret =
     env.BETTER_AUTH_SECRET || "dev-only-placeholder-secret-change-in-prod-32c";
   const baseURL = env.BETTER_AUTH_URL || env.API_URL || "http://localhost:8787";
   const appUrl = env.APP_URL || "http://localhost:5173";
+  const trustedOrigins = Array.from(
+    new Set(
+      [
+        appUrl,
+        baseURL,
+        env.API_URL,
+        "https://devashish-api.devashish-api.workers.dev",
+        "http://localhost:5173",
+        "http://localhost:8787",
+      ].filter((v): v is string => Boolean(v)),
+    ),
+  );
 
   return betterAuth({
     secret,
     baseURL,
-    trustedOrigins: [appUrl, "http://localhost:5173", "http://localhost:8787"],
+    trustedOrigins,
     database: prismaAdapter(prisma, {
-      provider: "postgresql",
+      provider: "sqlite",
     }),
     emailAndPassword: {
       enabled: true,
