@@ -132,7 +132,7 @@ adminStorageUploadPostRoute.post("/storage/upload", async (c) => {
     return jsonError(
       c,
       "STORAGE_NOT_CONFIGURED",
-      "File storage is temporarily unavailable. Please try again later.",
+      "Direct file upload is not enabled in card-free mode. Use /images/... or an image link instead.",
       503,
     );
   }
