@@ -38,6 +38,8 @@ export function createAuth(prisma: DbClient, env: WorkerBindings) {
         appUrl,
         baseURL,
         env.API_URL,
+        "https://devashish-web.pages.dev",
+        "https://*.devashish-web.pages.dev",
         "https://devashish-api.devashish-api.workers.dev",
         "http://localhost:5173",
         "http://localhost:8787",

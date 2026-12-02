@@ -88,13 +88,18 @@ app.use(
       const allowed = [
         c.env.APP_URL,
         c.env.API_URL,
+        "https://devashish-web.pages.dev",
         "https://devashish-api.devashish-api.workers.dev",
         "http://localhost:8787",
         "http://127.0.0.1:8787",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
       ].filter(Boolean);
-      return allowed.includes(origin) ? origin : "";
+      if (allowed.includes(origin)) return origin;
+      if (/^https:\/\/[a-z0-9-]+\.devashish-web\.pages\.dev$/.test(origin)) {
+        return origin;
+      }
+      return "";
     },
     credentials: true,
     allowHeaders: [
