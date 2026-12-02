@@ -1,0 +1,1 @@
+export { ConsultancyLayout } from "./ConsultancyLayout";

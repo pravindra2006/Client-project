@@ -1,0 +1,1 @@
+export { saveAdminCmsEntity } from "./cms";

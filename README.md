@@ -4,7 +4,7 @@ A full-stack edge web application and centralized operations CMS built as a Type
 
 1. **B2B Industrial Fragrance Storefront (`/`)** — Wholesale perfumery & attar rate-list catalogue with live Excl./Incl. GST pricing, multi-aspect studio product showcase (`1:1` square and `4:5` portrait framing), category/family filtering, quote basket workflows, and B2B bulk enquiry intake.
 2. **Subscription-Gated Trade Vendor Directory & Business Consultancy (`/consultancy`)** — Tiered B2B membership plans unlocking verified city-wise raw material, packaging, machinery, and brand agency directories, direct partner contacts, downloadable guides, and 1-on-1 advisory booking.
-3. **Centralized Admin & RBAC Control Panel (`/admin`)** — Full dynamic CMS governance over homepage sections, navigation menus, SEO pages, catalogue CRUD + R2 media uploads, enquiry CRM, consultancy configuration, vendor directory records, subscriber access, payment ledger, and audit logs.
+3. **Centralized Management Control Panel (`/admin`)** — Visual non-developer CMS for homepage sections (section-specific editors, button destination dropdowns, metrics & stage builders), navigation menus, SEO info pages, gallery & review management, catalogue CRUD + image uploads, enquiry CRM, consultancy plans & city vendors, member access, payments & refunds, and team account permissions.
 
 ---
 
@@ -14,7 +14,7 @@ A full-stack edge web application and centralized operations CMS built as a Type
 | :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Monorepo & Tooling**     | pnpm workspaces (`apps/web`, `apps/api`, `packages/shared`), TypeScript 5.9, ESLint 9, Prettier 3                                                       |
 | **Frontend**               | React 19, Vite 8, React Router DOM 7, Tailwind CSS v4 (`@tailwindcss/vite`), Radix UI primitives, Lucide Icons, React Hook Form + `@hookform/resolvers` |
-| **Backend & Edge Runtime** | Hono 4 (`@hono/zod-validator`) running on Cloudflare Workers (`wrangler` 4) with unified Static Assets binding (`ASSETS`)                               |
+| **Backend & Edge Runtime** | Hono 4 running on Cloudflare Workers (`wrangler` 4) with unified Static Assets binding (`ASSETS`)                                                       |
 | **Shared Contracts**       | `@devashish/shared` workspace package — shared Zod 3 schemas, TypeScript DTOs, CSV parser/exporter, and sanitization utilities                          |
 | **Database & ORM**         | Neon Serverless PostgreSQL (`@neondatabase/serverless`) + Prisma 7 (`@prisma/adapter-neon`), normalized schema with Postgres RLS policies               |
 | **Authentication & RBAC**  | Better Auth 1.7 (`better-auth`) with session cookies, fail-closed API guards, and role-based access (`b2b_member` / `admin` / `super_admin`)            |
@@ -38,8 +38,12 @@ A full-stack edge web application and centralized operations CMS built as a Type
   Payment fulfillment relies on server-side Razorpay signature verification paired with persisted `WebhookEvent` deduplication (`payment.captured` / refund revocation inside atomic Prisma `$transaction` blocks).
 - **Zero-Crop Multi-Aspect Media Pipeline (`1:1` & `4:5`):**
   Admin uploads (`JPG`, `PNG`, `WebP`, `AVIF`) store directly into Cloudflare R2 via `/api/admin/storage/upload` without forced cropping, and storefront product cards (`aspect-square` + `object-contain`) and detail pages (`aspect-[4/5]` + `object-contain`) frame both square and portrait photography cleanly.
-- **Dynamic CMS & Local Preview Parity:**
-  Storefront copy, navigation menus, bank settlement cards, and consultancy directory settings are driven by JSONB `site_settings`, `homepage_sections`, and `cms_pages` tables managed from `/admin`. During offline local development without a live PostgreSQL connection, an explicit `LOCAL_PREVIEW_MODE` worker flag can be enabled in local-only ignored configuration to test CMS, product uploads, and B2B flows against an in-memory store.
+- **Design System & Modular Architecture:**
+  - `packages/shared` splits DTO types, Zod validators, and utilities cleanly by domain (`common`, `cms`, `catalog`, `consultancy`, `operations`, `admin`).
+  - Both backend (`apps/api/src/routes/<domain>/<method>/`) and frontend (`apps/web/src/api/<domain>/<method>/`) mirror the same domain + HTTP-method folder structure (`get`, `post`, `put`, `patch`, `delete`).
+  - Frontend primitives (`apps/web/src/components/ui/{primitives,layout}/`) and CSS design tokens (`apps/web/src/index.css`) enforce reusable accessibility and styling across all portals, with technical errors logged server-side and sanitized before reaching end users.
+- **Visual CMS & Vendor Directory Workflow:**
+  Storefront copy, navigation menus, bank settlement cards, and consultancy settings use guided visual editors, upload-first media pickers, and route/category dropdowns (no raw JSON editing required). Adding a city vendor requires Name, Phone Number, Supply Category, City, and State, while Website and social handles remain optional. During offline local development without PostgreSQL, `LOCAL_PREVIEW_MODE` in local `.dev.vars` enables testing against an in-memory store.
 
 ---
 
@@ -51,21 +55,32 @@ devashish-ecosystem/
 │   ├── api/                        # Cloudflare Worker (Hono API + R2 + Auth + Prisma)
 │   │   ├── prisma/                 # Prisma schema, RLS SQL policies, seed script
 │   │   ├── src/
+│   │   │   ├── data/               # Master 107-SKU wholesale rate list dataset
 │   │   │   ├── db/                 # Neon Serverless Prisma client factory
-│   │   │   ├── lib/                # Guards, Better Auth config, Razorpay/R2 HMAC helpers, catalogs
-│   │   │   └── routes/             # admin, cms, enquiries, lms, packages, payments, products, seo, storage, student, webhooks
+│   │   │   ├── lib/
+│   │   │   │   ├── auth/           # Better Auth setup, fail-closed API/role/enrollment guards
+│   │   │   │   ├── catalog/        # Catalog builders, vendor directory & preview defaults
+│   │   │   │   ├── http/           # Request context, response envelope, email & audit logs
+│   │   │   │   ├── preview/        # In-memory Prisma mock, preview auth & media store
+│   │   │   │   └── security/       # Crypto HMAC helpers, rate limiting, Razorpay & R2 tokens
+│   │   │   ├── routes/             # Domain/HTTP-method route modules (<domain>/<method>/<endpoint>.ts)
+│   │   │   └── types/              # API-internal auth, payment, storage & preview types
 │   │   └── wrangler.jsonc          # Worker entry, R2 buckets, and static asset bindings
 │   └── web/                        # React 19 + Vite SPA (Storefront, Consultancy Portal, Admin Panel)
 │       ├── public/images/          # Optimized WebP editorial & product media
 │       └── src/
-│           ├── components/         # Shared UI primitives & vertical navigation shells
-│           ├── lib/                # API client, Better Auth client, Quote Basket state
+│           ├── api/                # Typed frontend API clients (<domain>/<method>/<endpoint>.ts)
+│           ├── components/
+│           │   ├── ui/             # Radix UI primitives (`primitives/`, `layout/`)
+│           │   ├── main/           # B2B storefront layout, quote drawer & product cards
+│           │   └── consultancy/    # Consultancy layout & membership plan cards
+│           ├── lib/                # Modular utilities (`api/`, `auth/`, `state/`, `utils/`)
 │           └── pages/
-│               ├── main/           # Public B2B catalog, rate list, gallery, enquiry pages
-│               ├── consultancy/    # B2B partner auth, plans, vendor directory portal
-│               └── admin/          # Executive KPIs, CMS manager, catalog CRUD, operations CRM
+│               ├── main/           # `home/`, `products/`, `info/` storefront pages
+│               ├── consultancy/    # `auth/`, `public/`, lazy-loaded `dashboard/`
+│               └── admin/          # `auth/`, `layout/`, `overview/`, `cms/`, `products/`, `enquiries/`, `consultancy/`, `students/`, `payments/`, `users/`
 ├── packages/
-│   └── shared/                     # Shared TypeScript types, Zod schemas, CSV & URL helpers
+│   └── shared/src/                 # Domain-split `types/`, `validators/`, and `utils/`
 ├── tests/
 │   ├── unit/                       # Vitest unit & Worker API route checks
 │   └── e2e/                        # Playwright browser E2E specs

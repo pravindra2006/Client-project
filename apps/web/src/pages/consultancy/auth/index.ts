@@ -1,0 +1,1 @@
+export { ConsultancyAuthPage } from "./ConsultancyAuthPage";

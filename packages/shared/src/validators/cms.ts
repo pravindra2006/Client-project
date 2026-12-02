@@ -1,0 +1,65 @@
+import { z } from "zod";
+import { mediaTypeSchema, navVerticalSchema } from "./common";
+
+export const cmsMutationSchema = z.discriminatedUnion("entity", [
+  z.object({
+    entity: z.literal("site_setting"),
+    key: z.string().trim().min(2).max(100),
+    groupName: z.string().trim().min(2).max(60).optional().default("general"),
+    valueJson: z.record(z.string(), z.unknown()),
+  }),
+  z.object({
+    entity: z.literal("homepage_section"),
+    sectionKey: z.string().trim().min(2).max(80),
+    title: z.string().trim().min(2).max(160),
+    contentJson: z.record(z.string(), z.unknown()),
+    sortOrder: z.number().int().min(0).max(500),
+    isVisible: z.boolean(),
+  }),
+  z.object({
+    entity: z.literal("reorder_sections"),
+    orderedIds: z.array(z.string().uuid()).min(1),
+  }),
+  z.object({
+    entity: z.literal("navigation_item"),
+    id: z.string().uuid().optional(),
+    vertical: navVerticalSchema,
+    label: z.string().trim().min(1).max(80),
+    href: z.string().trim().min(1).max(200),
+    sortOrder: z.number().int().min(0).max(500),
+    isVisible: z.boolean(),
+    openInNewTab: z.boolean().optional().default(false),
+  }),
+  z.object({
+    entity: z.literal("cms_page"),
+    slug: z.string().trim().min(2).max(100),
+    vertical: z.enum(["main", "consultancy"]).optional().default("main"),
+    title: z.string().trim().min(2).max(160),
+    contentJson: z.record(z.string(), z.unknown()),
+    seoTitle: z.string().trim().max(160).nullable().optional(),
+    seoDescription: z.string().trim().max(320).nullable().optional(),
+    isPublished: z.boolean(),
+  }),
+  z.object({
+    entity: z.literal("testimonial"),
+    id: z.string().uuid().optional(),
+    clientName: z.string().trim().min(2).max(120),
+    companyName: z.string().trim().max(160).optional().default(""),
+    location: z.string().trim().max(100).nullable().optional(),
+    quote: z.string().trim().min(5).max(1000),
+    rating: z.number().int().min(1).max(5).optional().default(5),
+    isVisible: z.boolean().optional().default(true),
+  }),
+  z.object({
+    entity: z.literal("gallery_item"),
+    id: z.string().uuid().optional(),
+    title: z.string().trim().min(2).max(160),
+    caption: z.string().trim().max(300).nullable().optional(),
+    altText: z.string().trim().min(3).max(240),
+    mediaUrl: z.string().trim().min(1).max(500),
+    mediaType: mediaTypeSchema.optional().default("image"),
+    category: z.string().trim().min(2).max(60).optional().default("factory"),
+    sortOrder: z.number().int().min(0).max(500).optional().default(0),
+    isVisible: z.boolean().optional().default(true),
+  }),
+]);

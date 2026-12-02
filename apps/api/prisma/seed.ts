@@ -1,11 +1,11 @@
 import { PrismaNeon } from "@prisma/adapter-neon";
-import { PrismaClient } from "../src/generated/prisma/client";
-import { OFFICIAL_COMPANY_IDENTITY } from "../src/lib/rate-list-catalog";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import {
   DEFAULT_CONSULTANCY_CONFIG,
   FULL_VENDOR_DIRECTORY,
+  OFFICIAL_COMPANY_IDENTITY,
   SUBSCRIPTION_PACKAGES,
-} from "../src/lib/vendor-directory";
+} from "../src/lib/catalog";
 
 async function main() {
   const connectionString = process.env.DATABASE_URL;
@@ -20,18 +20,14 @@ async function main() {
     await prisma.siteSetting.upsert({
       where: { key: "company_identity" },
       update: {
-        valueJson: OFFICIAL_COMPANY_IDENTITY as unknown as Record<
-          string,
-          never
-        >,
+        valueJson:
+          OFFICIAL_COMPANY_IDENTITY as unknown as Prisma.InputJsonValue,
       },
       create: {
         key: "company_identity",
         groupName: "company",
-        valueJson: OFFICIAL_COMPANY_IDENTITY as unknown as Record<
-          string,
-          never
-        >,
+        valueJson:
+          OFFICIAL_COMPANY_IDENTITY as unknown as Prisma.InputJsonValue,
       },
     });
 
@@ -41,10 +37,8 @@ async function main() {
       create: {
         key: "consultancy_config",
         groupName: "consultancy",
-        valueJson: DEFAULT_CONSULTANCY_CONFIG as unknown as Record<
-          string,
-          never
-        >,
+        valueJson:
+          DEFAULT_CONSULTANCY_CONFIG as unknown as Prisma.InputJsonValue,
       },
     });
 

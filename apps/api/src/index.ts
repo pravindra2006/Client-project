@@ -1,8 +1,10 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { loginSchema } from "@devashish/shared";
+import { z } from "zod";
 import type { WorkerBindings } from "./env";
-import { createAuth } from "./lib/auth";
-import { getDbClientFromEnv } from "./lib/guards";
+import { createAuth, getDbClientFromEnv } from "./lib/auth";
+import { jsonError, jsonSuccess } from "./lib/http";
 import {
   authenticatePreviewUser,
   clearPreviewSessionCookie,
@@ -10,8 +12,7 @@ import {
   isPreviewAuthEnabled,
   registerPreviewMember,
   verifyPreviewSessionRequest,
-} from "./lib/preview-admin";
-import { jsonError, jsonSuccess } from "./lib/response";
+} from "./lib/preview";
 import { adminRoutes } from "./routes/admin";
 import { cmsRoutes } from "./routes/cms";
 import { enquiriesRoutes } from "./routes/enquiries";
@@ -24,12 +25,62 @@ import { storageRoutes } from "./routes/storage";
 import { studentRoutes } from "./routes/student";
 import { webhooksRoutes } from "./routes/webhooks";
 
+const previewSignUpSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Full name must be at least 2 characters.")
+    .max(120),
+  email: z
+    .string()
+    .trim()
+    .email("Please enter a valid email address.")
+    .max(254),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(128),
+  phone: z.string().trim().max(24).optional(),
+  companyName: z.string().trim().max(160).optional(),
+});
+
 const app = new Hono<{ Bindings: WorkerBindings }>();
+
+app.onError((err, c) => {
+  const prismaCode = (err as { code?: string })?.code;
+  if (prismaCode === "P2025") {
+    return jsonError(c, "NOT_FOUND", "Requested record was not found.", 404);
+  }
+  if (prismaCode === "P2002") {
+    return jsonError(
+      c,
+      "DUPLICATE_RECORD",
+      "A record with this unique value already exists.",
+      409,
+    );
+  }
+  if (prismaCode === "P2003" || prismaCode === "22P02") {
+    return jsonError(
+      c,
+      "INVALID_REFERENCE",
+      "Invalid identifier or referenced record.",
+      400,
+    );
+  }
+  console.error("[API Unhandled Error]", err);
+  return jsonError(
+    c,
+    "INTERNAL_SERVER_ERROR",
+    "Something went wrong on our side. Please try again in a moment.",
+    500,
+  );
+});
 
 app.use(
   "/api/*",
   cors({
     origin: (origin, c) => {
+      if (!origin) return "";
       const allowed = [
         c.env.APP_URL,
         "http://localhost:8787",
@@ -37,10 +88,7 @@ app.use(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
       ].filter(Boolean);
-      if (!origin || allowed.includes(origin)) {
-        return origin || "*";
-      }
-      return c.env.APP_URL || "http://localhost:5173";
+      return allowed.includes(origin) ? origin : "";
     },
     credentials: true,
     allowHeaders: [
@@ -59,7 +107,7 @@ app.get("/api/health", (c) => {
     status: "ok",
     runtime: "cloudflare-workers",
     databaseConfigured,
-    previewMode: !databaseConfigured && c.env.LOCAL_PREVIEW_MODE === "true",
+    previewMode: isPreviewAuthEnabled(c.env),
     r2PrivateBound: Boolean(c.env.R2_PRIVATE),
   });
 });
@@ -72,14 +120,25 @@ app.on(["POST", "GET"], "/api/auth/*", async (c) => {
       const subPath = c.req.path.replace(/^\/api\/auth/, "") || "/";
 
       if (c.req.method === "POST" && subPath === "/sign-in/email") {
-        const body = (await c.req.json().catch(() => null)) as {
-          email?: string;
-          password?: string;
-        } | null;
-        const email = body?.email ?? "";
-        const password = body?.password ?? "";
+        const parsed = loginSchema.safeParse(
+          await c.req.json().catch(() => null),
+        );
+        if (!parsed.success) {
+          return c.json(
+            {
+              code: "INVALID_EMAIL_OR_PASSWORD",
+              message:
+                parsed.error.issues[0]?.message ?? "Invalid email or password.",
+            },
+            401,
+          );
+        }
 
-        const authedUser = authenticatePreviewUser(email, password, c.env);
+        const authedUser = await authenticatePreviewUser(
+          parsed.data.email,
+          parsed.data.password,
+          c.env,
+        );
         if (!authedUser) {
           return c.json(
             {
@@ -100,34 +159,22 @@ app.on(["POST", "GET"], "/api/auth/*", async (c) => {
       }
 
       if (c.req.method === "POST" && subPath === "/sign-up/email") {
-        const body = (await c.req.json().catch(() => null)) as {
-          name?: string;
-          email?: string;
-          password?: string;
-          phone?: string;
-          companyName?: string;
-        } | null;
-
-        if (!body?.name?.trim() || !body?.email?.trim() || !body?.password) {
+        const parsed = previewSignUpSchema.safeParse(
+          await c.req.json().catch(() => null),
+        );
+        if (!parsed.success) {
           return c.json(
             {
               code: "VALIDATION_ERROR",
-              message: "Name, email, and password are required.",
+              message:
+                parsed.error.issues[0]?.message ??
+                "Name, email, and password are required.",
             },
             400,
           );
         }
 
-        const created = registerPreviewMember(
-          {
-            name: body.name,
-            email: body.email,
-            password: body.password,
-            phone: body.phone,
-            companyName: body.companyName,
-          },
-          c.env,
-        );
+        const created = await registerPreviewMember(parsed.data, c.env);
 
         if (!created.ok) {
           return c.json(
@@ -180,7 +227,7 @@ app.on(["POST", "GET"], "/api/auth/*", async (c) => {
     return jsonError(
       c,
       "DATABASE_NOT_CONFIGURED",
-      "Neon DATABASE_URL is required for Better Auth.",
+      "Authentication service is temporarily unavailable.",
       503,
     );
   }

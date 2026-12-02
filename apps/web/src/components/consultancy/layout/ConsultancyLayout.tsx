@@ -1,0 +1,254 @@
+import * as React from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { ArrowLeft, Briefcase, LogOut, Menu, X } from "lucide-react";
+import type {
+  CompanyIdentitySettings,
+  ConsultancyConfigSettings,
+  NavigationItemDto,
+} from "@devashish/shared";
+import {
+  Button,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+} from "@/components/ui";
+import { fetchCmsShell } from "@/api/cms";
+import { authClient, isAdminRole, type SessionUser } from "@/lib/auth";
+
+export function ConsultancyLayout() {
+  const location = useLocation();
+  const { data: session } = authClient.useSession();
+  const sessionUser = session?.user as SessionUser | undefined;
+  const isAdmin = isAdminRole(sessionUser?.role);
+  const [identity, setIdentity] = React.useState<CompanyIdentitySettings>({});
+  const [config, setConfig] = React.useState<ConsultancyConfigSettings>({});
+  const [navItems, setNavItems] = React.useState<NavigationItemDto[]>([]);
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    let active = true;
+    fetchCmsShell()
+      .then((data) => {
+        if (!active) return;
+        setIdentity(data.identity);
+        setConfig(data.consultancyConfig ?? {});
+        setNavItems(data.consultancyNav ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const brandName = identity.business_name ?? "Devashish Perfumery House";
+  const portalTitle = config.brandTitle ?? "Vendor Directory";
+  const backLabel = config.backToStoreLabel ?? "B2B Site";
+  const loginLabel = config.headerLoginLabel ?? "Login";
+  const plansLabel = config.headerPlansLabel ?? "Plans";
+  const footerTitle = config.footerTitle ?? "Vendor Directory & Consultancy";
+  const portalHref = isAdmin ? "/admin" : "/consultancy/dashboard";
+  const portalLabel = isAdmin ? "Admin Panel" : "Partner Portal";
+
+  return (
+    <div className="flex min-h-screen flex-col bg-ivory text-charcoal overflow-x-clip">
+      <header className="sticky top-0 z-40 h-18 border-b border-indigo/15 bg-surface/95 backdrop-blur-md">
+        <div className="section-container flex h-full items-center justify-between gap-3">
+          <Link
+            to="/consultancy"
+            className="group flex items-center gap-2.5 text-charcoal min-w-0"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-indigo text-surface transition-transform duration-200 group-hover:scale-105">
+              <Briefcase className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="flex flex-col leading-none min-w-0">
+              <span className="font-serif text-base sm:text-lg font-semibold truncate transition-colors group-hover:text-indigo">
+                {portalTitle}
+              </span>
+              <span className="hidden sm:block text-xs uppercase tracking-wider text-indigo truncate">
+                {config.brandSubtitle || brandName}
+              </span>
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Consultancy navigation"
+            className="hidden lg:flex items-center gap-6"
+          >
+            {navItems.map((item) => {
+              const isActive =
+                item.href === "/consultancy"
+                  ? location.pathname === "/consultancy"
+                  : item.href === "/"
+                    ? false
+                    : location.pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.id}
+                  to={item.href}
+                  data-active={isActive}
+                  className="nav-link-animated whitespace-nowrap text-sm font-medium text-charcoal hover:text-indigo data-[active=true]:text-indigo"
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/"
+              className="nav-link-animated hidden md:inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-charcoal"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {backLabel}
+            </Link>
+            {sessionUser ? (
+              <>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="hidden sm:inline-flex"
+                >
+                  <Link to={portalHref}>{portalLabel}</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="hidden md:inline-flex"
+                  onClick={() => authClient.signOut()}
+                  aria-label="Sign out"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="hidden sm:inline-flex"
+                >
+                  <Link to="/consultancy/login">{loginLabel}</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="hidden md:inline-flex"
+                >
+                  <Link to="/consultancy/register">Sign Up</Link>
+                </Button>
+              </>
+            )}
+            <Button asChild variant="consultancy" size="sm">
+              <Link to="/consultancy/packages">{plansLabel}</Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open directory menu"
+              className="h-9 w-9 lg:hidden"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent
+            side="right"
+            className="w-72 max-w-full p-6 lg:hidden"
+            aria-describedby={undefined}
+          >
+            <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+              <SheetTitle className="text-lg">Vendor Directory</SheetTitle>
+              <SheetClose asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close menu"
+                  className="h-8 w-8 text-muted"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </Button>
+              </SheetClose>
+            </div>
+            <div className="mt-4 flex-1 space-y-2">
+              {navItems.map((item) => (
+                <Link
+                  key={item.id}
+                  to={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-md px-3 py-2 text-sm font-medium text-charcoal hover:bg-champagne-soft"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {sessionUser ? (
+                <>
+                  <Link
+                    to={portalHref}
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-md px-3 py-2 text-sm font-medium text-indigo hover:bg-champagne-soft"
+                  >
+                    Open {portalLabel}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      void authClient.signOut();
+                    }}
+                    className="block w-full text-left rounded-md px-3 py-2 text-sm font-medium text-charcoal hover:bg-champagne-soft cursor-pointer"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/consultancy/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-md px-3 py-2 text-sm font-medium text-indigo hover:bg-champagne-soft"
+                  >
+                    Partner Login
+                  </Link>
+                  <Link
+                    to="/consultancy/register"
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-md px-3 py-2 text-sm font-medium text-indigo hover:bg-champagne-soft"
+                  >
+                    Create Business Account (Sign Up)
+                  </Link>
+                </>
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
+      </header>
+
+      <div className="flex-1 min-w-0">
+        <Outlet context={{ consultancyConfig: config, identity }} />
+      </div>
+
+      <footer className="border-t border-indigo/15 bg-indigo text-surface">
+        <div className="section-container py-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-surface/80">
+          <p className="font-serif text-base font-semibold text-surface">
+            {footerTitle} — {brandName}
+          </p>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((item) => (
+              <Link key={item.id} to={item.href} className="hover:text-surface">
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

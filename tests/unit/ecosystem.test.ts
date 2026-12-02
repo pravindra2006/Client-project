@@ -3,24 +3,26 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildWhatsAppLink,
+  computeGstPrices,
   enquiryFormSchema,
+  formatInr,
   loginSchema,
   parseCsvRecords,
   productFilterSchema,
   registerSchema,
+  sanitizeCsvCell,
   sanitizeRedirectPath,
   toCsv,
+  toSlug,
 } from "@devashish/shared";
 import { app } from "../../apps/api/src/index";
 import {
   createSignedR2Token,
-  verifySignedR2Token,
-} from "../../apps/api/src/lib/r2-signed-url";
-import { resetRateLimitBuckets } from "../../apps/api/src/lib/rate-limit";
-import {
+  resetRateLimitBuckets,
   verifyRazorpayPaymentSignature,
   verifyRazorpayWebhookSignature,
-} from "../../apps/api/src/lib/razorpay";
+  verifySignedR2Token,
+} from "../../apps/api/src/lib/security";
 
 async function hmacHex(payload: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey(
@@ -92,6 +94,13 @@ describe("Shared Validators, Utils & Design Tokens", () => {
 
     const csv = toCsv(["sku", "name"], [["DPH-1", 'Mogra, "Gold"']]);
     expect(parseCsvRecords(csv)[0]?.name).toBe('Mogra, "Gold"');
+
+    // Shared formatters, slugifier, and CSV formula injection protection
+    expect(toSlug("Sandal & Rose Special")).toBe("sandal-and-rose-special");
+    expect(formatInr(1200)).toBe("₹1,200");
+    expect(computeGstPrices(1000)).toEqual({ exclGst: 1000, inclGst: 1180 });
+    expect(sanitizeCsvCell("=CMD('calc')")).toBe("'=CMD('calc')");
+    expect(sanitizeCsvCell("+1234")).toBe("'+1234");
   });
 });
 
@@ -389,5 +398,124 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
       previewEnv,
     );
     expect(forbiddenAdmin.status).toBe(403);
+
+    // Admin HTTP-method split routes (PUT /cms, PATCH /enquiries, GET CSV, PATCH /users self-lockout guard)
+    const cmsGet = await app.request(
+      "/api/admin/cms",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    expect(cmsGet.status).toBe(200);
+
+    const enqGet = await app.request(
+      "/api/admin/enquiries",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    const enqJson = (await enqGet.json()) as {
+      data: { enquiries: Array<{ id: string }> };
+    };
+    const enqId = enqJson.data.enquiries[0]?.id;
+    expect(enqId).toBeTruthy();
+
+    const enqPatch = await app.request(
+      "/api/admin/enquiries",
+      {
+        method: "PATCH",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id: enqId,
+          status: "quoted",
+          internalNotes: "Proforma sent",
+        }),
+      },
+      previewEnv,
+    );
+    expect(enqPatch.status).toBe(200);
+
+    const enqCsv = await app.request(
+      "/api/admin/enquiries?format=csv",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    expect(enqCsv.status).toBe(200);
+    expect(await enqCsv.text()).toContain("Proforma sent");
+
+    const usersGet = await app.request(
+      "/api/admin/users",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    const usersJson = (await usersGet.json()) as {
+      data: { users: Array<{ id: string; role: string }> };
+    };
+    const superAdmin = usersJson.data.users.find(
+      (u) => u.role === "super_admin",
+    );
+    expect(superAdmin).toBeTruthy();
+
+    const selfDemote = await app.request(
+      "/api/admin/users",
+      {
+        method: "PATCH",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: superAdmin!.id,
+          role: "student",
+        }),
+      },
+      previewEnv,
+    );
+    expect(selfDemote.status).toBe(400);
+
+    // Supplier creation succeeds with only compulsory fields (Name, Phone, Category, City, State)
+    const vendorMissingRequired = await app.request(
+      "/api/admin/consultancy",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          entity: "supplier",
+          supplierName: "Incomplete Vendor",
+          category: "Perfume & Attar Suppliers",
+        }),
+      },
+      previewEnv,
+    );
+    expect(vendorMissingRequired.status).toBe(400);
+
+    const vendorCreated = await app.request(
+      "/api/admin/consultancy",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          entity: "supplier",
+          supplierName: "Malwa Essential Traders",
+          phone: "+91 98260 11223",
+          category: "Perfume & Attar Suppliers",
+          city: "Indore",
+          state: "Madhya Pradesh",
+          instagramHandle: null,
+          youtubeHandle: null,
+          websiteUrl: null,
+          email: null,
+        }),
+      },
+      previewEnv,
+    );
+    expect(vendorCreated.status).toBe(201);
   });
 });

@@ -3,6 +3,7 @@
 :root {
   --bg-ivory: #fdfcf9;
   --bg-surface: #ffffff;
+  --bg-frame: #faf6ef;
   --text-charcoal: #1e293b;
   --text-muted: #475569;
   --accent-champagne: #8c6d3f;
@@ -16,11 +17,13 @@
   --border-strong: #cbd5e1;
   --status-success: #166534;
   --status-success-soft: #f0fdf4;
+  --header-height: 4.5rem;
 }
 
 @theme inline {
   --color-ivory: var(--bg-ivory);
   --color-surface: var(--bg-surface);
+  --color-frame: var(--bg-frame);
   --color-charcoal: var(--text-charcoal);
   --color-muted: var(--text-muted);
   --color-champagne: var(--accent-champagne);
@@ -78,6 +81,24 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@layer components {
+  .section-container {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .eyebrow-label {
+    @apply text-xs font-semibold uppercase tracking-[0.18em];
+  }
+
+  .surface-card {
+    @apply rounded-lg border border-border-subtle bg-surface text-charcoal shadow-2xs;
+  }
+
+  .frame-media {
+    @apply overflow-hidden rounded-md border border-border-subtle bg-frame;
   }
 }
 

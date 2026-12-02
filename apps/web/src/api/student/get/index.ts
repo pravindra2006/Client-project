@@ -1,0 +1,1 @@
+export { fetchStudentMe } from "./me";
