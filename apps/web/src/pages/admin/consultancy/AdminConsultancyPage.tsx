@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ExternalLink, Plus } from "lucide-react";
 import type {
   AdminConsultancyPayload,
   ConsultancyConfigSettings,
@@ -10,6 +11,7 @@ import {
 } from "@/api/admin";
 import {
   Alert,
+  Button,
   PageHeader,
   Tabs,
   TabsContent,
@@ -41,7 +43,8 @@ const EMPTY_PAYLOAD: AdminConsultancyPayload = {
 };
 
 export function AdminConsultancyPage() {
-  const [activeTab, setActiveTab] = React.useState("builder");
+  const [activeTab, setActiveTab] = React.useState("services");
+  const [newServiceFocusTick, setNewServiceFocusTick] = React.useState(0);
   const [banner, setBanner] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -106,32 +109,53 @@ export function AdminConsultancyPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Consultancy & Directory CMS"
-        title="Consultancy Page Builder, Vendor Types, Checkboxes & Plans"
+        eyebrow="Consultancy Manager"
+        title="Manage Services, Checkboxes, Sections & Plans"
         tone="indigo"
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <a href="/consultancy" target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                View Live Page
+              </a>
+            </Button>
+            <Button
+              type="button"
+              variant="consultancy"
+              onClick={() => {
+                setActiveTab("services");
+                setNewServiceFocusTick((n) => n + 1);
+              }}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add New Service
+            </Button>
+          </div>
+        }
       />
 
       {banner ? <Alert variant={banner.type}>{banner.text}</Alert> : null}
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="builder">
-            Page Builder ({sections.length})
-          </TabsTrigger>
-          <TabsTrigger value="categories">
-            Vendor &amp; Service Types ({categories.length})
+          <TabsTrigger value="services">
+            Services ({categories.length})
           </TabsTrigger>
           <TabsTrigger value="form">
             Form &amp; Checkboxes ({formFields.length})
           </TabsTrigger>
+          <TabsTrigger value="builder">
+            Page Sections ({sections.length})
+          </TabsTrigger>
           <TabsTrigger value="leads">
-            Consultancy Leads ({leads.length})
+            Client Requests ({leads.length})
           </TabsTrigger>
           <TabsTrigger value="vendors">
             City Vendors ({data.suppliers.length})
           </TabsTrigger>
           <TabsTrigger value="plans">
-            Membership Plans ({data.packages.length})
+            Plans ({data.packages.length})
           </TabsTrigger>
           <TabsTrigger value="classes">
             Live Sessions ({data.liveClasses.length})
@@ -140,9 +164,22 @@ export function AdminConsultancyPage() {
             1-on-1 Calls ({data.bookings.length})
           </TabsTrigger>
           <TabsTrigger value="modules">
-            Modules &amp; Study Material ({data.modules.length})
+            Study Material ({data.modules.length})
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="services">
+          <ConsultancyCategoriesTab
+            config={cfg}
+            suppliers={data.suppliers}
+            focusTrigger={newServiceFocusTick}
+            onSaveConfig={saveConfig}
+          />
+        </TabsContent>
+
+        <TabsContent value="form">
+          <ConsultancyFormBuilderTab config={cfg} onSaveConfig={saveConfig} />
+        </TabsContent>
 
         <TabsContent value="builder">
           <ConsultancyPageBuilderTab
@@ -150,18 +187,6 @@ export function AdminConsultancyPage() {
             onSaveConfig={saveConfig}
             onJumpToTab={setActiveTab}
           />
-        </TabsContent>
-
-        <TabsContent value="categories">
-          <ConsultancyCategoriesTab
-            config={cfg}
-            suppliers={data.suppliers}
-            onSaveConfig={saveConfig}
-          />
-        </TabsContent>
-
-        <TabsContent value="form">
-          <ConsultancyFormBuilderTab config={cfg} onSaveConfig={saveConfig} />
         </TabsContent>
 
         <TabsContent value="leads">

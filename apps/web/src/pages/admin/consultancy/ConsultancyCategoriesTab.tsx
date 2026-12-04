@@ -41,10 +41,12 @@ import {
 export function ConsultancyCategoriesTab({
   config,
   suppliers,
+  focusTrigger = 0,
   onSaveConfig,
 }: {
   config: ConsultancyConfigSettings;
   suppliers: VendorDirectoryItemDto[];
+  focusTrigger?: number;
   onSaveConfig: (
     nextConfig: ConsultancyConfigSettings,
     message: string,
@@ -58,25 +60,40 @@ export function ConsultancyCategoriesTab({
     [config.vendorCategories],
   );
 
+  const nameInputRef = React.useRef<HTMLInputElement | null>(null);
+
   const [editingId, setEditingId] = React.useState<string | null>(null);
-  const [name, setName] = React.useState("");
   const [shortTag, setShortTag] = React.useState("");
+  const [name, setName] = React.useState("");
+  const [priceLabel, setPriceLabel] = React.useState("");
+  const [turnaround, setTurnaround] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [icon, setIcon] = React.useState<ConsultancyIconKey>("briefcase");
   const [badge, setBadge] = React.useState("");
   const [highlights, setHighlights] = React.useState<string[]>([""]);
+  const [addToFormChecklist, setAddToFormChecklist] = React.useState(true);
   const [isVisible, setIsVisible] = React.useState(true);
   const [formError, setFormError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
 
+  React.useEffect(() => {
+    if (focusTrigger > 0) {
+      resetForm();
+      setTimeout(() => nameInputRef.current?.focus(), 50);
+    }
+  }, [focusTrigger]);
+
   function resetForm() {
     setEditingId(null);
-    setName("");
     setShortTag("");
+    setName("");
+    setPriceLabel("");
+    setTurnaround("");
     setDescription("");
     setIcon("briefcase");
     setBadge("");
     setHighlights([""]);
+    setAddToFormChecklist(true);
     setIsVisible(true);
     setFormError(null);
   }
@@ -84,15 +101,22 @@ export function ConsultancyCategoriesTab({
   function startEdit(cat: ConsultancyVendorCategory) {
     setFormError(null);
     setEditingId(cat.id);
-    setName(cat.name);
     setShortTag(cat.shortTag ?? "");
+    setName(cat.name);
+    setPriceLabel(cat.priceLabel ?? "");
+    setTurnaround(cat.turnaround ?? "");
     setDescription(cat.description);
     setIcon(cat.icon ?? "briefcase");
     setBadge(cat.badge ?? "");
     setHighlights(
       cat.highlights && cat.highlights.length > 0 ? [...cat.highlights] : [""],
     );
+    setAddToFormChecklist(cat.addToFormChecklist !== false);
     setIsVisible(cat.isVisible !== false);
+    nameInputRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
   }
 
   async function saveCategoryList(
@@ -112,20 +136,25 @@ export function ConsultancyCategoriesTab({
 
   async function handleSubmit() {
     setFormError(null);
-    if (name.trim().length < 2) {
-      setFormError("Please enter a category / service name.");
+    const cleanTitle = shortTag.trim() || name.trim();
+    const cleanFullName = name.trim() || shortTag.trim();
+    if (cleanTitle.length < 2) {
+      setFormError("Please enter a Service / Vendor Name.");
       return;
     }
 
     const cleanHighlights = highlights.map((h) => h.trim()).filter(Boolean);
     const nextItem: ConsultancyVendorCategory = {
       id: editingId ?? makeConsultancyUid("cat"),
-      name: name.trim(),
+      name: cleanFullName,
       shortTag: shortTag.trim() || undefined,
+      priceLabel: priceLabel.trim() || undefined,
+      turnaround: turnaround.trim() || undefined,
       description: description.trim(),
       icon,
       badge: badge.trim() || undefined,
       highlights: cleanHighlights,
+      addToFormChecklist,
       isVisible,
       sortOrder: editingId
         ? (categories.find((c) => c.id === editingId)?.sortOrder ??
@@ -140,8 +169,8 @@ export function ConsultancyCategoriesTab({
     const ok = await saveCategoryList(
       nextList,
       editingId
-        ? `Updated category "${nextItem.shortTag || nextItem.name}".`
-        : `Added new category "${nextItem.shortTag || nextItem.name}".`,
+        ? `Updated "${nextItem.shortTag || nextItem.name}".`
+        : `Added new service "${nextItem.shortTag || nextItem.name}".`,
     );
     if (ok) resetForm();
   }
@@ -159,20 +188,22 @@ export function ConsultancyCategoriesTab({
         <CardHeader>
           <CardTitle>
             {editingId
-              ? `Edit Vendor / Service Category: ${shortTag || name}`
-              : "Add New Vendor / Service Category"}
+              ? `Edit Service: ${shortTag || name}`
+              : "Add New Service or Vendor Type"}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {formError ? <Alert variant="error">{formError}</Alert> : null}
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             <FormField
-              label="Short Tag / Common Name"
+              label="Service / Vendor Name"
               htmlFor="cat-short"
-              hint="e.g. Perfumery House, Packaging Wala, Coating, Website Developer"
+              required
+              hint="Example: Website Developer, Coating, Packaging Wala"
             >
               <Input
+                ref={nameInputRef}
                 id="cat-short"
                 placeholder="e.g. Website Developer"
                 value={shortTag}
@@ -181,10 +212,9 @@ export function ConsultancyCategoriesTab({
             </FormField>
 
             <FormField
-              label="Full Directory Category Name"
+              label="Full Sub-Title / Group (Optional)"
               htmlFor="cat-name"
-              required
-              hint="Used in directory filter & vendor dropdown"
+              hint="Leave blank to use same name"
             >
               <Input
                 id="cat-name"
@@ -194,7 +224,7 @@ export function ConsultancyCategoriesTab({
               />
             </FormField>
 
-            <FormField label="Card Icon" htmlFor="cat-icon">
+            <FormField label="Icon" htmlFor="cat-icon">
               <SelectField
                 id="cat-icon"
                 value={icon}
@@ -207,10 +237,30 @@ export function ConsultancyCategoriesTab({
             </FormField>
 
             <FormField
-              label="Optional Corner Badge"
-              htmlFor="cat-badge"
-              hint="Leave blank for none (e.g. New, Popular)"
+              label="Starting Price / Fee (Optional)"
+              htmlFor="cat-price"
             >
+              <Input
+                id="cat-price"
+                placeholder="e.g. Starts ₹9,999 or Custom Quote"
+                value={priceLabel}
+                onChange={(e) => setPriceLabel(e.target.value)}
+              />
+            </FormField>
+
+            <FormField
+              label="Delivery / Timeline (Optional)"
+              htmlFor="cat-turn"
+            >
+              <Input
+                id="cat-turn"
+                placeholder="e.g. 7-10 Days or Monthly"
+                value={turnaround}
+                onChange={(e) => setTurnaround(e.target.value)}
+              />
+            </FormField>
+
+            <FormField label="Tag Badge (Optional)" htmlFor="cat-badge">
               <Input
                 id="cat-badge"
                 placeholder="e.g. New or Popular"
@@ -220,11 +270,11 @@ export function ConsultancyCategoriesTab({
             </FormField>
           </div>
 
-          <FormField label="Service Description" htmlFor="cat-desc">
+          <FormField label="Short Description" htmlFor="cat-desc">
             <Textarea
               id="cat-desc"
               rows={2}
-              placeholder="Explain what this vendor / service provides..."
+              placeholder="Write 1-2 simple lines about what you offer in this service..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -232,9 +282,8 @@ export function ConsultancyCategoriesTab({
 
           <div className="space-y-2 rounded-lg border border-border-subtle bg-champagne-soft/25 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                Card Sub-Points / Highlights (
-                {highlights.filter((h) => h.trim()).length})
+              <p className="text-xs font-semibold text-charcoal">
+                Key Points / What&rsquo;s Included (Optional)
               </p>
               <Button
                 type="button"
@@ -242,15 +291,15 @@ export function ConsultancyCategoriesTab({
                 size="sm"
                 onClick={() => setHighlights([...highlights, ""])}
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Bullet
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Point
               </Button>
             </div>
             <div className="space-y-2">
               {highlights.map((line, idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   <Input
-                    aria-label={`Category highlight ${idx + 1}`}
-                    placeholder="e.g. Custom Shopify & React D2C sites"
+                    aria-label={`Service point ${idx + 1}`}
+                    placeholder="e.g. Custom mobile website + WhatsApp checkout"
                     value={line}
                     onChange={(e) => {
                       const next = [...highlights];
@@ -262,7 +311,7 @@ export function ConsultancyCategoriesTab({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label="Remove highlight"
+                    aria-label="Remove point"
                     className="text-muted hover:text-locked shrink-0"
                     onClick={() =>
                       setHighlights(highlights.filter((_, i) => i !== idx))
@@ -276,13 +325,23 @@ export function ConsultancyCategoriesTab({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-              <Checkbox
-                checked={isVisible}
-                onChange={(e) => setIsVisible(e.target.checked)}
-              />
-              Show this category on the Consultancy page &amp; checklist
-            </label>
+            <div className="flex flex-wrap gap-5">
+              <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <Checkbox
+                  checked={isVisible}
+                  onChange={(e) => setIsVisible(e.target.checked)}
+                />
+                Show on Consultancy page
+              </label>
+
+              <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <Checkbox
+                  checked={addToFormChecklist}
+                  onChange={(e) => setAddToFormChecklist(e.target.checked)}
+                />
+                Show as a checkbox in Inquiry Form
+              </label>
+            </div>
 
             <div className="flex flex-wrap gap-2">
               <Button
@@ -295,7 +354,7 @@ export function ConsultancyCategoriesTab({
                 ) : (
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 )}
-                {editingId ? "Save Category" : "Add Category"}
+                {editingId ? "Save Changes" : "Add New Service"}
               </Button>
               {editingId ? (
                 <Button variant="outline" onClick={resetForm}>
@@ -310,12 +369,11 @@ export function ConsultancyCategoriesTab({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-xl font-semibold text-charcoal">
-            Configured Vendor &amp; Service Types ({categories.length})
+            Your Services &amp; Vendor Types ({categories.length})
           </h2>
           <p className="text-xs text-muted">
-            Hide, reorder, edit, or delete any service category. Active
-            categories automatically appear in City Vendors &amp; Consultancy
-            Form checklists.
+            Everything listed here appears on the Consultancy page, in the Form
+            Checkboxes, and in City Vendors.
           </p>
         </div>
 
@@ -351,9 +409,10 @@ export function ConsultancyCategoriesTab({
                         {cat.shortTag && cat.shortTag !== cat.name ? (
                           <p className="text-xs text-muted">{cat.name}</p>
                         ) : null}
-                        <p className="text-xs font-mono text-indigo mt-0.5">
-                          {vendorCount} active vendor
-                          {vendorCount === 1 ? "" : "s"} in directory
+                        <p className="text-xs text-indigo mt-0.5">
+                          {cat.priceLabel ? `${cat.priceLabel} • ` : ""}
+                          {cat.turnaround ? `${cat.turnaround} • ` : ""}
+                          {vendorCount} vendor{vendorCount === 1 ? "" : "s"}
                         </p>
                       </div>
                     </div>
@@ -374,7 +433,7 @@ export function ConsultancyCategoriesTab({
                       onClick={() =>
                         void saveCategoryList(
                           reorderList(categories, index, -1),
-                          "Category order updated.",
+                          "Service order updated.",
                         )
                       }
                     >
@@ -388,7 +447,7 @@ export function ConsultancyCategoriesTab({
                       onClick={() =>
                         void saveCategoryList(
                           reorderList(categories, index, 1),
-                          "Category order updated.",
+                          "Service order updated.",
                         )
                       }
                     >
@@ -428,12 +487,12 @@ export function ConsultancyCategoriesTab({
                       variant="locked"
                       size="sm"
                       disabled={saving}
-                      aria-label={`Delete category ${cat.name}`}
+                      aria-label={`Delete service ${cat.name}`}
                       onClick={() => {
                         if (editingId === cat.id) resetForm();
                         void saveCategoryList(
                           categories.filter((c) => c.id !== cat.id),
-                          `Deleted category "${cat.shortTag || cat.name}".`,
+                          `Removed "${cat.shortTag || cat.name}".`,
                         );
                       }}
                     >

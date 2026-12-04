@@ -46,10 +46,29 @@ export interface ConsultancyVendorCategory {
   id: string;
   name: string;
   shortTag?: string;
+  priceLabel?: string;
+  turnaround?: string;
   description: string;
   icon: ConsultancyIconKey;
   badge?: string;
   highlights?: string[];
+  addToFormChecklist?: boolean;
+  isVisible: boolean;
+  sortOrder: number;
+}
+
+export interface ConsultancyServiceItem {
+  id: string;
+  title: string;
+  category: string;
+  priceLabel?: string;
+  turnaround?: string;
+  badge?: string;
+  description: string;
+  deliverables?: string[];
+  icon: ConsultancyIconKey;
+  ctaLabel?: string;
+  addToFormChecklist?: boolean;
   isVisible: boolean;
   sortOrder: number;
 }
@@ -103,6 +122,7 @@ export interface ConsultancyFormConfig {
 export type ConsultancySectionType =
   | "hero"
   | "vendor_categories"
+  | "services_catalog"
   | "consultancy_form"
   | "directory_ledger"
   | "plans"
@@ -195,6 +215,7 @@ export interface ConsultancyConfigSettings {
   enableCsvExport?: boolean;
   footerTitle?: string;
   vendorCategories?: ConsultancyVendorCategory[];
+  services?: ConsultancyServiceItem[];
   formConfig?: ConsultancyFormConfig;
   sections?: ConsultancySection[];
 }

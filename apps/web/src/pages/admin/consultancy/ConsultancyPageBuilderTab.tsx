@@ -4,7 +4,6 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   Eye,
   EyeOff,
   Plus,
@@ -35,14 +34,15 @@ import {
 } from "@/components/ui";
 
 const SECTION_TYPE_LABELS: Record<ConsultancySectionType, string> = {
-  hero: "Hero Banner & Benefits",
-  vendor_categories: "Vendor & Service Categories Grid",
-  consultancy_form: "Consultancy Intake & Checkboxes Form",
+  hero: "Top Banner & Benefits",
+  vendor_categories: "Services & Vendor Types Grid",
+  services_catalog: "Extra Services List",
+  consultancy_form: "Consultancy Form & Checkboxes",
   directory_ledger: "City Directory Preview Table",
-  plans: "Membership Plans Grid",
-  checklist: "Steps / Highlights Checklist",
-  faq: "FAQ Accordion",
-  rich_text: "Custom Info / Text Block",
+  plans: "Membership Plans",
+  checklist: "Steps / Highlights Cards",
+  faq: "Questions & Answers (FAQ)",
+  rich_text: "Information / Notice Box",
   cta_banner: "Call-To-Action Banner",
 };
 
@@ -54,7 +54,7 @@ function createNewSection(
   const base: ConsultancySection = {
     id,
     type,
-    eyebrow: "Consultancy Section",
+    eyebrow: "",
     title: SECTION_TYPE_LABELS[type],
     subtitle: "",
     tone: type === "hero" || type === "cta_banner" ? "indigo" : "surface",
@@ -65,21 +65,21 @@ function createNewSection(
   if (type === "hero") {
     return {
       ...base,
-      eyebrow: "B2B Trade Network • All-India Coverage",
+      eyebrow: "All-India B2B Network",
       title: "Direct Supplier Contacts & Business Consultancy by City",
       subtitle:
         "Connect with verified manufacturers, packaging printers, coating units, bamboo stick mills, social media handlers, and website developers.",
-      primaryCtaLabel: "Request Custom Consultancy",
+      primaryCtaLabel: "Request Consultancy",
       primaryCtaHref: "#consultancy-form",
-      secondaryCtaLabel: "View Membership Plans",
+      secondaryCtaLabel: "View Plans",
       secondaryCtaHref: "#plans",
     };
   }
   if (type === "vendor_categories") {
     return {
       ...base,
-      eyebrow: "Ecosystem Services",
-      title: "Vendor & Service Categories",
+      eyebrow: "Our Services",
+      title: "Every Vendor & Service Type Under One Roof",
       tone: "ivory",
       categoryDisplay: {
         showVendorCounts: true,
@@ -92,7 +92,7 @@ function createNewSection(
   if (type === "directory_ledger") {
     return {
       ...base,
-      eyebrow: "Sample Directory Ledger",
+      eyebrow: "Sample Preview",
       title: "City Coverage & Vendor Preview",
       tone: "ivory",
       ledgerColumns: {
@@ -110,13 +110,13 @@ function createNewSection(
     return {
       ...base,
       eyebrow: "Key Highlights",
-      title: "New Checklist Section",
+      title: "How It Works",
       items: [
         {
           id: makeConsultancyUid("chk"),
-          badge: "01",
-          title: "First Highlight Item",
-          description: "Describe what clients receive in this step.",
+          badge: "Step 01",
+          title: "First Step",
+          description: "Describe this step in simple words.",
           isVisible: true,
         },
       ],
@@ -125,14 +125,14 @@ function createNewSection(
   if (type === "faq") {
     return {
       ...base,
-      eyebrow: "Questions & Answers",
-      title: "Frequently Asked Questions",
+      eyebrow: "FAQ",
+      title: "Common Questions",
       tone: "ivory",
       faqs: [
         {
           id: makeConsultancyUid("faq"),
-          question: "Add your question here?",
-          answer: "Provide a clear, helpful answer.",
+          question: "Write your question here?",
+          answer: "Write a clear answer here.",
           isVisible: true,
         },
       ],
@@ -141,19 +141,18 @@ function createNewSection(
   if (type === "rich_text") {
     return {
       ...base,
-      eyebrow: "Important Information",
-      title: "Custom Information Block",
-      body: "Write any custom guidance, terms, turnaround notes, or announcement here.",
+      eyebrow: "Notice",
+      title: "Important Information",
+      body: "Write any details, guidance, or offer notes here.",
     };
   }
   if (type === "cta_banner") {
     return {
       ...base,
-      eyebrow: "Direct Advisory",
+      eyebrow: "Get Started",
       title: "Need Custom Sourcing or Brand Launch Help?",
-      subtitle:
-        "Book a 1-on-1 strategy session or submit your vendor checklist.",
-      primaryCtaLabel: "Open Consultancy Form",
+      subtitle: "Fill the checklist or check our membership plans.",
+      primaryCtaLabel: "Fill Consultancy Form",
       primaryCtaHref: "#consultancy-form",
       secondaryCtaLabel: "View Plans",
       secondaryCtaHref: "#plans",
@@ -179,6 +178,7 @@ export function ConsultancyPageBuilderTab({
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const [newSectionType, setNewSectionType] =
     React.useState<ConsultancySectionType>("checklist");
+  const [showGlobalSettings, setShowGlobalSettings] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
 
   React.useEffect(() => {
@@ -195,7 +195,6 @@ export function ConsultancyPageBuilderTab({
     next: ConsultancyConfigSettings,
     message: string,
   ): Promise<boolean> {
-    // Keep legacy scalar properties synced with hero / ledger / plans sections
     const heroSec = next.sections?.find((s) => s.type === "hero");
     const ledgerSec = next.sections?.find((s) => s.type === "directory_ledger");
     const plansSec = next.sections?.find((s) => s.type === "plans");
@@ -261,44 +260,13 @@ export function ConsultancyPageBuilderTab({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo/20 bg-indigo/5 p-4">
-        <div>
-          <p className="font-semibold text-sm text-charcoal">
-            Live Consultancy Page Builder
-          </p>
-          <p className="text-xs text-muted">
-            Add new sections, edit every heading/button/column, hide sections
-            temporarily, or delete old sections completely.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <a href="/consultancy" target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Open
-              /consultancy
-            </a>
-          </Button>
-          <Button
-            variant="consultancy"
-            size="sm"
-            isLoading={saving}
-            onClick={() =>
-              void persistConfig(cfg, "All consultancy page settings saved.")
-            }
-          >
-            <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save All
-            Settings
-          </Button>
-        </div>
-      </div>
-
       <Card>
         <CardHeader>
-          <CardTitle>Add New Section to Consultancy Page</CardTitle>
+          <CardTitle>Add a New Section to Consultancy Page</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <FormField
-            label="Choose Section Type"
+            label="What kind of section do you want to add?"
             htmlFor="pb-new-type"
             className="sm:w-80"
           >
@@ -325,9 +293,21 @@ export function ConsultancyPageBuilderTab({
       </Card>
 
       <div className="space-y-3">
-        <h2 className="font-serif text-xl font-semibold text-charcoal">
-          Consultancy Page Sections ({sections.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-xl font-semibold text-charcoal">
+            Sections on /consultancy ({sections.length})
+          </h2>
+          <Button
+            variant="consultancy"
+            size="sm"
+            isLoading={saving}
+            onClick={() =>
+              void persistConfig(cfg, "All consultancy page settings saved.")
+            }
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save All Changes
+          </Button>
+        </div>
 
         {sections.map((sec, idx) => {
           const isExpanded = expandedId === sec.id;
@@ -344,9 +324,6 @@ export function ConsultancyPageBuilderTab({
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="indigo">
                         {SECTION_TYPE_LABELS[sec.type]}
-                      </Badge>
-                      <Badge variant="outline">
-                        Tone: {sec.tone ?? "surface"}
                       </Badge>
                       <StatusBadge
                         status={visible ? "active" : "revoked"}
@@ -406,7 +383,7 @@ export function ConsultancyPageBuilderTab({
                           aria-hidden="true"
                         />
                       )}
-                      {isExpanded ? "Close Editor" : "Edit Section"}
+                      {isExpanded ? "Done" : "Edit"}
                     </Button>
                     <Button
                       variant="outline"
@@ -459,7 +436,7 @@ export function ConsultancyPageBuilderTab({
                   <div className="space-y-4 border-t border-border-subtle pt-4">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                       <FormField
-                        label="Eyebrow Label"
+                        label="Small Top Tag (Optional)"
                         htmlFor={`sec-eye-${sec.id}`}
                       >
                         <Input
@@ -473,7 +450,7 @@ export function ConsultancyPageBuilderTab({
                         />
                       </FormField>
                       <FormField
-                        label="Section Title"
+                        label="Section Heading"
                         htmlFor={`sec-title-${sec.id}`}
                       >
                         <Input
@@ -487,7 +464,7 @@ export function ConsultancyPageBuilderTab({
                         />
                       </FormField>
                       <FormField
-                        label="Background Tone"
+                        label="Background Color"
                         htmlFor={`sec-tone-${sec.id}`}
                       >
                         <SelectField
@@ -499,17 +476,17 @@ export function ConsultancyPageBuilderTab({
                             })
                           }
                           options={[
-                            { value: "surface", label: "White Surface" },
-                            { value: "ivory", label: "Warm Ivory" },
-                            { value: "champagne", label: "Champagne Soft" },
-                            { value: "indigo", label: "Consultancy Indigo" },
+                            { value: "surface", label: "White" },
+                            { value: "ivory", label: "Light Cream" },
+                            { value: "champagne", label: "Soft Gold" },
+                            { value: "indigo", label: "Dark Blue" },
                           ]}
                         />
                       </FormField>
                     </div>
 
                     <FormField
-                      label="Subtitle / Description"
+                      label="Description"
                       htmlFor={`sec-sub-${sec.id}`}
                     >
                       <Textarea
@@ -528,7 +505,7 @@ export function ConsultancyPageBuilderTab({
                       <div className="space-y-4 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
                           <FormField
-                            label="Primary Button Text"
+                            label="Main Button Text"
                             htmlFor={`sec-p1l-${sec.id}`}
                           >
                             <Input
@@ -542,12 +519,11 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="Primary Button Link"
+                            label="Main Button Link"
                             htmlFor={`sec-p1h-${sec.id}`}
                           >
                             <Input
                               id={`sec-p1h-${sec.id}`}
-                              placeholder="#consultancy-form or #plans"
                               value={sec.primaryCtaHref ?? ""}
                               onChange={(e) =>
                                 updateSectionLocal(sec.id, {
@@ -557,7 +533,7 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="Secondary Button Text"
+                            label="Second Button Text"
                             htmlFor={`sec-p2l-${sec.id}`}
                           >
                             <Input
@@ -571,12 +547,11 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="Secondary Button Link"
+                            label="Second Button Link"
                             htmlFor={`sec-p2h-${sec.id}`}
                           >
                             <Input
                               id={`sec-p2h-${sec.id}`}
-                              placeholder="#plans or /consultancy/dashboard/suppliers"
                               value={sec.secondaryCtaHref ?? ""}
                               onChange={(e) =>
                                 updateSectionLocal(sec.id, {
@@ -588,7 +563,7 @@ export function ConsultancyPageBuilderTab({
                         </div>
 
                         <FormField
-                          label="Hero Side Benefits Heading"
+                          label="Side Highlights Heading"
                           htmlFor={`sec-bhead-${sec.id}`}
                         >
                           <Input
@@ -605,8 +580,8 @@ export function ConsultancyPageBuilderTab({
 
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                              Hero Highlights List ({benefitsList.length})
+                            <p className="text-xs font-semibold text-charcoal">
+                              Bullet Points ({benefitsList.length})
                             </p>
                             <Button
                               type="button"
@@ -623,13 +598,13 @@ export function ConsultancyPageBuilderTab({
                                 className="h-3.5 w-3.5"
                                 aria-hidden="true"
                               />{" "}
-                              Add Bullet
+                              Add Point
                             </Button>
                           </div>
                           {benefitsList.map((line, bIdx) => (
                             <div key={bIdx} className="flex items-center gap-2">
                               <Input
-                                aria-label={`Hero highlight ${bIdx + 1}`}
+                                aria-label={`Highlight ${bIdx + 1}`}
                                 value={line}
                                 onChange={(e) => {
                                   const next = [...benefitsList];
@@ -642,7 +617,7 @@ export function ConsultancyPageBuilderTab({
                                 variant="ghost"
                                 size="icon"
                                 className="text-locked"
-                                aria-label="Remove highlight"
+                                aria-label="Remove point"
                                 onClick={() =>
                                   setCfg({
                                     ...cfg,
@@ -666,21 +641,21 @@ export function ConsultancyPageBuilderTab({
                     {sec.type === "vendor_categories" ? (
                       <div className="space-y-3 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-charcoal">
-                            Category Grid Display Options
+                          <p className="text-xs font-semibold text-charcoal">
+                            Card Display Settings
                           </p>
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => onJumpToTab("categories")}
+                            onClick={() => onJumpToTab("services")}
                           >
-                            Manage Vendor Categories &rarr;
+                            Add / Edit Services &rarr;
                           </Button>
                         </div>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                           <FormField
-                            label="Grid Columns"
+                            label="Cards per Row"
                             htmlFor={`sec-cols-${sec.id}`}
                           >
                             <SelectField
@@ -695,9 +670,9 @@ export function ConsultancyPageBuilderTab({
                                 })
                               }
                               options={[
-                                { value: "2", label: "2 Columns" },
-                                { value: "3", label: "3 Columns" },
-                                { value: "4", label: "4 Columns" },
+                                { value: "2", label: "2 per Row" },
+                                { value: "3", label: "3 per Row" },
+                                { value: "4", label: "4 per Row" },
                               ]}
                             />
                           </FormField>
@@ -715,7 +690,7 @@ export function ConsultancyPageBuilderTab({
                                 })
                               }
                             />
-                            Show vendor count badges
+                            Show vendor count
                           </label>
                           <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer pt-5">
                             <Checkbox
@@ -731,7 +706,7 @@ export function ConsultancyPageBuilderTab({
                                 })
                               }
                             />
-                            Show card bullet points
+                            Show bullet points
                           </label>
                           <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer pt-5">
                             <Checkbox
@@ -747,7 +722,7 @@ export function ConsultancyPageBuilderTab({
                                 })
                               }
                             />
-                            Show &ldquo;Add to Checklist&rdquo; button
+                            Show &ldquo;Select Service&rdquo; button
                           </label>
                         </div>
                       </div>
@@ -756,8 +731,7 @@ export function ConsultancyPageBuilderTab({
                     {sec.type === "consultancy_form" ? (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
                         <p className="text-xs text-muted">
-                          Manage all checkboxes, dropdowns, inputs, and form
-                          options in the Form &amp; Checkboxes tab.
+                          Want to add/edit/hide checkboxes or questions?
                         </p>
                         <Button
                           type="button"
@@ -765,16 +739,16 @@ export function ConsultancyPageBuilderTab({
                           size="sm"
                           onClick={() => onJumpToTab("form")}
                         >
-                          Open Form &amp; Checkboxes Builder &rarr;
+                          Edit Form &amp; Checkboxes &rarr;
                         </Button>
                       </div>
                     ) : null}
 
                     {sec.type === "directory_ledger" ? (
                       <div className="space-y-4 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                           <FormField
-                            label="Preview Rows Shown"
+                            label="Number of Sample Rows"
                             htmlFor={`sec-rows-${sec.id}`}
                           >
                             <Input
@@ -792,7 +766,7 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="All Cities Label"
+                            label="City Filter Default Text"
                             htmlFor={`sec-allc-${sec.id}`}
                           >
                             <Input
@@ -807,22 +781,7 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="All Categories Label"
-                            htmlFor={`sec-allcat-${sec.id}`}
-                          >
-                            <Input
-                              id={`sec-allcat-${sec.id}`}
-                              value={cfg.categoryFilterAllLabel ?? ""}
-                              onChange={(e) =>
-                                setCfg({
-                                  ...cfg,
-                                  categoryFilterAllLabel: e.target.value,
-                                })
-                              }
-                            />
-                          </FormField>
-                          <FormField
-                            label="Locked Contact Badge"
+                            label="Locked Contact Text"
                             htmlFor={`sec-lck-${sec.id}`}
                           >
                             <Input
@@ -839,22 +798,19 @@ export function ConsultancyPageBuilderTab({
                         </div>
 
                         <div className="space-y-2">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                            Show / Hide Table Filters &amp; Columns
+                          <p className="text-xs font-semibold text-charcoal">
+                            Show / Hide Table Columns
                           </p>
                           <div className="flex flex-wrap gap-4">
                             {(
                               [
-                                ["showCityFilter", "City Filter Dropdown"],
-                                [
-                                  "showCategoryFilter",
-                                  "Category Filter Dropdown",
-                                ],
+                                ["showCityFilter", "City Filter"],
+                                ["showCategoryFilter", "Service Type Filter"],
                                 ["showCity", "City Column"],
-                                ["showCategory", "Category Column"],
+                                ["showCategory", "Service Type Column"],
                                 ["showSpecialty", "Specialty Column"],
                                 ["showContact", "Locked Contact Column"],
-                                ["showVerifiedBadge", "Verified Badge Column"],
+                                ["showVerifiedBadge", "Verified Badge"],
                               ] as const
                             ).map(([colKey, colLabel]) => (
                               <label
@@ -887,8 +843,8 @@ export function ConsultancyPageBuilderTab({
                     {sec.type === "checklist" ? (
                       <div className="space-y-3 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
                         <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-charcoal">
-                            Checklist / Step Cards ({(sec.items ?? []).length})
+                          <p className="text-xs font-semibold text-charcoal">
+                            Step / Highlight Cards ({(sec.items ?? []).length})
                           </p>
                           <Button
                             type="button"
@@ -898,7 +854,7 @@ export function ConsultancyPageBuilderTab({
                               const nextItem: ConsultancyChecklistItem = {
                                 id: makeConsultancyUid("chk"),
                                 badge: `Step 0${(sec.items ?? []).length + 1}`,
-                                title: "New Step / Highlight",
+                                title: "New Card",
                                 description: "",
                                 isVisible: true,
                               };
@@ -912,7 +868,7 @@ export function ConsultancyPageBuilderTab({
                           </Button>
                         </div>
 
-                        {(sec.items ?? []).map((item, itemIdx) => (
+                        {(sec.items ?? []).map((item) => (
                           <div
                             key={item.id}
                             className="space-y-2 rounded-md border border-border-subtle bg-surface p-3"
@@ -920,7 +876,7 @@ export function ConsultancyPageBuilderTab({
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                               <Input
                                 aria-label="Card badge"
-                                placeholder="Badge (e.g. Step 01)"
+                                placeholder="Step label (e.g. Step 01)"
                                 value={item.badge ?? ""}
                                 onChange={(e) =>
                                   updateSectionLocal(sec.id, {
@@ -934,7 +890,7 @@ export function ConsultancyPageBuilderTab({
                               />
                               <Input
                                 aria-label="Card title"
-                                placeholder="Card Title"
+                                placeholder="Heading"
                                 className="sm:col-span-2"
                                 value={item.title}
                                 onChange={(e) =>
@@ -951,7 +907,7 @@ export function ConsultancyPageBuilderTab({
                             <Textarea
                               aria-label="Card description"
                               rows={2}
-                              placeholder="Card description..."
+                              placeholder="Short explanation..."
                               value={item.description ?? ""}
                               onChange={(e) =>
                                 updateSectionLocal(sec.id, {
@@ -963,49 +919,44 @@ export function ConsultancyPageBuilderTab({
                                 })
                               }
                             />
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-muted">
-                                Card #{itemIdx + 1}
-                              </span>
-                              <div className="flex gap-1.5">
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() =>
-                                    updateSectionLocal(sec.id, {
-                                      items: (sec.items ?? []).map((it) =>
-                                        it.id === item.id
-                                          ? {
-                                              ...it,
-                                              isVisible: it.isVisible === false,
-                                            }
-                                          : it,
-                                      ),
-                                    })
-                                  }
-                                >
-                                  {item.isVisible !== false ? "Hide" : "Show"}
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="locked"
-                                  size="sm"
-                                  aria-label="Delete checklist card"
-                                  onClick={() =>
-                                    updateSectionLocal(sec.id, {
-                                      items: (sec.items ?? []).filter(
-                                        (it) => it.id !== item.id,
-                                      ),
-                                    })
-                                  }
-                                >
-                                  <Trash2
-                                    className="h-3.5 w-3.5"
-                                    aria-hidden="true"
-                                  />
-                                </Button>
-                              </div>
+                            <div className="flex justify-end gap-1.5">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                  updateSectionLocal(sec.id, {
+                                    items: (sec.items ?? []).map((it) =>
+                                      it.id === item.id
+                                        ? {
+                                            ...it,
+                                            isVisible: it.isVisible === false,
+                                          }
+                                        : it,
+                                    ),
+                                  })
+                                }
+                              >
+                                {item.isVisible !== false ? "Hide" : "Show"}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="locked"
+                                size="sm"
+                                aria-label="Delete card"
+                                onClick={() =>
+                                  updateSectionLocal(sec.id, {
+                                    items: (sec.items ?? []).filter(
+                                      (it) => it.id !== item.id,
+                                    ),
+                                  })
+                                }
+                              >
+                                <Trash2
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                              </Button>
                             </div>
                           </div>
                         ))}
@@ -1015,8 +966,8 @@ export function ConsultancyPageBuilderTab({
                     {sec.type === "faq" ? (
                       <div className="space-y-3 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
                         <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-charcoal">
-                            FAQ Items ({(sec.faqs ?? []).length})
+                          <p className="text-xs font-semibold text-charcoal">
+                            Questions &amp; Answers ({(sec.faqs ?? []).length})
                           </p>
                           <Button
                             type="button"
@@ -1026,7 +977,7 @@ export function ConsultancyPageBuilderTab({
                               const nextFaq: ConsultancyFaqItem = {
                                 id: makeConsultancyUid("faq"),
                                 question: "New question?",
-                                answer: "Answer here.",
+                                answer: "Write answer here.",
                                 isVisible: true,
                               };
                               updateSectionLocal(sec.id, {
@@ -1035,7 +986,7 @@ export function ConsultancyPageBuilderTab({
                             }}
                           >
                             <Plus className="h-3.5 w-3.5" aria-hidden="true" />{" "}
-                            Add FAQ
+                            Add Question
                           </Button>
                         </div>
 
@@ -1097,7 +1048,7 @@ export function ConsultancyPageBuilderTab({
                                 type="button"
                                 variant="locked"
                                 size="sm"
-                                aria-label="Delete FAQ"
+                                aria-label="Delete question"
                                 onClick={() =>
                                   updateSectionLocal(sec.id, {
                                     faqs: (sec.faqs ?? []).filter(
@@ -1120,7 +1071,7 @@ export function ConsultancyPageBuilderTab({
                     {sec.type === "rich_text" || sec.type === "cta_banner" ? (
                       <div className="space-y-3 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
                         <FormField
-                          label="Body Content"
+                          label="Text Content"
                           htmlFor={`sec-body-${sec.id}`}
                         >
                           <Textarea
@@ -1136,7 +1087,7 @@ export function ConsultancyPageBuilderTab({
                         </FormField>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                           <FormField
-                            label="Primary CTA Label"
+                            label="Button 1 Text"
                             htmlFor={`sec-c1l-${sec.id}`}
                           >
                             <Input
@@ -1150,7 +1101,7 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="Primary CTA Link"
+                            label="Button 1 Link"
                             htmlFor={`sec-c1h-${sec.id}`}
                           >
                             <Input
@@ -1164,7 +1115,7 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="Secondary CTA Label"
+                            label="Button 2 Text"
                             htmlFor={`sec-c2l-${sec.id}`}
                           >
                             <Input
@@ -1178,7 +1129,7 @@ export function ConsultancyPageBuilderTab({
                             />
                           </FormField>
                           <FormField
-                            label="Secondary CTA Link"
+                            label="Button 2 Link"
                             htmlFor={`sec-c2h-${sec.id}`}
                           >
                             <Input
@@ -1209,7 +1160,7 @@ export function ConsultancyPageBuilderTab({
                         }
                       >
                         <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save
-                        Section Changes
+                        Section
                       </Button>
                     </div>
                   </div>
@@ -1221,128 +1172,99 @@ export function ConsultancyPageBuilderTab({
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>
-            Header, Packages Page &amp; Subscriber Portal Labels
-          </CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardTitle>Header, Footer &amp; Member Portal Labels</CardTitle>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowGlobalSettings((v) => !v)}
+          >
+            {showGlobalSettings ? "Hide" : "Edit Header / Footer"}
+          </Button>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <FormField label="Portal Brand Title" htmlFor="g-brand">
-              <Input
-                id="g-brand"
-                value={cfg.brandTitle ?? ""}
-                onChange={(e) => setCfg({ ...cfg, brandTitle: e.target.value })}
-              />
-            </FormField>
-            <FormField label="Portal Brand Subtitle" htmlFor="g-bsub">
-              <Input
-                id="g-bsub"
-                value={cfg.brandSubtitle ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, brandSubtitle: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Back to Main Site Label" htmlFor="g-back">
-              <Input
-                id="g-back"
-                value={cfg.backToStoreLabel ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, backToStoreLabel: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Header Login Button" htmlFor="g-login">
-              <Input
-                id="g-login"
-                value={cfg.headerLoginLabel ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, headerLoginLabel: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Header Plans Button" htmlFor="g-plans">
-              <Input
-                id="g-plans"
-                value={cfg.headerPlansLabel ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, headerPlansLabel: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Footer Title" htmlFor="g-foot">
-              <Input
-                id="g-foot"
-                value={cfg.footerTitle ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, footerTitle: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Packages Page Heading" htmlFor="g-pkg-head">
-              <Input
-                id="g-pkg-head"
-                value={cfg.packagesPageHeading ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, packagesPageHeading: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Locked Portal Title" htmlFor="g-lportal">
-              <Input
-                id="g-lportal"
-                value={cfg.portalLockedTitle ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, portalLockedTitle: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Portal Welcome Heading" htmlFor="g-pwelcome">
-              <Input
-                id="g-pwelcome"
-                value={cfg.portalWelcomeHeading ?? ""}
-                onChange={(e) =>
-                  setCfg({ ...cfg, portalWelcomeHeading: e.target.value })
-                }
-              />
-            </FormField>
-          </div>
+        {showGlobalSettings ? (
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <FormField label="Portal Brand Title" htmlFor="g-brand">
+                <Input
+                  id="g-brand"
+                  value={cfg.brandTitle ?? ""}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, brandTitle: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField label="Back to Main Site Label" htmlFor="g-back">
+                <Input
+                  id="g-back"
+                  value={cfg.backToStoreLabel ?? ""}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, backToStoreLabel: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField label="Header Login Button" htmlFor="g-login">
+                <Input
+                  id="g-login"
+                  value={cfg.headerLoginLabel ?? ""}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, headerLoginLabel: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField label="Header Plans Button" htmlFor="g-plans">
+                <Input
+                  id="g-plans"
+                  value={cfg.headerPlansLabel ?? ""}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, headerPlansLabel: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField label="Footer Title" htmlFor="g-foot">
+                <Input
+                  id="g-foot"
+                  value={cfg.footerTitle ?? ""}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, footerTitle: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField label="Locked Portal Title" htmlFor="g-lportal">
+                <Input
+                  id="g-lportal"
+                  value={cfg.portalLockedTitle ?? ""}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, portalLockedTitle: e.target.value })
+                  }
+                />
+              </FormField>
+            </div>
 
-          <FormField label="Locked Portal Message" htmlFor="g-ldesc">
-            <Textarea
-              id="g-ldesc"
-              rows={2}
-              value={cfg.portalLockedDescription ?? ""}
-              onChange={(e) =>
-                setCfg({ ...cfg, portalLockedDescription: e.target.value })
-              }
-            />
-          </FormField>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <Checkbox
+                  checked={cfg.enableCsvExport !== false}
+                  onChange={(e) =>
+                    setCfg({ ...cfg, enableCsvExport: e.target.checked })
+                  }
+                />
+                Allow paid members to download CSV vendor list
+              </label>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-              <Checkbox
-                checked={cfg.enableCsvExport !== false}
-                onChange={(e) =>
-                  setCfg({ ...cfg, enableCsvExport: e.target.checked })
+              <Button
+                variant="consultancy"
+                isLoading={saving}
+                onClick={() =>
+                  void persistConfig(cfg, "Header & footer settings saved.")
                 }
-              />
-              Allow paid members to download the city vendor list as CSV
-            </label>
-
-            <Button
-              variant="consultancy"
-              isLoading={saving}
-              onClick={() =>
-                void persistConfig(cfg, "Global consultancy settings saved.")
-              }
-            >
-              <Save className="h-4 w-4" aria-hidden="true" /> Save Global
-              Settings
-            </Button>
-          </div>
-        </CardContent>
+              >
+                <Save className="h-4 w-4" aria-hidden="true" /> Save Settings
+              </Button>
+            </div>
+          </CardContent>
+        ) : null}
       </Card>
     </div>
   );

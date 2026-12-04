@@ -43,6 +43,7 @@ export function ConsultancyIntakeForm({
 }) {
   const formCfg = config.formConfig;
   const vendorCategories = config.vendorCategories ?? [];
+  const servicesList = config.services ?? [];
   const fields = React.useMemo(
     () =>
       [...(formCfg?.fields ?? [])]
@@ -315,6 +316,7 @@ export function ConsultancyIntakeForm({
                 const options = resolveEffectiveFieldOptions(
                   field,
                   vendorCategories,
+                  servicesList,
                 );
                 const selectedList = Array.isArray(fieldVal) ? fieldVal : [];
 
@@ -405,6 +407,7 @@ export function ConsultancyIntakeForm({
                 const options = resolveEffectiveFieldOptions(
                   field,
                   vendorCategories,
+                  servicesList,
                 );
                 const selectedVal =
                   typeof fieldVal === "string" ? fieldVal : "";
@@ -447,6 +450,7 @@ export function ConsultancyIntakeForm({
                 const options = resolveEffectiveFieldOptions(
                   field,
                   vendorCategories,
+                  servicesList,
                 );
                 return (
                   <FormField

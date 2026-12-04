@@ -536,6 +536,7 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
       data: {
         consultancyConfig: {
           vendorCategories?: Array<{ id: string; name: string }>;
+          services?: Array<{ id: string; title: string }>;
           sections?: Array<{ id: string; type: string; isVisible: boolean }>;
           formConfig?: {
             fields: Array<{ id: string; key: string; type: string }>;
@@ -545,6 +546,7 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
     };
     const baseCfg = adminConsultancyData.data.consultancyConfig;
     expect(baseCfg.vendorCategories?.length).toBeGreaterThanOrEqual(6);
+    expect(baseCfg.services?.length).toBeGreaterThanOrEqual(4);
     expect(baseCfg.sections?.length).toBeGreaterThanOrEqual(5);
     expect(
       baseCfg.formConfig?.fields.some((f) => f.type === "checkbox_group"),
@@ -560,6 +562,20 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
           shortTag: "R&D Lab",
           description: "Bespoke formulation lab",
           icon: "sparkles",
+          isVisible: true,
+          sortOrder: 99,
+        },
+      ],
+      services: [
+        ...(baseCfg.services ?? []),
+        {
+          id: "srv-custom-test",
+          title: "Custom Fragrance Stability Lab",
+          category: "Custom R&D Lab",
+          priceLabel: "Starts ₹7,500",
+          description: "Lab stability & burn-rate testing",
+          icon: "sparkles",
+          addToFormChecklist: true,
           isVisible: true,
           sortOrder: 99,
         },
@@ -606,6 +622,7 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
       data: {
         consultancyConfig: {
           vendorCategories: Array<{ id: string }>;
+          services: Array<{ id: string }>;
           sections: Array<{ type: string }>;
           formConfig: { fields: Array<{ id: string }> };
         };
@@ -614,6 +631,11 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
     expect(
       publicJson.data.consultancyConfig.vendorCategories.some(
         (c) => c.id === "cat-custom-test",
+      ),
+    ).toBe(true);
+    expect(
+      publicJson.data.consultancyConfig.services.some(
+        (s) => s.id === "srv-custom-test",
       ),
     ).toBe(true);
     expect(

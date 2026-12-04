@@ -18,6 +18,7 @@ import type {
   ConsultancyFormField,
   ConsultancyFormOption,
   ConsultancyIconKey,
+  ConsultancyServiceItem,
   ConsultancyVendorCategory,
 } from "@devashish/shared";
 
@@ -83,6 +84,7 @@ export function getSortedVisibleCategories(
 export function resolveEffectiveFieldOptions(
   field: ConsultancyFormField,
   vendorCategories: ConsultancyVendorCategory[],
+  services: ConsultancyServiceItem[] = [],
 ): ConsultancyFormOption[] {
   const manualOptions = [...(field.options ?? [])]
     .filter((o) => o.isVisible !== false)
@@ -93,21 +95,40 @@ export function resolveEffectiveFieldOptions(
   }
 
   const categoryOptions: ConsultancyFormOption[] = [...vendorCategories]
-    .filter((c) => c.isVisible !== false)
+    .filter((c) => c.isVisible !== false && c.addToFormChecklist !== false)
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((c, idx) => ({
       id: `catopt-${c.id}`,
       label: c.shortTag ? `${c.shortTag} (${c.name})` : c.name,
-      description: c.description,
+      description: c.priceLabel
+        ? `${c.priceLabel} • ${c.description}`
+        : c.description,
       isVisible: true,
       sortOrder: idx + 1,
     }));
 
   const seenLabels = new Set(categoryOptions.map((o) => o.label.toLowerCase()));
 
+  const serviceOptions: ConsultancyFormOption[] = [...services]
+    .filter((s) => s.isVisible !== false && s.addToFormChecklist !== false)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .filter((s) => !seenLabels.has(s.title.toLowerCase()))
+    .map((s, idx) => {
+      seenLabels.add(s.title.toLowerCase());
+      return {
+        id: `srvopt-${s.id}`,
+        label: s.title,
+        description: s.priceLabel
+          ? `${s.category} • ${s.priceLabel}`
+          : s.category,
+        isVisible: true,
+        sortOrder: 50 + idx,
+      };
+    });
+
   const extraManual = manualOptions.filter(
     (o) => !seenLabels.has(o.label.toLowerCase()),
   );
 
-  return [...categoryOptions, ...extraManual];
+  return [...categoryOptions, ...serviceOptions, ...extraManual];
 }

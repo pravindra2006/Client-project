@@ -36,14 +36,14 @@ import {
 } from "@/components/ui";
 
 const FIELD_TYPE_LABELS: Record<ConsultancyFormFieldType, string> = {
-  checkbox_group: "Checkbox Group (Multi-Select)",
-  checkbox: "Single Checkbox",
-  select: "Dropdown Select",
-  radio: "Radio Choice",
-  text: "Short Text Input",
-  tel: "Phone / WhatsApp Input",
-  email: "Email Input",
-  textarea: "Long Text / Notes",
+  checkbox_group: "Checkbox List (Pick Many)",
+  checkbox: "Single Checkbox (Yes / No)",
+  select: "Dropdown Menu",
+  radio: "Choice Buttons (Pick One)",
+  text: "Short Text Box",
+  tel: "Phone / WhatsApp Box",
+  email: "Email Box",
+  textarea: "Long Message Box",
 };
 
 const CHOICE_TYPES: ConsultancyFormFieldType[] = [
@@ -57,14 +57,14 @@ function createEmptyField(
   order: number,
 ): ConsultancyFormField {
   const defaultLabels: Record<ConsultancyFormFieldType, string> = {
-    checkbox_group: "New Service Checklist",
-    checkbox: "New Confirmation Checkbox",
-    select: "New Dropdown Selection",
-    radio: "New Single Choice Option",
-    text: "New Text Field",
-    tel: "Alternate Contact Number",
-    email: "Business Email",
-    textarea: "Additional Details",
+    checkbox_group: "New Checkbox List",
+    checkbox: "New Tick Box",
+    select: "New Dropdown Question",
+    radio: "New Choice Question",
+    text: "New Question",
+    tel: "Alternate Phone Number",
+    email: "Email Address",
+    textarea: "Extra Details",
   };
   const label = defaultLabels[type];
   return {
@@ -73,7 +73,7 @@ function createEmptyField(
     label,
     type,
     placeholder:
-      CHOICE_TYPES.includes(type) || type === "checkbox" ? "" : "Enter here...",
+      CHOICE_TYPES.includes(type) || type === "checkbox" ? "" : "Type here...",
     helpText: "",
     required: false,
     width:
@@ -121,6 +121,7 @@ export function ConsultancyFormBuilderTab({
       },
   );
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
+  const [showFormText, setShowFormText] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
 
   React.useEffect(() => {
@@ -166,10 +167,7 @@ export function ConsultancyFormBuilderTab({
       fields: [...sortedFields, newField],
     };
     setExpandedId(newField.id);
-    void persistForm(
-      nextForm,
-      `Added "${FIELD_TYPE_LABELS[type]}" field to Consultancy Form.`,
-    );
+    void persistForm(nextForm, `Added "${FIELD_TYPE_LABELS[type]}".`);
   }
 
   function addOptionToField(fieldId: string) {
@@ -225,198 +223,86 @@ export function ConsultancyFormBuilderTab({
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>Consultancy Form Copy &amp; WhatsApp Handoff</CardTitle>
-          <Button
-            variant="consultancy"
-            isLoading={saving}
-            onClick={() =>
-              void persistForm(formCfg, "Consultancy form & checkboxes saved.")
-            }
-          >
-            <Save className="h-4 w-4" aria-hidden="true" /> Save Form Settings
-          </Button>
+        <CardHeader>
+          <CardTitle>Add a New Checkbox or Form Question</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <FormField label="Form Eyebrow" htmlFor="fb-eyebrow">
-              <Input
-                id="fb-eyebrow"
-                value={formCfg.eyebrow ?? ""}
-                onChange={(e) =>
-                  setFormCfg({ ...formCfg, eyebrow: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Form Heading" htmlFor="fb-heading">
-              <Input
-                id="fb-heading"
-                value={formCfg.heading ?? ""}
-                onChange={(e) =>
-                  setFormCfg({ ...formCfg, heading: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Submit Button Label" htmlFor="fb-submit">
-              <Input
-                id="fb-submit"
-                value={formCfg.submitLabel ?? ""}
-                onChange={(e) =>
-                  setFormCfg({ ...formCfg, submitLabel: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Success Title" htmlFor="fb-suc-title">
-              <Input
-                id="fb-suc-title"
-                value={formCfg.successHeading ?? ""}
-                onChange={(e) =>
-                  setFormCfg({ ...formCfg, successHeading: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="WhatsApp Number (for handoff)" htmlFor="fb-wa">
-              <Input
-                id="fb-wa"
-                placeholder="+91 75668 06680"
-                value={formCfg.whatsappNumber ?? ""}
-                onChange={(e) =>
-                  setFormCfg({ ...formCfg, whatsappNumber: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="WhatsApp Button Label" htmlFor="fb-wa-btn">
-              <Input
-                id="fb-wa-btn"
-                value={formCfg.whatsappButtonLabel ?? ""}
-                onChange={(e) =>
-                  setFormCfg({
-                    ...formCfg,
-                    whatsappButtonLabel: e.target.value,
-                  })
-                }
-              />
-            </FormField>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="consultancy"
+              size="sm"
+              disabled={saving}
+              onClick={() => addNewField("checkbox_group")}
+            >
+              <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" /> + New
+              Checkbox List
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() => addNewField("checkbox")}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Single
+              Checkbox
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() => addNewField("select")}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Dropdown
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() => addNewField("radio")}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Choice
+              Buttons
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() => addNewField("text")}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Text Box
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() => addNewField("textarea")}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Message Box
+            </Button>
           </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FormField label="Form Subtitle / Description" htmlFor="fb-desc">
-              <Textarea
-                id="fb-desc"
-                rows={2}
-                value={formCfg.description ?? ""}
-                onChange={(e) =>
-                  setFormCfg({ ...formCfg, description: e.target.value })
-                }
-              />
-            </FormField>
-            <FormField label="Success Message" htmlFor="fb-suc-msg">
-              <Textarea
-                id="fb-suc-msg"
-                rows={2}
-                value={formCfg.successMessage ?? ""}
-                onChange={(e) =>
-                  setFormCfg({ ...formCfg, successMessage: e.target.value })
-                }
-              />
-            </FormField>
-          </div>
-
-          <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-            <Checkbox
-              checked={formCfg.enableWhatsappHandoff !== false}
-              onChange={(e) =>
-                setFormCfg({
-                  ...formCfg,
-                  enableWhatsappHandoff: e.target.checked,
-                })
-              }
-            />
-            Show &ldquo;Send Checklist on WhatsApp&rdquo; quick button after
-            form submission
-          </label>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Add New Field or Checkbox to Consultancy Form</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="consultancy"
-            size="sm"
-            disabled={saving}
-            onClick={() => addNewField("checkbox_group")}
-          >
-            <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" /> + New
-            Checkbox Group
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={saving}
-            onClick={() => addNewField("checkbox")}
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Single
-            Checkbox
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={saving}
-            onClick={() => addNewField("select")}
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Dropdown
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={saving}
-            onClick={() => addNewField("radio")}
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Radio Choice
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={saving}
-            onClick={() => addNewField("text")}
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Text Input
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={saving}
-            onClick={() => addNewField("textarea")}
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Notes Box
-          </Button>
         </CardContent>
       </Card>
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-xl font-semibold text-charcoal">
-            Form Fields &amp; Checkboxes ({sortedFields.length})
+            Questions &amp; Checkboxes on Form ({sortedFields.length})
           </h2>
           <Button
             variant="consultancy"
             size="sm"
             isLoading={saving}
             onClick={() =>
-              void persistForm(formCfg, "All form fields & checkboxes saved.")
+              void persistForm(formCfg, "Form questions & checkboxes saved.")
             }
           >
-            <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save All Field
-            Edits
+            <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save All Changes
           </Button>
         </div>
 
@@ -443,11 +329,6 @@ export function ConsultancyFormBuilderTab({
                       {field.required ? (
                         <Badge variant="champagne">Required</Badge>
                       ) : null}
-                      {field.syncVendorCategories ? (
-                        <Badge variant="outline">
-                          Auto-Synced w/ Vendor Categories
-                        </Badge>
-                      ) : null}
                       <StatusBadge
                         status={visible ? "active" : "revoked"}
                         label={visible ? "Visible" : "Hidden"}
@@ -455,12 +336,6 @@ export function ConsultancyFormBuilderTab({
                     </div>
                     <p className="font-semibold text-sm text-charcoal">
                       {field.label}
-                    </p>
-                    <p className="text-xs font-mono text-muted">
-                      key: {field.key} &bull; width: {field.width}
-                      {isChoice
-                        ? ` • ${sortedOptions.length} custom option${sortedOptions.length === 1 ? "" : "s"}`
-                        : ""}
                     </p>
                   </div>
 
@@ -476,7 +351,7 @@ export function ConsultancyFormBuilderTab({
                             ...formCfg,
                             fields: reorderList(sortedFields, idx, -1),
                           },
-                          "Field order updated.",
+                          "Question order updated.",
                         )
                       }
                     >
@@ -493,7 +368,7 @@ export function ConsultancyFormBuilderTab({
                             ...formCfg,
                             fields: reorderList(sortedFields, idx, 1),
                           },
-                          "Field order updated.",
+                          "Question order updated.",
                         )
                       }
                     >
@@ -514,7 +389,7 @@ export function ConsultancyFormBuilderTab({
                           aria-hidden="true"
                         />
                       )}
-                      {isExpanded ? "Close Editor" : "Edit Field & Options"}
+                      {isExpanded ? "Done" : "Edit"}
                     </Button>
                     <Button
                       variant="outline"
@@ -547,7 +422,7 @@ export function ConsultancyFormBuilderTab({
                       variant="locked"
                       size="sm"
                       disabled={saving}
-                      aria-label={`Delete field ${field.label}`}
+                      aria-label={`Delete ${field.label}`}
                       onClick={() =>
                         void persistForm(
                           {
@@ -567,9 +442,9 @@ export function ConsultancyFormBuilderTab({
 
                 {isExpanded ? (
                   <div className="space-y-4 border-t border-border-subtle pt-4">
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                       <FormField
-                        label="Field Label"
+                        label="Question / Title"
                         htmlFor={`fl-label-${field.id}`}
                       >
                         <Input
@@ -584,7 +459,7 @@ export function ConsultancyFormBuilderTab({
                       </FormField>
 
                       <FormField
-                        label="Field Type"
+                        label="Question Type"
                         htmlFor={`fl-type-${field.id}`}
                       >
                         <SelectField
@@ -615,26 +490,7 @@ export function ConsultancyFormBuilderTab({
                       </FormField>
 
                       <FormField
-                        label="Layout Width"
-                        htmlFor={`fl-width-${field.id}`}
-                      >
-                        <SelectField
-                          id={`fl-width-${field.id}`}
-                          value={field.width}
-                          onValueChange={(w) =>
-                            updateFieldLocal(field.id, {
-                              width: w as "half" | "full",
-                            })
-                          }
-                          options={[
-                            { value: "full", label: "Full Width Row" },
-                            { value: "half", label: "Half Width (2 Columns)" },
-                          ]}
-                        />
-                      </FormField>
-
-                      <FormField
-                        label="Placeholder Text"
+                        label="Example / Hint Inside Box"
                         htmlFor={`fl-ph-${field.id}`}
                       >
                         <Input
@@ -649,21 +505,6 @@ export function ConsultancyFormBuilderTab({
                       </FormField>
                     </div>
 
-                    <FormField
-                      label="Helper / Sub-Hint Text"
-                      htmlFor={`fl-help-${field.id}`}
-                    >
-                      <Input
-                        id={`fl-help-${field.id}`}
-                        value={field.helpText ?? ""}
-                        onChange={(e) =>
-                          updateFieldLocal(field.id, {
-                            helpText: e.target.value,
-                          })
-                        }
-                      />
-                    </FormField>
-
                     <div className="flex flex-wrap gap-5">
                       <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
                         <Checkbox
@@ -674,7 +515,19 @@ export function ConsultancyFormBuilderTab({
                             })
                           }
                         />
-                        Required Field
+                        Compulsory (User must fill/select)
+                      </label>
+
+                      <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+                        <Checkbox
+                          checked={field.width === "half"}
+                          onChange={(e) =>
+                            updateFieldLocal(field.id, {
+                              width: e.target.checked ? "half" : "full",
+                            })
+                          }
+                        />
+                        Half-width box (2 boxes side-by-side)
                       </label>
 
                       {isChoice ? (
@@ -687,8 +540,7 @@ export function ConsultancyFormBuilderTab({
                               })
                             }
                           />
-                          Auto-include all active Vendor &amp; Service
-                          Categories as checkboxes/options
+                          Also auto-show all active Services as checkboxes
                         </label>
                       ) : null}
                     </div>
@@ -696,9 +548,8 @@ export function ConsultancyFormBuilderTab({
                     {isChoice ? (
                       <div className="space-y-3 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-charcoal">
-                            Custom Checkbox / Choice Options (
-                            {sortedOptions.length})
+                          <p className="text-xs font-semibold text-charcoal">
+                            Checkbox / Option Items ({sortedOptions.length})
                           </p>
                           <Button
                             type="button"
@@ -713,10 +564,8 @@ export function ConsultancyFormBuilderTab({
 
                         {sortedOptions.length === 0 ? (
                           <p className="text-xs text-muted">
-                            No custom options added yet.
-                            {field.syncVendorCategories
-                              ? " Active Vendor Categories are still shown automatically."
-                              : " Click Add Option above to create checkboxes."}
+                            No custom options added yet. Click &ldquo;Add
+                            Option&rdquo; above to add checkboxes.
                           </p>
                         ) : (
                           <div className="space-y-2">
@@ -727,7 +576,7 @@ export function ConsultancyFormBuilderTab({
                               >
                                 <Input
                                   aria-label={`Option ${optIdx + 1} label`}
-                                  placeholder="Checkbox / option label"
+                                  placeholder="Option name"
                                   value={opt.label}
                                   onChange={(e) =>
                                     updateOptionInField(field.id, opt.id, {
@@ -737,7 +586,7 @@ export function ConsultancyFormBuilderTab({
                                 />
                                 <Input
                                   aria-label={`Option ${optIdx + 1} subtext`}
-                                  placeholder="Optional sub-note"
+                                  placeholder="Small note (optional)"
                                   value={opt.description ?? ""}
                                   onChange={(e) =>
                                     updateOptionInField(field.id, opt.id, {
@@ -827,7 +676,7 @@ export function ConsultancyFormBuilderTab({
                         }
                       >
                         <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save
-                        Field Changes
+                        Question
                       </Button>
                     </div>
                   </div>
@@ -837,6 +686,106 @@ export function ConsultancyFormBuilderTab({
           );
         })}
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardTitle>Form Title, Button &amp; WhatsApp Settings</CardTitle>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowFormText((v) => !v)}
+          >
+            {showFormText ? "Hide" : "Edit Text & WhatsApp"}
+          </Button>
+        </CardHeader>
+        {showFormText ? (
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <FormField label="Form Heading" htmlFor="fb-heading">
+                <Input
+                  id="fb-heading"
+                  value={formCfg.heading ?? ""}
+                  onChange={(e) =>
+                    setFormCfg({ ...formCfg, heading: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField label="Submit Button Text" htmlFor="fb-submit">
+                <Input
+                  id="fb-submit"
+                  value={formCfg.submitLabel ?? ""}
+                  onChange={(e) =>
+                    setFormCfg({ ...formCfg, submitLabel: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField label="Your WhatsApp Number" htmlFor="fb-wa">
+                <Input
+                  id="fb-wa"
+                  placeholder="+91 75668 06680"
+                  value={formCfg.whatsappNumber ?? ""}
+                  onChange={(e) =>
+                    setFormCfg({ ...formCfg, whatsappNumber: e.target.value })
+                  }
+                />
+              </FormField>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormField label="Form Description" htmlFor="fb-desc">
+                <Textarea
+                  id="fb-desc"
+                  rows={2}
+                  value={formCfg.description ?? ""}
+                  onChange={(e) =>
+                    setFormCfg({ ...formCfg, description: e.target.value })
+                  }
+                />
+              </FormField>
+              <FormField
+                label="Message Shown After Submit"
+                htmlFor="fb-suc-msg"
+              >
+                <Textarea
+                  id="fb-suc-msg"
+                  rows={2}
+                  value={formCfg.successMessage ?? ""}
+                  onChange={(e) =>
+                    setFormCfg({ ...formCfg, successMessage: e.target.value })
+                  }
+                />
+              </FormField>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <Checkbox
+                  checked={formCfg.enableWhatsappHandoff !== false}
+                  onChange={(e) =>
+                    setFormCfg({
+                      ...formCfg,
+                      enableWhatsappHandoff: e.target.checked,
+                    })
+                  }
+                />
+                Show &ldquo;Send Checklist on WhatsApp&rdquo; button after
+                submit
+              </label>
+
+              <Button
+                variant="consultancy"
+                isLoading={saving}
+                onClick={() =>
+                  void persistForm(formCfg, "Form settings saved.")
+                }
+              >
+                <Save className="h-4 w-4" aria-hidden="true" /> Save Settings
+              </Button>
+            </div>
+          </CardContent>
+        ) : null}
+      </Card>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
 import type {
   ConsultancyConfigSettings,
   ConsultancySection,
+  ConsultancyServiceItem,
   ConsultancyVendorCategory,
   PackageDto,
   VendorTeaserDto,
@@ -106,6 +107,7 @@ function ActionButton({
 export function ConsultancyLandingPage() {
   const [selectedCity, setSelectedCity] = React.useState("");
   const [selectedCategory, setSelectedCategory] = React.useState("");
+  const [serviceCatFilter, setServiceCatFilter] = React.useState("");
   const [selectedFormServices, setSelectedFormServices] = React.useState<
     string[]
   >([]);
@@ -129,6 +131,14 @@ export function ConsultancyLandingPage() {
         .filter((c) => c.isVisible !== false)
         .sort((a, b) => a.sortOrder - b.sortOrder),
     [cfg.vendorCategories],
+  );
+
+  const visibleServices: ConsultancyServiceItem[] = React.useMemo(
+    () =>
+      [...(cfg.services ?? [])]
+        .filter((s) => s.isVisible !== false)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [cfg.services],
   );
 
   const sections: ConsultancySection[] = React.useMemo(() => {
@@ -158,6 +168,18 @@ export function ConsultancyLandingPage() {
     const label = getCategoryOptionLabel(cat);
     setSelectedFormServices((prev) =>
       prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label],
+    );
+    const formEl = document.getElementById("consultancy-form");
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function toggleServiceInForm(srv: ConsultancyServiceItem) {
+    setSelectedFormServices((prev) =>
+      prev.includes(srv.title)
+        ? prev.filter((x) => x !== srv.title)
+        : [...prev, srv.title],
     );
     const formEl = document.getElementById("consultancy-form");
     if (formEl) {
@@ -352,6 +374,11 @@ export function ConsultancyLandingPage() {
                                 {cat.badge ? (
                                   <Badge variant="champagne">{cat.badge}</Badge>
                                 ) : null}
+                                {cat.priceLabel ? (
+                                  <Badge variant="indigo">
+                                    {cat.priceLabel}
+                                  </Badge>
+                                ) : null}
                                 {section.categoryDisplay?.showVendorCounts !==
                                   false && vendorCount > 0 ? (
                                   <Badge variant="outline">
@@ -368,6 +395,11 @@ export function ConsultancyLandingPage() {
                               {cat.shortTag && cat.shortTag !== cat.name ? (
                                 <p className="text-xs font-medium text-indigo">
                                   {cat.name}
+                                </p>
+                              ) : null}
+                              {cat.turnaround ? (
+                                <p className="text-xs font-mono text-muted">
+                                  Timeline: {cat.turnaround}
                                 </p>
                               ) : null}
                               {cat.description ? (
@@ -441,6 +473,171 @@ export function ConsultancyLandingPage() {
                                   Preview ({vendorCount})
                                 </Button>
                               ) : null}
+                            </div>
+                          ) : null}
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        }
+
+        if (section.type === "services_catalog") {
+          const serviceCategories = Array.from(
+            new Set(visibleServices.map((s) => s.category)),
+          );
+          const filteredServices = visibleServices.filter((s) =>
+            serviceCatFilter ? s.category === serviceCatFilter : true,
+          );
+
+          return (
+            <section
+              key={section.id}
+              id="consultancy-services"
+              className={`${toneClasses(section.tone)} py-14`}
+            >
+              <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
+                <SectionHeader
+                  eyebrow={section.eyebrow}
+                  title={section.title}
+                  description={section.subtitle}
+                  tone="indigo"
+                />
+
+                {serviceCategories.length > 1 ? (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setServiceCatFilter("")}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        serviceCatFilter === ""
+                          ? "border-indigo bg-indigo text-surface"
+                          : "border-border-subtle bg-surface text-charcoal hover:border-champagne"
+                      }`}
+                    >
+                      All Services ({visibleServices.length})
+                    </button>
+                    {serviceCategories.map((catName) => {
+                      const active = serviceCatFilter === catName;
+                      return (
+                        <button
+                          key={catName}
+                          type="button"
+                          onClick={() =>
+                            setServiceCatFilter(active ? "" : catName)
+                          }
+                          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                            active
+                              ? "border-indigo bg-indigo text-surface"
+                              : "border-border-subtle bg-surface text-charcoal hover:border-champagne"
+                          }`}
+                        >
+                          {catName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                {filteredServices.length === 0 ? (
+                  <EmptyState
+                    title="No services listed yet"
+                    description="Use Admin Panel → Consultancy → Add New Service to add services."
+                  />
+                ) : (
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredServices.map((srv) => {
+                      const selected = selectedFormServices.includes(srv.title);
+                      return (
+                        <Card
+                          key={srv.id}
+                          className={`card-hover-lift flex flex-col justify-between bg-surface ${
+                            selected
+                              ? "border-indigo ring-1 ring-indigo/30"
+                              : ""
+                          }`}
+                        >
+                          <CardContent className="p-5 space-y-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-indigo/10 text-indigo">
+                                <ConsultancyCategoryIcon icon={srv.icon} />
+                              </span>
+                              <div className="flex flex-wrap gap-1.5 justify-end">
+                                {srv.badge ? (
+                                  <Badge variant="champagne">{srv.badge}</Badge>
+                                ) : null}
+                                {srv.priceLabel ? (
+                                  <Badge variant="outline">
+                                    {srv.priceLabel}
+                                  </Badge>
+                                ) : null}
+                              </div>
+                            </div>
+
+                            <div className="space-y-1">
+                              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo">
+                                {srv.category}
+                              </p>
+                              <h3 className="font-serif text-xl font-semibold text-charcoal">
+                                {srv.title}
+                              </h3>
+                              {srv.turnaround ? (
+                                <p className="text-xs font-mono text-muted">
+                                  Timeline: {srv.turnaround}
+                                </p>
+                              ) : null}
+                              {srv.description ? (
+                                <p className="text-xs text-muted leading-relaxed pt-1">
+                                  {srv.description}
+                                </p>
+                              ) : null}
+                            </div>
+
+                            {srv.deliverables && srv.deliverables.length > 0 ? (
+                              <ul className="space-y-1 border-t border-border-subtle pt-2.5 text-xs text-charcoal">
+                                {srv.deliverables.map((d, dIdx) => (
+                                  <li
+                                    key={dIdx}
+                                    className="flex items-start gap-1.5"
+                                  >
+                                    <Check
+                                      className="h-3.5 w-3.5 text-indigo shrink-0 mt-0.5"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{d}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                          </CardContent>
+
+                          {hasFormSection ? (
+                            <div className="border-t border-border-subtle px-5 py-3 bg-ivory/50">
+                              <Button
+                                type="button"
+                                size="sm"
+                                className="w-full"
+                                variant={selected ? "consultancy" : "outline"}
+                                onClick={() => toggleServiceInForm(srv)}
+                              >
+                                {selected ? (
+                                  <Check
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Plus
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {selected
+                                  ? "Added to Checklist"
+                                  : srv.ctaLabel || "Select Service"}
+                              </Button>
                             </div>
                           ) : null}
                         </Card>
