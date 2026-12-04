@@ -1,6 +1,9 @@
 import * as React from "react";
 import { Plus, Trash2, X } from "lucide-react";
-import type { VendorDirectoryItemDto } from "@devashish/shared";
+import type {
+  ConsultancyVendorCategory,
+  VendorDirectoryItemDto,
+} from "@devashish/shared";
 import {
   Alert,
   Button,
@@ -36,21 +39,38 @@ function normalizeOptionalUrl(raw: string): string | null {
 
 export function ConsultancyVendorsTab({
   suppliers,
+  categories = [],
   onSaveEntity,
   onRemoveEntity,
 }: {
   suppliers: VendorDirectoryItemDto[];
+  categories?: ConsultancyVendorCategory[];
   onSaveEntity: (
     body: Record<string, unknown>,
     message: string,
   ) => Promise<boolean>;
   onRemoveEntity: (entity: string, id: string, label: string) => Promise<void>;
 }) {
+  const categoryOptions = React.useMemo(() => {
+    const orderedFromConfig = [...categories]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((c) => c.name);
+    const fromSuppliers = suppliers.map((s) => s.category);
+    const merged = Array.from(
+      new Set([
+        ...orderedFromConfig,
+        ...VENDOR_CATEGORY_PRESETS,
+        ...fromSuppliers,
+      ]),
+    ).filter(Boolean);
+    return merged;
+  }, [categories, suppliers]);
+
   const [vId, setVId] = React.useState<string | undefined>(undefined);
   const [vName, setVName] = React.useState("");
   const [vPhone, setVPhone] = React.useState("");
   const [vCategory, setVCategory] = React.useState(
-    VENDOR_CATEGORY_PRESETS[0] ?? "Perfume & Attar Suppliers",
+    categoryOptions[0] ?? "Perfume & Attar Suppliers",
   );
   const [vCity, setVCity] = React.useState("Indore");
   const [vState, setVState] = React.useState("Madhya Pradesh");
@@ -69,7 +89,7 @@ export function ConsultancyVendorsTab({
   const [submitting, setSubmitting] = React.useState(false);
   const [vSearch, setVSearch] = React.useState("");
 
-  const categoryIsPreset = VENDOR_CATEGORY_PRESETS.includes(vCategory);
+  const categoryIsPreset = categoryOptions.includes(vCategory);
   const stateIsPreset = INDIAN_STATE_PRESETS.includes(vState);
 
   const filteredVendors = suppliers.filter((s) => {
@@ -198,7 +218,7 @@ export function ConsultancyVendorsTab({
                       setVCategory(next === CUSTOM_CATEGORY ? "" : next)
                     }
                     options={[
-                      ...VENDOR_CATEGORY_PRESETS.map((c) => ({
+                      ...categoryOptions.map((c) => ({
                         value: c,
                         label: c,
                       })),

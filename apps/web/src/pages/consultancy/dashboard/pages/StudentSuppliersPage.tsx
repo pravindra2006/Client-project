@@ -68,7 +68,12 @@ export function StudentSuppliersPage() {
     ),
   ).sort();
   const categories = Array.from(
-    new Set(vendorList.map((s) => s.category)),
+    new Set([
+      ...(consultancyConfig?.vendorCategories ?? [])
+        .filter((c) => c.isVisible !== false)
+        .map((c) => c.name),
+      ...vendorList.map((s) => s.category),
+    ]),
   ).sort();
 
   const filtered = vendorList.filter((s) => {
@@ -186,6 +191,43 @@ export function StudentSuppliersPage() {
           ]}
         />
       </div>
+
+      {categories.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("")}
+            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+              categoryFilter === ""
+                ? "border-indigo bg-indigo text-surface"
+                : "border-border-subtle bg-surface text-charcoal hover:border-champagne"
+            }`}
+          >
+            All ({vendorList.length})
+          </button>
+          {categories.map((cat) => {
+            const matchedMeta = consultancyConfig?.vendorCategories?.find(
+              (vc) => vc.name.toLowerCase() === cat.toLowerCase(),
+            );
+            const count = vendorList.filter((v) => v.category === cat).length;
+            const active = categoryFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(active ? "" : cat)}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? "border-indigo bg-indigo text-surface"
+                    : "border-border-subtle bg-surface text-charcoal hover:border-champagne"
+                }`}
+              >
+                {matchedMeta?.shortTag || cat} ({count})
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
 
       {filtered.length === 0 ? (
         <EmptyState

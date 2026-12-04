@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  ArrowLeft,
   BookOpen,
   CalendarClock,
   CreditCard,
@@ -118,6 +119,8 @@ export function StudentDashboardLayout() {
   }
 
   const currentUser = me;
+  const backLabel =
+    parentCtx?.consultancyConfig?.backToStoreLabel?.trim() || "Main Site";
 
   async function handleLogout() {
     await authClient.signOut();
@@ -196,15 +199,28 @@ export function StudentDashboardLayout() {
           })}
         </nav>
 
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full"
-          onClick={handleLogout}
-        >
-          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          Sign Out
-        </Button>
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="w-full border-champagne/50 bg-champagne-soft/60 text-charcoal hover:bg-champagne hover:text-surface hover:border-champagne"
+          >
+            <Link to="/" onClick={onNavigate}>
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {backLabel}
+            </Link>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            Sign Out
+          </Button>
+        </div>
       </div>
     );
   }

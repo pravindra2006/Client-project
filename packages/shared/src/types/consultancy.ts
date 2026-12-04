@@ -28,6 +28,142 @@ export interface VendorTeaserDto {
   isVerified: boolean;
 }
 
+export type ConsultancyIconKey =
+  | "sparkles"
+  | "package"
+  | "layers"
+  | "leaf"
+  | "share2"
+  | "globe"
+  | "cog"
+  | "shield"
+  | "briefcase"
+  | "palette"
+  | "truck"
+  | "megaphone";
+
+export interface ConsultancyVendorCategory {
+  id: string;
+  name: string;
+  shortTag?: string;
+  description: string;
+  icon: ConsultancyIconKey;
+  badge?: string;
+  highlights?: string[];
+  isVisible: boolean;
+  sortOrder: number;
+}
+
+export type ConsultancyFormFieldType =
+  | "checkbox_group"
+  | "checkbox"
+  | "select"
+  | "radio"
+  | "text"
+  | "tel"
+  | "email"
+  | "textarea";
+
+export interface ConsultancyFormOption {
+  id: string;
+  label: string;
+  description?: string;
+  isVisible: boolean;
+  sortOrder: number;
+}
+
+export interface ConsultancyFormField {
+  id: string;
+  key: string;
+  label: string;
+  type: ConsultancyFormFieldType;
+  placeholder?: string;
+  helpText?: string;
+  required: boolean;
+  width: "half" | "full";
+  isVisible: boolean;
+  sortOrder: number;
+  syncVendorCategories?: boolean;
+  options?: ConsultancyFormOption[];
+}
+
+export interface ConsultancyFormConfig {
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  submitLabel?: string;
+  successHeading?: string;
+  successMessage?: string;
+  enableWhatsappHandoff?: boolean;
+  whatsappNumber?: string;
+  whatsappButtonLabel?: string;
+  fields: ConsultancyFormField[];
+}
+
+export type ConsultancySectionType =
+  | "hero"
+  | "vendor_categories"
+  | "consultancy_form"
+  | "directory_ledger"
+  | "plans"
+  | "checklist"
+  | "faq"
+  | "rich_text"
+  | "cta_banner";
+
+export interface ConsultancyChecklistItem {
+  id: string;
+  title: string;
+  description?: string;
+  badge?: string;
+  isVisible: boolean;
+}
+
+export interface ConsultancyFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  isVisible: boolean;
+}
+
+export interface ConsultancyLedgerColumns {
+  showCity?: boolean;
+  showCategory?: boolean;
+  showSpecialty?: boolean;
+  showContact?: boolean;
+  showVerifiedBadge?: boolean;
+  showCityFilter?: boolean;
+  showCategoryFilter?: boolean;
+}
+
+export interface ConsultancyCategoryDisplay {
+  showVendorCounts?: boolean;
+  showHighlights?: boolean;
+  showSelectAction?: boolean;
+  columns?: 2 | 3 | 4;
+}
+
+export interface ConsultancySection {
+  id: string;
+  type: ConsultancySectionType;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  body?: string;
+  primaryCtaLabel?: string;
+  primaryCtaHref?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+  badgeText?: string;
+  tone?: "ivory" | "surface" | "indigo" | "champagne";
+  isVisible: boolean;
+  sortOrder: number;
+  items?: ConsultancyChecklistItem[];
+  faqs?: ConsultancyFaqItem[];
+  ledgerColumns?: ConsultancyLedgerColumns;
+  categoryDisplay?: ConsultancyCategoryDisplay;
+}
+
 export interface ConsultancyConfigSettings {
   brandTitle?: string;
   brandSubtitle?: string;
@@ -44,6 +180,7 @@ export interface ConsultancyConfigSettings {
   ledgerEyebrow?: string;
   ledgerHeading?: string;
   cityFilterAllLabel?: string;
+  categoryFilterAllLabel?: string;
   lockedContactLabel?: string;
   previewRowLimit?: number;
   plansEyebrow?: string;
@@ -57,6 +194,9 @@ export interface ConsultancyConfigSettings {
   portalWelcomeHeading?: string;
   enableCsvExport?: boolean;
   footerTitle?: string;
+  vendorCategories?: ConsultancyVendorCategory[];
+  formConfig?: ConsultancyFormConfig;
+  sections?: ConsultancySection[];
 }
 
 export interface VendorDirectoryItemDto {

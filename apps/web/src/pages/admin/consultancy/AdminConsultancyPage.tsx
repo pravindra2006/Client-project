@@ -1,5 +1,8 @@
 import * as React from "react";
-import type { AdminConsultancyPayload } from "@devashish/shared";
+import type {
+  AdminConsultancyPayload,
+  ConsultancyConfigSettings,
+} from "@devashish/shared";
 import {
   deleteAdminConsultancyEntity,
   fetchAdminConsultancy,
@@ -16,9 +19,12 @@ import {
 import { useAsyncData } from "@/lib/api";
 import { getFriendlyErrorMessage } from "@/lib/utils";
 import { ConsultancyBookingsTab } from "./ConsultancyBookingsTab";
+import { ConsultancyCategoriesTab } from "./ConsultancyCategoriesTab";
 import { ConsultancyClassesTab } from "./ConsultancyClassesTab";
-import { ConsultancyCopyTab } from "./ConsultancyCopyTab";
+import { ConsultancyFormBuilderTab } from "./ConsultancyFormBuilderTab";
+import { ConsultancyLeadsTab } from "./ConsultancyLeadsTab";
 import { ConsultancyModulesTab } from "./ConsultancyModulesTab";
+import { ConsultancyPageBuilderTab } from "./ConsultancyPageBuilderTab";
 import { ConsultancyPlansTab } from "./ConsultancyPlansTab";
 import { ConsultancyVendorsTab } from "./ConsultancyVendorsTab";
 
@@ -31,9 +37,11 @@ const EMPTY_PAYLOAD: AdminConsultancyPayload = {
   suppliers: [],
   liveClasses: [],
   bookings: [],
+  consultancyLeads: [],
 };
 
 export function AdminConsultancyPage() {
+  const [activeTab, setActiveTab] = React.useState("builder");
   const [banner, setBanner] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -46,6 +54,11 @@ export function AdminConsultancyPage() {
   );
 
   const data = fetched ?? EMPTY_PAYLOAD;
+  const cfg = data.consultancyConfig ?? {};
+  const categories = cfg.vendorCategories ?? [];
+  const formFields = cfg.formConfig?.fields ?? [];
+  const sections = cfg.sections ?? [];
+  const leads = data.consultancyLeads ?? [];
 
   async function saveEntity(
     body: Record<string, unknown>,
@@ -66,6 +79,16 @@ export function AdminConsultancyPage() {
     }
   }
 
+  async function saveConfig(
+    nextConfig: ConsultancyConfigSettings,
+    message: string,
+  ): Promise<boolean> {
+    return saveEntity(
+      { entity: "consultancy_config", config: nextConfig },
+      message,
+    );
+  }
+
   async function removeEntity(entity: string, id: string, label: string) {
     setBanner(null);
     try {
@@ -83,16 +106,27 @@ export function AdminConsultancyPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Consultancy & Directory"
-        title="Vendor Directory, Plans & Study Material"
+        eyebrow="Consultancy & Directory CMS"
+        title="Consultancy Page Builder, Vendor Types, Checkboxes & Plans"
         tone="indigo"
       />
 
       {banner ? <Alert variant={banner.type}>{banner.text}</Alert> : null}
 
-      <Tabs defaultValue="copy">
-        <TabsList>
-          <TabsTrigger value="copy">Page Text &amp; Settings</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="flex-wrap">
+          <TabsTrigger value="builder">
+            Page Builder ({sections.length})
+          </TabsTrigger>
+          <TabsTrigger value="categories">
+            Vendor &amp; Service Types ({categories.length})
+          </TabsTrigger>
+          <TabsTrigger value="form">
+            Form &amp; Checkboxes ({formFields.length})
+          </TabsTrigger>
+          <TabsTrigger value="leads">
+            Consultancy Leads ({leads.length})
+          </TabsTrigger>
           <TabsTrigger value="vendors">
             City Vendors ({data.suppliers.length})
           </TabsTrigger>
@@ -110,16 +144,34 @@ export function AdminConsultancyPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="copy">
-          <ConsultancyCopyTab
-            initialConfig={data.consultancyConfig ?? {}}
-            onSaveEntity={saveEntity}
+        <TabsContent value="builder">
+          <ConsultancyPageBuilderTab
+            initialConfig={cfg}
+            onSaveConfig={saveConfig}
+            onJumpToTab={setActiveTab}
           />
+        </TabsContent>
+
+        <TabsContent value="categories">
+          <ConsultancyCategoriesTab
+            config={cfg}
+            suppliers={data.suppliers}
+            onSaveConfig={saveConfig}
+          />
+        </TabsContent>
+
+        <TabsContent value="form">
+          <ConsultancyFormBuilderTab config={cfg} onSaveConfig={saveConfig} />
+        </TabsContent>
+
+        <TabsContent value="leads">
+          <ConsultancyLeadsTab leads={leads} onReload={reload} />
         </TabsContent>
 
         <TabsContent value="vendors">
           <ConsultancyVendorsTab
             suppliers={data.suppliers}
+            categories={categories}
             onSaveEntity={saveEntity}
             onRemoveEntity={removeEntity}
           />

@@ -524,5 +524,154 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
       previewEnv,
     );
     expect(vendorCreated.status).toBe(201);
+
+    // Dynamic Consultancy Page Builder: Admin can add categories, checkboxes, hide/remove sections, and receive consultancy leads
+    const adminConsultancyGet = await app.request(
+      "/api/admin/consultancy",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    expect(adminConsultancyGet.status).toBe(200);
+    const adminConsultancyData = (await adminConsultancyGet.json()) as {
+      data: {
+        consultancyConfig: {
+          vendorCategories?: Array<{ id: string; name: string }>;
+          sections?: Array<{ id: string; type: string; isVisible: boolean }>;
+          formConfig?: {
+            fields: Array<{ id: string; key: string; type: string }>;
+          };
+        };
+      };
+    };
+    const baseCfg = adminConsultancyData.data.consultancyConfig;
+    expect(baseCfg.vendorCategories?.length).toBeGreaterThanOrEqual(6);
+    expect(baseCfg.sections?.length).toBeGreaterThanOrEqual(5);
+    expect(
+      baseCfg.formConfig?.fields.some((f) => f.type === "checkbox_group"),
+    ).toBe(true);
+
+    const updatedConfig = {
+      ...baseCfg,
+      vendorCategories: [
+        ...(baseCfg.vendorCategories ?? []),
+        {
+          id: "cat-custom-test",
+          name: "Custom R&D Lab",
+          shortTag: "R&D Lab",
+          description: "Bespoke formulation lab",
+          icon: "sparkles",
+          isVisible: true,
+          sortOrder: 99,
+        },
+      ],
+      sections: (baseCfg.sections ?? []).filter((s) => s.type !== "faq"),
+      formConfig: {
+        ...(baseCfg.formConfig ?? { fields: [] }),
+        fields: [
+          ...(baseCfg.formConfig?.fields ?? []),
+          {
+            id: "fld-custom-cb",
+            key: "need_sample_pack",
+            label: "Need Sample Trial Pack?",
+            type: "checkbox",
+            required: false,
+            width: "full",
+            isVisible: true,
+            sortOrder: 99,
+          },
+        ],
+      },
+    };
+
+    const saveCfgRes = await app.request(
+      "/api/admin/consultancy",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          entity: "consultancy_config",
+          config: updatedConfig,
+        }),
+      },
+      previewEnv,
+    );
+    expect(saveCfgRes.status).toBe(200);
+
+    const publicAfterEdit = await app.request("/api/packages", {}, previewEnv);
+    expect(publicAfterEdit.status).toBe(200);
+    const publicJson = (await publicAfterEdit.json()) as {
+      data: {
+        consultancyConfig: {
+          vendorCategories: Array<{ id: string }>;
+          sections: Array<{ type: string }>;
+          formConfig: { fields: Array<{ id: string }> };
+        };
+      };
+    };
+    expect(
+      publicJson.data.consultancyConfig.vendorCategories.some(
+        (c) => c.id === "cat-custom-test",
+      ),
+    ).toBe(true);
+    expect(
+      publicJson.data.consultancyConfig.sections.some((s) => s.type === "faq"),
+    ).toBe(false);
+    expect(
+      publicJson.data.consultancyConfig.formConfig.fields.some(
+        (f) => f.id === "fld-custom-cb",
+      ),
+    ).toBe(true);
+
+    const leadRes = await app.request(
+      "/api/packages/consultancy-request",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "9.9.9.9",
+        },
+        body: JSON.stringify({
+          name: "Ankit Verma",
+          companyName: "Verma Aromatics",
+          phone: "+91 98260 99887",
+          city: "Indore",
+          answers: [
+            {
+              fieldId: "fld-services",
+              key: "services_needed",
+              label: "Which Vendors & Services Do You Need?",
+              type: "checkbox_group",
+              value: [
+                "Website Developer (Website Developer & E-Commerce)",
+                "Coating (Coating & Dipping Services)",
+              ],
+            },
+          ],
+        }),
+      },
+      previewEnv,
+    );
+    expect(leadRes.status).toBe(201);
+    const leadJson = (await leadRes.json()) as {
+      data: { referenceCode: string };
+    };
+    expect(leadJson.data.referenceCode).toMatch(/^DPH-C-/);
+
+    const leadsCheck = await app.request(
+      "/api/admin/consultancy",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    const leadsCheckJson = (await leadsCheck.json()) as {
+      data: { consultancyLeads: Array<{ name: string }> };
+    };
+    expect(
+      leadsCheckJson.data.consultancyLeads.some(
+        (l) => l.name === "Ankit Verma",
+      ),
+    ).toBe(true);
   });
 });

@@ -63,6 +63,7 @@ export interface AdminConsultancyPayload {
   suppliers: VendorDirectoryItemDto[];
   liveClasses: LiveClassDto[];
   bookings: ConsultationBookingDto[];
+  consultancyLeads?: EnquiryDto[];
 }
 
 export interface AdminStudentsPayload {

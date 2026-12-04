@@ -22,6 +22,7 @@ adminConsultancyGetRoute.get("/consultancy", async (c) => {
     suppliers,
     liveClasses,
     bookings,
+    consultancyLeads,
   ] = await Promise.all([
     getMergedConsultancyConfig(prisma),
     prisma.package.findMany({
@@ -36,6 +37,10 @@ adminConsultancyGetRoute.get("/consultancy", async (c) => {
     }),
     prisma.liveClass.findMany({ orderBy: { scheduledAt: "asc" } }),
     prisma.consultationBooking.findMany({ orderBy: { slotAt: "desc" } }),
+    prisma.enquiry.findMany({
+      where: { sourcePage: "/consultancy" },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
   return jsonSuccess(c, {
@@ -47,5 +52,6 @@ adminConsultancyGetRoute.get("/consultancy", async (c) => {
     suppliers,
     liveClasses,
     bookings,
+    consultancyLeads,
   });
 });

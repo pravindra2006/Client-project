@@ -15,6 +15,7 @@ export interface EnquiryDto {
   phone: string;
   whatsapp: string | null;
   city: string | null;
+  productsJson?: unknown;
   quantityReq: string | null;
   message: string | null;
   status: EnquiryStatus;

@@ -27,6 +27,45 @@ export const verifyPaymentSchema = z.object({
   razorpay_signature: z.string().min(10),
 });
 
+export const consultancyRequestAnswerSchema = z.object({
+  fieldId: z.string().trim().min(1).max(120),
+  key: z.string().trim().min(1).max(120),
+  label: z.string().trim().min(1).max(240),
+  type: z.string().trim().min(1).max(40),
+  value: z.union([
+    z.string().max(4000),
+    z.array(z.string().max(240)),
+    z.boolean(),
+  ]),
+});
+
+export const consultancyRequestSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name.").max(120),
+  companyName: z.string().trim().max(160).optional().default(""),
+  phone: z
+    .string()
+    .trim()
+    .min(7, "Please enter a valid phone or WhatsApp number.")
+    .max(30),
+  email: z
+    .string()
+    .trim()
+    .email("Please enter a valid email address.")
+    .max(254)
+    .optional()
+    .or(z.literal("")),
+  city: z.string().trim().max(120).optional().default(""),
+  businessType: z
+    .string()
+    .trim()
+    .max(160)
+    .optional()
+    .default("Consultancy Request"),
+  notes: z.string().trim().max(4000).optional().default(""),
+  answers: z.array(consultancyRequestAnswerSchema).max(60).default([]),
+  website: z.string().max(200).optional(),
+});
+
 export const consultancyMutationSchema = z
   .discriminatedUnion("entity", [
     z.object({

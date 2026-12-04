@@ -57,7 +57,7 @@ export function ConsultancyLayout() {
 
   const brandName = identity.business_name ?? "Devashish Perfumery House";
   const portalTitle = config.brandTitle ?? "Vendor Directory";
-  const backLabel = config.backToStoreLabel ?? "B2B Site";
+  const backLabel = config.backToStoreLabel?.trim() || "Main Site";
   const loginLabel = config.headerLoginLabel ?? "Login";
   const plansLabel = config.headerPlansLabel ?? "Plans";
   const footerTitle = config.footerTitle ?? "Vendor Directory & Consultancy";
@@ -110,20 +110,27 @@ export function ConsultancyLayout() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to="/"
-              className="nav-link-animated hidden md:inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-charcoal"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="border-champagne/50 bg-champagne-soft/60 text-charcoal hover:bg-champagne hover:text-surface hover:border-champagne px-2.5 sm:px-3.5"
             >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              {backLabel}
-            </Link>
+              <Link to="/" aria-label={`Back to ${backLabel}`}>
+                <ArrowLeft
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{backLabel}</span>
+              </Link>
+            </Button>
             {sessionUser ? (
               <>
                 <Button
                   asChild
                   variant="outline"
                   size="sm"
-                  className="inline-flex max-w-[12rem]"
+                  className="hidden sm:inline-flex max-w-[12rem]"
                   title={`Signed in as ${sessionUser.email ?? sessionUser.name ?? ""}`}
                 >
                   <Link to={portalHref} className="flex items-center gap-1.5">
@@ -200,7 +207,7 @@ export function ConsultancyLayout() {
                 </Button>
               </SheetClose>
             </div>
-            <div className="mt-4 flex-1 space-y-2">
+            <div className="mt-4 flex-1 overflow-y-auto space-y-2">
               {navItems.map((item) => (
                 <Link
                   key={item.id}
@@ -266,6 +273,22 @@ export function ConsultancyLayout() {
                 </>
               )}
             </div>
+            <div className="border-t border-border-subtle pt-4 space-y-2">
+              <Button asChild variant="primary" className="w-full">
+                <Link to="/" onClick={() => setMobileOpen(false)}>
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  Back to {backLabel}
+                </Link>
+              </Button>
+              <Button asChild variant="consultancy" className="w-full">
+                <Link
+                  to="/consultancy/packages"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {plansLabel}
+                </Link>
+              </Button>
+            </div>
           </SheetContent>
         </Sheet>
       </header>
@@ -316,6 +339,15 @@ export function ConsultancyLayout() {
                 {item.label}
               </Link>
             ))}
+            {!navItems.some((item) => item.href === "/") ? (
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1 font-medium text-surface hover:underline"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                {backLabel}
+              </Link>
+            ) : null}
           </div>
         </div>
       </footer>

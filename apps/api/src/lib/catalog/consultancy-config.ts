@@ -9,11 +9,47 @@ export function mergeConsultancyConfig(
   valueJson: unknown,
 ): ConsultancyConfigSettings {
   if (!valueJson || typeof valueJson !== "object" || Array.isArray(valueJson)) {
-    return { ...DEFAULT_CONSULTANCY_CONFIG };
+    return structuredClone(DEFAULT_CONSULTANCY_CONFIG);
   }
+  const saved = valueJson as Partial<ConsultancyConfigSettings>;
+  const base = structuredClone(DEFAULT_CONSULTANCY_CONFIG);
+
+  // If saved config came from an earlier version before `sections` existed,
+  // hydrate default sections with any legacy copy fields so nothing is lost.
+  if (!Array.isArray(saved.sections) && Array.isArray(base.sections)) {
+    base.sections = base.sections.map((sec) => {
+      if (sec.type === "hero") {
+        return {
+          ...sec,
+          eyebrow: saved.heroEyebrow ?? sec.eyebrow,
+          title: saved.heroHeadline ?? sec.title,
+          subtitle: saved.heroSubheadline ?? sec.subtitle,
+          primaryCtaLabel: saved.heroPrimaryCtaLabel ?? sec.primaryCtaLabel,
+          secondaryCtaLabel:
+            saved.heroSecondaryCtaLabel ?? sec.secondaryCtaLabel,
+        };
+      }
+      if (sec.type === "directory_ledger") {
+        return {
+          ...sec,
+          eyebrow: saved.ledgerEyebrow ?? sec.eyebrow,
+          title: saved.ledgerHeading ?? sec.title,
+        };
+      }
+      if (sec.type === "plans") {
+        return {
+          ...sec,
+          eyebrow: saved.plansEyebrow ?? sec.eyebrow,
+          title: saved.plansHeading ?? sec.title,
+        };
+      }
+      return sec;
+    });
+  }
+
   return {
-    ...DEFAULT_CONSULTANCY_CONFIG,
-    ...(valueJson as Partial<ConsultancyConfigSettings>),
+    ...base,
+    ...saved,
   };
 }
 
