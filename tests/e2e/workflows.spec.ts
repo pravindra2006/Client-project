@@ -75,12 +75,13 @@ test.describe("Cloudflare Pages SPA + Worker API E2E", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("Consultancy page renders all dynamic vendor types, checkboxes, and submits consultancy checklist", async ({
+  test("Consultancy page renders 3-step funnel, sticky tray, match preview, and submits quote", async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/consultancy");
     await expect(
       page.getByRole("heading", { name: "Perfumery House" }),
@@ -90,35 +91,41 @@ test.describe("Cloudflare Pages SPA + Worker API E2E", () => {
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Coating" })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Bamboo Sticks" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Social Media Handler" }),
-    ).toBeVisible();
-    await expect(
       page.getByRole("heading", { name: "Website Developer" }),
     ).toBeVisible();
 
-    // Select a service from the category cards -> updates checkbox in form
-    const websiteCard = page
-      .locator("div.surface-card, div")
-      .filter({ has: page.getByRole("heading", { name: "Website Developer" }) })
-      .first();
-    await expect(websiteCard).toBeVisible();
+    // Step 1: Click Add to Plan -> Sticky Tray appears
     await page
-      .getByRole("button", { name: /Select Service/i })
+      .getByRole("button", { name: /Add to Plan/i })
       .first()
       .click();
+    await expect(page.getByText(/1 Selected/i)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Continue to Matches/i }),
+    ).toBeVisible();
 
-    await page.getByLabel(/Your City & State/i).fill("Indore, MP");
-    await page.getByLabel(/Your Full Name/i).fill("Test Founder");
-    await page.getByLabel(/Phone \/ WhatsApp Number/i).fill("+91 98260 54321");
+    // Step 2: Masked Match Preview updates cleanly without leaking contact info
+    await expect(page.locator("#step-2-preview")).toBeVisible();
+
+    // Step 3 Track A: Submit concise Free Quote
+    await page.getByLabel(/Full Name/i).fill("Test Founder");
+    await page.getByLabel(/Phone \/ WhatsApp/i).fill("+91 98260 54321");
+    await page.getByLabel(/City & State/i).fill("Indore, MP");
 
     await page
-      .getByRole("button", { name: /Submit Consultancy Request/i })
+      .getByRole("button", {
+        name: /Submit Consultancy Request|Request Free Consultancy Quote/i,
+      })
       .click();
 
-    await expect(page.getByText(/Reference:\s*DPH-C-/i)).toBeVisible();
+    await expect(page.getByText(/Reference:\s*DPH-L-/i)).toBeVisible();
+
+    // Mobile layout check (no horizontal overflow)
+    await page.setViewportSize({ width: 375, height: 812 });
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
+    );
+    expect(hasOverflow).toBe(false);
     expect(errors).toEqual([]);
   });
 });

@@ -34,4 +34,20 @@ export interface PreviewDatabaseState {
   webhookEvents: PreviewRow[];
   enquiries: PreviewRow[];
   activityLogs: PreviewRow[];
+  organizations: PreviewRow[];
+  organizationMembers: PreviewRow[];
+  serviceCategories: PreviewRow[];
+  services: PreviewRow[];
+  vendorCategoryRelations: PreviewRow[];
+  consultancyPages: PreviewRow[];
+  pageRevisions: PreviewRow[];
+  consultancyLeads: PreviewRow[];
+  leadServiceSelections: PreviewRow[];
+  leadAnswers: PreviewRow[];
+  leadStatusHistory: PreviewRow[];
+  quotations: PreviewRow[];
+  quotationItems: PreviewRow[];
+  vendorShortlists: PreviewRow[];
+  businessAssessments: PreviewRow[];
+  analyticsEvents: PreviewRow[];
 }

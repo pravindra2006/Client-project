@@ -1,15 +1,37 @@
 import { Link } from "react-router-dom";
 import { Lock, ShieldAlert } from "lucide-react";
-import type { ConsultancyConfigSettings } from "@devashish/shared";
+import type {
+  ConsultancyConfigSettings,
+  ContextualUpgradePromptDto,
+} from "@devashish/shared";
 import { Badge, Button, Card, CardContent } from "@/components/ui";
 
 export function LockedGate({
   title,
   config,
+  upgradePrompt,
 }: {
   title: string;
   config?: ConsultancyConfigSettings;
+  upgradePrompt?: ContextualUpgradePromptDto;
 }) {
+  const highlights: string[] = [];
+  if (upgradePrompt?.additionalVendorContacts) {
+    highlights.push(
+      `Unlock ${upgradePrompt.additionalVendorContacts} verified supplier contacts`,
+    );
+  }
+  if (upgradePrompt?.additionalModules) {
+    highlights.push(
+      `Access ${upgradePrompt.additionalModules} manufacturing & business modules`,
+    );
+  }
+  if (upgradePrompt?.additionalAdvisoryCredits) {
+    highlights.push(
+      `Get ${upgradePrompt.additionalAdvisoryCredits} 1-on-1 advisory credits`,
+    );
+  }
+
   return (
     <Card className="border-locked/30 bg-locked-soft/60">
       <CardContent className="p-8 text-center space-y-4 max-w-2xl mx-auto">
@@ -25,8 +47,17 @@ export function LockedGate({
         </h2>
         <p className="text-sm text-charcoal/80">
           {config?.portalLockedDescription ??
-            "Subscribe via Razorpay to unlock city-wise verified top vendors (Perfumes, Bamboo Sticks, Premix, Packaging, Machinery), direct WhatsApp & phone contacts, official Instagram/YouTube handles, and 1-on-1 business advisory calls."}
+            "Subscribe via Razorpay to unlock city-wise verified top vendors, direct WhatsApp & phone contacts, official social handles, learning modules, and 1-on-1 advisory calls."}
         </p>
+        {highlights.length > 0 ? (
+          <div className="flex flex-wrap justify-center gap-2">
+            {highlights.map((h, i) => (
+              <Badge key={i} variant="indigo">
+                {h}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
         <Button asChild variant="consultancy" size="lg">
           <Link to="/consultancy/packages">
             {config?.portalLockedCtaLabel ?? "Unlock via Subscription Plan"}

@@ -5,6 +5,7 @@ import { adminGetRoutes } from "./get";
 import { adminPatchRoutes } from "./patch";
 import { adminPostRoutes } from "./post";
 import { adminPutRoutes } from "./put";
+import { adminStudioRoutes } from "./studio";
 
 export const adminRoutes = new Hono<{ Bindings: WorkerBindings }>();
 
@@ -13,3 +14,4 @@ adminRoutes.route("/", adminPostRoutes);
 adminRoutes.route("/", adminPutRoutes);
 adminRoutes.route("/", adminPatchRoutes);
 adminRoutes.route("/", adminDeleteRoutes);
+adminRoutes.route("/studio", adminStudioRoutes);

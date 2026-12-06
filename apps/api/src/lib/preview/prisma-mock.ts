@@ -461,6 +461,23 @@ export function getPreviewPrismaClient(): DbClient {
       (v) => {
         s.supplierResources = v;
       },
+      {
+        enrich: (row, include) => {
+          if (!include) return row;
+          const next = { ...row };
+          if (include.vendorCategories) {
+            next.vendorCategories = s.vendorCategoryRelations
+              .filter((rel) => rel.vendorId === row.id)
+              .map((rel) => ({
+                ...rel,
+                category:
+                  s.serviceCategories.find((c) => c.id === rel.categoryId) ??
+                  null,
+              }));
+          }
+          return next;
+        },
+      },
     ),
     liveClass: createDelegate(
       () => s.liveClasses,
@@ -539,6 +556,174 @@ export function getPreviewPrismaClient(): DbClient {
       () => s.activityLogs,
       (v) => {
         s.activityLogs = v;
+      },
+    ),
+    organization: createDelegate(
+      () => s.organizations,
+      (v) => {
+        s.organizations = v;
+      },
+    ),
+    organizationMember: createDelegate(
+      () => s.organizationMembers,
+      (v) => {
+        s.organizationMembers = v;
+      },
+    ),
+    serviceCategory: createDelegate(
+      () => s.serviceCategories,
+      (v) => {
+        s.serviceCategories = v;
+      },
+    ),
+    service: createDelegate(
+      () => s.services,
+      (v) => {
+        s.services = v;
+      },
+    ),
+    vendorCategoryRelation: createDelegate(
+      () => s.vendorCategoryRelations,
+      (v) => {
+        s.vendorCategoryRelations = v;
+      },
+    ),
+    consultancyPage: createDelegate(
+      () => s.consultancyPages,
+      (v) => {
+        s.consultancyPages = v;
+      },
+      {
+        enrich: (row, include) => {
+          if (include?.revisions) {
+            return {
+              ...row,
+              revisions: sortRows(
+                s.pageRevisions.filter((r) => r.pageId === row.id),
+                { version: "desc" },
+              ),
+            };
+          }
+          return row;
+        },
+      },
+    ),
+    pageRevision: createDelegate(
+      () => s.pageRevisions,
+      (v) => {
+        s.pageRevisions = v;
+      },
+    ),
+    consultancyLead: createDelegate(
+      () => s.consultancyLeads,
+      (v) => {
+        s.consultancyLeads = v;
+      },
+      {
+        enrich: (row, include) => {
+          if (!include) return row;
+          const next = { ...row };
+          if (include.selections) {
+            next.selections = s.leadServiceSelections.filter(
+              (sel) => sel.leadId === row.id,
+            );
+          }
+          if (include.answers) {
+            next.answers = s.leadAnswers.filter((a) => a.leadId === row.id);
+          }
+          if (include.statusHistory) {
+            next.statusHistory = sortRows(
+              s.leadStatusHistory.filter((h) => h.leadId === row.id),
+              { createdAt: "desc" },
+            );
+          }
+          if (include.quotations) {
+            next.quotations = s.quotations
+              .filter((q) => q.leadId === row.id)
+              .map((q) => ({
+                ...q,
+                items: sortRows(
+                  s.quotationItems.filter((it) => it.quotationId === q.id),
+                  { sortOrder: "asc" },
+                ),
+              }));
+          }
+          return next;
+        },
+      },
+    ),
+    leadServiceSelection: createDelegate(
+      () => s.leadServiceSelections,
+      (v) => {
+        s.leadServiceSelections = v;
+      },
+    ),
+    leadAnswer: createDelegate(
+      () => s.leadAnswers,
+      (v) => {
+        s.leadAnswers = v;
+      },
+    ),
+    leadStatusHistory: createDelegate(
+      () => s.leadStatusHistory,
+      (v) => {
+        s.leadStatusHistory = v;
+      },
+    ),
+    quotation: createDelegate(
+      () => s.quotations,
+      (v) => {
+        s.quotations = v;
+      },
+      {
+        enrich: (row, include) => {
+          if (include?.items) {
+            return {
+              ...row,
+              items: sortRows(
+                s.quotationItems.filter((it) => it.quotationId === row.id),
+                { sortOrder: "asc" },
+              ),
+            };
+          }
+          return row;
+        },
+      },
+    ),
+    quotationItem: createDelegate(
+      () => s.quotationItems,
+      (v) => {
+        s.quotationItems = v;
+      },
+    ),
+    vendorShortlist: createDelegate(
+      () => s.vendorShortlists,
+      (v) => {
+        s.vendorShortlists = v;
+      },
+      {
+        enrich: (row, include) => {
+          if (include?.vendor) {
+            return {
+              ...row,
+              vendor:
+                s.supplierResources.find((v) => v.id === row.vendorId) ?? null,
+            };
+          }
+          return row;
+        },
+      },
+    ),
+    businessAssessment: createDelegate(
+      () => s.businessAssessments,
+      (v) => {
+        s.businessAssessments = v;
+      },
+    ),
+    analyticsEvent: createDelegate(
+      () => s.analyticsEvents,
+      (v) => {
+        s.analyticsEvents = v;
       },
     ),
     async $transaction<T>(

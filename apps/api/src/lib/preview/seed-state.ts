@@ -1,3 +1,4 @@
+import { toSlug } from "@devashish/shared";
 import type { PreviewDatabaseState, PreviewRow } from "../../types";
 import { deterministicUuid } from "../security";
 import {
@@ -236,6 +237,122 @@ function buildInitialPreviewState(): PreviewDatabaseState {
     },
   ];
 
+  const serviceCategories: PreviewRow[] = (
+    DEFAULT_CONSULTANCY_CONFIG.vendorCategories ?? []
+  ).map((vc) => ({
+    id: deterministicUuid(`sc:${vc.id}`),
+    slug: toSlug(vc.shortTag || vc.name),
+    name: vc.name,
+    shortTag: vc.shortTag ?? null,
+    description: vc.description,
+    icon: vc.icon,
+    badge: vc.badge ?? null,
+    priceLabel: vc.priceLabel ?? null,
+    turnaround: vc.turnaround ?? null,
+    highlightsJson: vc.highlights ?? [],
+    addToFormChecklist: vc.addToFormChecklist !== false,
+    sortOrder: vc.sortOrder,
+    isVisible: vc.isVisible !== false,
+    isActive: true,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  const supplierRows: PreviewRow[] = FULL_VENDOR_DIRECTORY.map((v) => ({
+    ...v,
+    id: deterministicUuid(`ven:${v.id}`),
+    moduleId: null,
+    capacityNotes: null,
+    verificationStatus: v.isVerified ? "verified" : "pending",
+    displayApproved: true,
+    verifiedAt: v.isVerified ? now : null,
+    verifiedBy: adminId,
+    isActive: true,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  const vendorCategoryRelations: PreviewRow[] = [];
+  for (const sup of supplierRows) {
+    const matchedCat = serviceCategories.find(
+      (c) =>
+        String(c.name).toLowerCase() === String(sup.category).toLowerCase(),
+    );
+    if (matchedCat) {
+      vendorCategoryRelations.push({
+        vendorId: sup.id,
+        categoryId: matchedCat.id,
+        isPrimary: true,
+        createdAt: now,
+      });
+    }
+  }
+
+  const consultancyPageId = deterministicUuid("cpage:consultancy");
+  const initialRevisionId = deterministicUuid("crev:consultancy:v1");
+  const consultancyPages: PreviewRow[] = [
+    {
+      id: consultancyPageId,
+      slug: "consultancy",
+      title: "Agarbatti & Fragrance Business Consultancy",
+      draftBlocksJson: DEFAULT_CONSULTANCY_CONFIG.sections ?? [],
+      draftFormJson: DEFAULT_CONSULTANCY_CONFIG.formConfig ?? { fields: [] },
+      draftMetaJson: {
+        brandTitle: DEFAULT_CONSULTANCY_CONFIG.brandTitle,
+        benefitsHeading: DEFAULT_CONSULTANCY_CONFIG.benefitsHeading,
+        benefitsList: DEFAULT_CONSULTANCY_CONFIG.benefitsList ?? [],
+      },
+      draftVersion: 1,
+      publishedRevisionId: initialRevisionId,
+      updatedBy: adminId,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+  const pageRevisions: PreviewRow[] = [
+    {
+      id: initialRevisionId,
+      pageId: consultancyPageId,
+      version: 1,
+      blocksJson: DEFAULT_CONSULTANCY_CONFIG.sections ?? [],
+      formJson: DEFAULT_CONSULTANCY_CONFIG.formConfig ?? { fields: [] },
+      metaJson: {
+        brandTitle: DEFAULT_CONSULTANCY_CONFIG.brandTitle,
+        benefitsHeading: DEFAULT_CONSULTANCY_CONFIG.benefitsHeading,
+        benefitsList: DEFAULT_CONSULTANCY_CONFIG.benefitsList ?? [],
+      },
+      changelog: "Initial published consultancy snapshot",
+      status: "published",
+      publishedBy: adminId,
+      publishedAt: now,
+      createdAt: now,
+    },
+  ];
+
+  const defaultOrgId = deterministicUuid("org:devashish");
+  const organizations: PreviewRow[] = [
+    {
+      id: defaultOrgId,
+      name: "Devashish Perfumery House",
+      slug: "devashish-perfumery-house",
+      city: "Indore",
+      gstNumber: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+  const organizationMembers: PreviewRow[] = [
+    {
+      id: deterministicUuid("orgmem:admin"),
+      organizationId: defaultOrgId,
+      userId: adminId,
+      studioRole: "super_admin",
+      permissionsJson: ["*"],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
   return {
     siteSettings: [
       {
@@ -301,14 +418,7 @@ function buildInitialPreviewState(): PreviewDatabaseState {
     modules,
     lessons,
     lessonResources: [],
-    supplierResources: FULL_VENDOR_DIRECTORY.map((v) => ({
-      ...v,
-      id: deterministicUuid(`ven:${v.id}`),
-      moduleId: null,
-      isActive: true,
-      createdAt: now,
-      updatedAt: now,
-    })),
+    supplierResources: supplierRows,
     liveClasses,
     consultationBookings,
     users,
@@ -330,6 +440,22 @@ function buildInitialPreviewState(): PreviewDatabaseState {
         createdAt: now,
       },
     ],
+    organizations,
+    organizationMembers,
+    serviceCategories,
+    services: [],
+    vendorCategoryRelations,
+    consultancyPages,
+    pageRevisions,
+    consultancyLeads: [],
+    leadServiceSelections: [],
+    leadAnswers: [],
+    leadStatusHistory: [],
+    quotations: [],
+    quotationItems: [],
+    vendorShortlists: [],
+    businessAssessments: [],
+    analyticsEvents: [],
   };
 }
 

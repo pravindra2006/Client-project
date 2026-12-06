@@ -60,6 +60,21 @@ const StudentSuppliersPage = React.lazy(() =>
     default: m.StudentSuppliersPage,
   })),
 );
+const StudentShortlistPage = React.lazy(() =>
+  import("@/pages/consultancy/dashboard").then((m) => ({
+    default: m.StudentShortlistPage,
+  })),
+);
+const StudentRoadmapPage = React.lazy(() =>
+  import("@/pages/consultancy/dashboard").then((m) => ({
+    default: m.StudentRoadmapPage,
+  })),
+);
+const StudentEnquiriesPage = React.lazy(() =>
+  import("@/pages/consultancy/dashboard").then((m) => ({
+    default: m.StudentEnquiriesPage,
+  })),
+);
 const StudentDownloadsPage = React.lazy(() =>
   import("@/pages/consultancy/dashboard").then((m) => ({
     default: m.StudentDownloadsPage,
@@ -233,7 +248,10 @@ export function App() {
                   />
                   <Route path="classes" element={<StudentClassesPage />} />
                   <Route path="bookings" element={<StudentBookingsPage />} />
+                  <Route path="roadmap" element={<StudentRoadmapPage />} />
                   <Route path="suppliers" element={<StudentSuppliersPage />} />
+                  <Route path="shortlist" element={<StudentShortlistPage />} />
+                  <Route path="enquiries" element={<StudentEnquiriesPage />} />
                   <Route path="downloads" element={<StudentDownloadsPage />} />
                   <Route path="payments" element={<StudentPaymentsPage />} />
                 </Route>

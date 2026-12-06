@@ -695,5 +695,260 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
         (l) => l.name === "Ankit Verma",
       ),
     ).toBe(true);
+
+    // =========================================================================
+    // V2 Consultancy Ecosystem Integration Tests (Bootstrap, Match Preview,
+    // Draft/Publish/Rollback CMS, Category Migration, CSV Import, CRM, Shortlist, Navigator, Analytics)
+    // =========================================================================
+
+    const unauthDraft = await app.request(
+      "/api/consultancy/bootstrap?preview=draft",
+      {},
+      previewEnv,
+    );
+    expect(unauthDraft.status).toBe(403);
+
+    const bootstrapRes = await app.request(
+      "/api/consultancy/bootstrap",
+      {},
+      previewEnv,
+    );
+    expect(bootstrapRes.status).toBe(200);
+    const bootstrapJson = (await bootstrapRes.json()) as {
+      data: {
+        publishedVersion: number;
+        categories: Array<{ id: string; slug: string; name: string }>;
+        totalVerifiedVendors: number;
+      };
+    };
+    expect(bootstrapJson.data.publishedVersion).toBeGreaterThanOrEqual(1);
+    expect(bootstrapJson.data.categories.length).toBeGreaterThanOrEqual(6);
+
+    const firstCat = bootstrapJson.data.categories[0]!;
+
+    const matchRes = await app.request(
+      `/api/consultancy/match-preview?categoryIds=${encodeURIComponent(firstCat.id)}`,
+      {},
+      previewEnv,
+    );
+    expect(matchRes.status).toBe(200);
+    const matchText = await matchRes.text();
+    expect(matchText).toContain("contactLocked");
+    expect(matchText).not.toContain("+91 75668 06680");
+    expect(matchText).not.toContain("info@devashishperfumeryhouse.com");
+
+    const badLead = await app.request(
+      "/api/consultancy/leads",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "8.8.4.4",
+        },
+        body: JSON.stringify({
+          name: "Bad Phone",
+          phone: "123",
+        }),
+      },
+      previewEnv,
+    );
+    expect(badLead.status).toBe(400);
+
+    const leadV2Res = await app.request(
+      "/api/consultancy/leads",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "8.8.4.5",
+        },
+        body: JSON.stringify({
+          name: "Priya Kapoor",
+          phone: "+91 98261 77889",
+          city: "Indore",
+          businessStage: "Starting a New Brand",
+          selectedCategoryIds: [firstCat.id],
+          selectedCategoryNames: [firstCat.name],
+          answers: [
+            {
+              fieldKey: "notes",
+              fieldLabel: "Notes",
+              fieldType: "textarea",
+              valueJson: "Need 25 Kg fragrance trial",
+            },
+          ],
+        }),
+      },
+      previewEnv,
+    );
+    expect(leadV2Res.status).toBe(201);
+    const leadV2Json = (await leadV2Res.json()) as {
+      data: { id: string; referenceCode: string };
+    };
+    expect(leadV2Json.data.referenceCode).toMatch(/^DPH-L-/);
+
+    const migRes = await app.request(
+      "/api/admin/studio/categories/migrate",
+      { method: "POST", headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    expect(migRes.status).toBe(200);
+    const migJson = (await migRes.json()) as {
+      data: {
+        report: {
+          totalProcessed: number;
+          mappedCount: number;
+          failedCount: number;
+        };
+      };
+    };
+    expect(migJson.data.report.totalProcessed).toBeGreaterThan(10);
+    expect(migJson.data.report.failedCount).toBe(0);
+
+    const csvImportRes = await app.request(
+      "/api/admin/studio/vendors/import",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          csvText:
+            "supplierName,category,city,state,phone,supplySpecialty\nIndore Test Vendor,Coating & Dipping Services,Indore,Madhya Pradesh,+91 98260 12399,Dipping job-work\nBad Row,Coating & Dipping Services,Indore,MP,12,Invalid phone",
+        }),
+      },
+      previewEnv,
+    );
+    expect(csvImportRes.status).toBe(200);
+    const csvImportJson = (await csvImportRes.json()) as {
+      data: { report: { importedCount: number; invalidRows: unknown[] } };
+    };
+    expect(csvImportJson.data.report.importedCount).toBe(1);
+    expect(csvImportJson.data.report.invalidRows.length).toBe(1);
+
+    const blocksGet = await app.request(
+      "/api/admin/studio/blocks",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    expect(blocksGet.status).toBe(200);
+    const blocksJson = (await blocksGet.json()) as {
+      data: {
+        page: {
+          draftVersion: number;
+          publishedRevisionId: string;
+          draftBlocksJson: Array<{
+            id: string;
+            type: string;
+            title: string;
+            isVisible: boolean;
+            sortOrder: number;
+          }>;
+        };
+      };
+    };
+    const v1RevId = blocksJson.data.page.publishedRevisionId;
+    const staleSave = await app.request(
+      "/api/admin/studio/blocks",
+      {
+        method: "PATCH",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          expectedDraftVersion: 999,
+          blocksJson: blocksJson.data.page.draftBlocksJson,
+        }),
+      },
+      previewEnv,
+    );
+    expect(staleSave.status).toBe(409);
+
+    const pubRes = await app.request(
+      "/api/admin/studio/blocks/publish",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ changelog: "Test v2 publish" }),
+      },
+      previewEnv,
+    );
+    expect(pubRes.status).toBe(200);
+
+    const rbRes = await app.request(
+      "/api/admin/studio/blocks/rollback",
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ revisionId: v1RevId }),
+      },
+      previewEnv,
+    );
+    expect(rbRes.status).toBe(200);
+
+    const quoteRes = await app.request(
+      `/api/admin/studio/leads/${leadV2Json.data.id}/quotations`,
+      {
+        method: "POST",
+        headers: {
+          Cookie: cookieHeader,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: "Starter Aroma Kit",
+          items: [{ description: "25 Kg Sample Lot", amountPaise: 1500000 }],
+        }),
+      },
+      previewEnv,
+    );
+    expect(quoteRes.status).toBe(201);
+
+    const portalOverview = await app.request(
+      "/api/portal/overview",
+      { headers: { Cookie: partnerCookie } },
+      previewEnv,
+    );
+    expect(portalOverview.status).toBe(200);
+
+    const navRes = await app.request(
+      "/api/consultancy/navigator",
+      {
+        method: "POST",
+        headers: {
+          Cookie: partnerCookie,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          businessType: "Agarbatti & Dhoop Manufacturing",
+          businessStage: "New Brand Launch Setup",
+          investmentBudget: "₹1 Lakh – ₹5 Lakh",
+          selectedCategoryIdsJson: [firstCat.id],
+          currentStep: 5,
+          complete: true,
+        }),
+      },
+      previewEnv,
+    );
+    expect(navRes.status).toBe(200);
+
+    const analyticsRes = await app.request(
+      "/api/admin/studio/analytics",
+      { headers: { Cookie: cookieHeader } },
+      previewEnv,
+    );
+    expect(analyticsRes.status).toBe(200);
+    const analyticsJson = (await analyticsRes.json()) as {
+      data: { analytics: { totalLeads: number; quotedLeads: number } };
+    };
+    expect(analyticsJson.data.analytics.totalLeads).toBeGreaterThanOrEqual(1);
+    expect(analyticsJson.data.analytics.quotedLeads).toBeGreaterThanOrEqual(1);
   });
 });

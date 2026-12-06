@@ -1,8 +1,11 @@
 export { StudentBookingsPage } from "./StudentBookingsPage";
 export { StudentClassesPage } from "./StudentClassesPage";
 export { StudentDownloadsPage } from "./StudentDownloadsPage";
+export { StudentEnquiriesPage } from "./StudentEnquiriesPage";
 export { StudentLearningPage } from "./StudentLearningPage";
 export { StudentLessonViewerPage } from "./StudentLessonViewerPage";
 export { StudentOverviewPage } from "./StudentOverviewPage";
 export { StudentPaymentsPage } from "./StudentPaymentsPage";
+export { StudentRoadmapPage } from "./StudentRoadmapPage";
+export { StudentShortlistPage } from "./StudentShortlistPage";
 export { StudentSuppliersPage } from "./StudentSuppliersPage";

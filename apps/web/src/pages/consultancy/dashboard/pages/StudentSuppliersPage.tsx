@@ -2,6 +2,8 @@ import * as React from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   AtSign,
+  Bookmark,
+  BookmarkCheck,
   Download,
   ExternalLink,
   MapPin,
@@ -15,7 +17,13 @@ import {
   buildWhatsAppLink,
   toCsv,
   type VendorDirectoryItemDto,
+  type VendorShortlistItemDto,
 } from "@devashish/shared";
+import {
+  fetchPortalShortlist,
+  removePortalShortlist,
+  upsertPortalShortlist,
+} from "@/api";
 import {
   Alert,
   Badge,
@@ -45,6 +53,17 @@ export function StudentSuppliersPage() {
     () => (me.unlocked ? fetchLmsSuppliers() : Promise.resolve([])),
     [me.unlocked],
     [],
+  );
+  const { data: shortlistData, reload: reloadShortlist } = useAsyncData<{
+    items: VendorShortlistItemDto[];
+  }>(
+    () =>
+      me.unlocked ? fetchPortalShortlist() : Promise.resolve({ items: [] }),
+    [me.unlocked],
+    { items: [] },
+  );
+  const shortlistedIds = new Set(
+    (shortlistData?.items ?? []).map((it) => it.vendorId),
   );
 
   if (!me.unlocked) {
@@ -357,6 +376,29 @@ export function StudentSuppliersPage() {
                         </a>
                       </Button>
                     ) : null}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={shortlistedIds.has(s.id) ? "primary" : "outline"}
+                      onClick={async () => {
+                        if (shortlistedIds.has(s.id)) {
+                          await removePortalShortlist(s.id);
+                        } else {
+                          await upsertPortalShortlist({ vendorId: s.id });
+                        }
+                        await reloadShortlist();
+                      }}
+                    >
+                      {shortlistedIds.has(s.id) ? (
+                        <BookmarkCheck
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {shortlistedIds.has(s.id) ? "Shortlisted" : "Shortlist"}
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

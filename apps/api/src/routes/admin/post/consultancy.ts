@@ -5,6 +5,7 @@ import type { Prisma } from "../../../generated/prisma/client";
 import { requireApiAdmin } from "../../../lib/auth";
 import {
   getClientIp,
+  invalidateConsultancyBootstrapCache,
   jsonError,
   jsonSuccess,
   recordAdminActivity,
@@ -49,6 +50,7 @@ adminConsultancyPostRoute.post("/consultancy", async (c) => {
         updatedBy: auth.ctx.user.id,
       },
     });
+    await invalidateConsultancyBootstrapCache();
     await recordAdminActivity(prisma, {
       actorId: auth.ctx.user.id,
       action: "UPDATE_CONSULTANCY_CONFIG",
@@ -60,38 +62,40 @@ adminConsultancyPostRoute.post("/consultancy", async (c) => {
   }
 
   if (p.entity === "package") {
-    const pkg = await prisma.$transaction(async (tx) => {
-      const data = {
-        name: p.name,
-        slug: p.slug,
-        tagline: p.tagline ?? null,
-        priceInr: p.priceInr,
-        validityDays: p.validityDays ?? null,
-        featuresJson: p.featuresJson as unknown as Prisma.InputJsonValue,
-        consultationCredits: p.consultationCredits,
-        liveClassQuota: p.liveClassQuota,
-        sortOrder: p.sortOrder,
-        isFeatured: p.isFeatured,
-        isActive: p.isActive,
-      };
-      const saved = p.id
-        ? await tx.package.update({ where: { id: p.id }, data })
-        : await tx.package.upsert({
-            where: { slug: p.slug },
-            update: data,
-            create: data,
-          });
-      await tx.packageModule.deleteMany({ where: { packageId: saved.id } });
-      if (p.moduleIds.length > 0) {
-        await tx.packageModule.createMany({
-          data: p.moduleIds.map((moduleId) => ({
-            packageId: saved.id,
-            moduleId,
-          })),
+    const data = {
+      name: p.name,
+      slug: p.slug,
+      tagline: p.tagline ?? null,
+      priceInr: p.priceInr,
+      validityDays: p.validityDays ?? null,
+      featuresJson: p.featuresJson as unknown as Prisma.InputJsonValue,
+      consultationCredits: p.consultationCredits,
+      liveClassQuota: p.liveClassQuota,
+      sortOrder: p.sortOrder,
+      isFeatured: p.isFeatured,
+      isActive: p.isActive,
+    };
+    const pkg = p.id
+      ? await prisma.package.update({ where: { id: p.id }, data })
+      : await prisma.package.upsert({
+          where: { slug: p.slug },
+          update: data,
+          create: data,
         });
-      }
-      return saved;
-    });
+
+    await prisma.$transaction([
+      prisma.packageModule.deleteMany({ where: { packageId: pkg.id } }),
+      ...(p.moduleIds.length > 0
+        ? [
+            prisma.packageModule.createMany({
+              data: p.moduleIds.map((moduleId) => ({
+                packageId: pkg.id,
+                moduleId,
+              })),
+            }),
+          ]
+        : []),
+    ]);
     await recordAdminActivity(prisma, {
       actorId: auth.ctx.user.id,
       action: p.id ? "UPDATE_PACKAGE" : "UPSERT_PACKAGE",

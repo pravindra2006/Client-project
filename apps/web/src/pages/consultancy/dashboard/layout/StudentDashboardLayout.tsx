@@ -8,10 +8,13 @@ import {
 } from "react-router-dom";
 import {
   ArrowLeft,
+  BookmarkCheck,
   BookOpen,
   CalendarClock,
+  Compass,
   CreditCard,
   Download,
+  Inbox,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -42,37 +45,52 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   {
     href: "/consultancy/dashboard",
-    label: "Subscription Overview",
+    label: "Overview",
     icon: LayoutDashboard,
   },
   {
+    href: "/consultancy/dashboard/roadmap",
+    label: "My Business Roadmap",
+    icon: Compass,
+  },
+  {
     href: "/consultancy/dashboard/suppliers",
-    label: "City Vendor Directory",
+    label: "Suppliers",
     icon: Truck,
   },
   {
+    href: "/consultancy/dashboard/shortlist",
+    label: "My Shortlist",
+    icon: BookmarkCheck,
+  },
+  {
     href: "/consultancy/dashboard/learning",
-    label: "Business Blueprints",
+    label: "Learning Academy",
     icon: BookOpen,
   },
   {
     href: "/consultancy/dashboard/classes",
-    label: "Live Q&A Sessions",
+    label: "Live Sessions",
     icon: Video,
   },
   {
     href: "/consultancy/dashboard/bookings",
-    label: "1-on-1 Advisory Calls",
+    label: "Advisory Bookings",
     icon: CalendarClock,
   },
   {
     href: "/consultancy/dashboard/downloads",
-    label: "Resource Library",
+    label: "Downloads",
     icon: Download,
   },
   {
+    href: "/consultancy/dashboard/enquiries",
+    label: "My Enquiries",
+    icon: Inbox,
+  },
+  {
     href: "/consultancy/dashboard/payments",
-    label: "Subscription Billing",
+    label: "Payments & Plans",
     icon: CreditCard,
   },
 ];

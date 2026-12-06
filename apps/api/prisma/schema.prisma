@@ -106,6 +106,10 @@ model User {
   learningProgress     LearningProgress[]
   consultationBookings ConsultationBooking[]
   activityLogs         ActivityLog[]
+  consultancyLeads     ConsultancyLead[]
+  vendorShortlists     VendorShortlist[]
+  businessAssessments  BusinessAssessment[]
+  organizationMembers  OrganizationMember[]
 
   @@index([role])
   @@index([status])
@@ -435,29 +439,38 @@ model LessonResource {
 }
 
 model SupplierResource {
-  id              String   @id @default(uuid())
-  moduleId        String?  @map("module_id")
-  module          Module?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
-  supplierName    String   @map("supplier_name")
-  category        String
-  city            String?
-  state           String?
-  contactPerson   String?  @map("contact_person")
-  phone           String?
-  whatsappNumber  String?  @map("whatsapp_number")
-  email           String?
-  instagramHandle String?  @map("instagram_handle")
-  youtubeHandle   String?  @map("youtube_handle")
-  websiteUrl      String?  @map("website_url")
-  supplySpecialty String?  @map("supply_specialty")
-  moqNotes        String?  @map("moq_notes")
-  rating          Float?   @default(4.8)
-  isVerified      Boolean  @default(true) @map("is_verified")
-  isActive        Boolean  @default(true) @map("is_active")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  id                 String    @id @default(uuid())
+  moduleId           String?   @map("module_id")
+  module             Module?   @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  supplierName       String    @map("supplier_name")
+  category           String
+  city               String?
+  state              String?
+  contactPerson      String?   @map("contact_person")
+  phone              String?
+  whatsappNumber     String?   @map("whatsapp_number")
+  email              String?
+  instagramHandle    String?   @map("instagram_handle")
+  youtubeHandle      String?   @map("youtube_handle")
+  websiteUrl         String?   @map("website_url")
+  supplySpecialty    String?   @map("supply_specialty")
+  moqNotes           String?   @map("moq_notes")
+  capacityNotes      String?   @map("capacity_notes")
+  rating             Float?    @default(4.8)
+  verificationStatus String    @default("verified") @map("verification_status")
+  displayApproved    Boolean   @default(true) @map("display_approved")
+  verifiedAt         DateTime? @map("verified_at")
+  verifiedBy         String?   @map("verified_by")
+  isVerified         Boolean   @default(true) @map("is_verified")
+  isActive           Boolean   @default(true) @map("is_active")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  vendorCategories VendorCategoryRelation[]
+  shortlists       VendorShortlist[]
 
   @@index([isActive, city, category])
+  @@index([verificationStatus, isActive])
   @@map("supplier_resources")
 }
 
@@ -591,4 +604,297 @@ model ActivityLog {
   @@index([actorId, createdAt(sort: Desc)])
   @@index([entityType, entityId])
   @@map("activity_logs")
+}
+
+// ============================================================================
+// Consultancy Ecosystem V2 — Normalized Catalog, Draft/Publish CMS, CRM & Workspace
+// ============================================================================
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  city      String?
+  gstNumber String?  @map("gst_number")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  members OrganizationMember[]
+
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id              String       @id @default(uuid())
+  organizationId  String       @map("organization_id")
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId          String       @map("user_id")
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studioRole      String       @default("customer") @map("studio_role")
+  permissionsJson Json         @default("[]") @map("permissions_json")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+
+model ServiceCategory {
+  id                 String   @id @default(uuid())
+  slug               String   @unique
+  name               String
+  shortTag           String?  @map("short_tag")
+  description        String?
+  icon               String   @default("briefcase")
+  badge              String?
+  priceLabel         String?  @map("price_label")
+  turnaround         String?
+  highlightsJson     Json     @default("[]") @map("highlights_json")
+  addToFormChecklist Boolean  @default(true) @map("add_to_form_checklist")
+  sortOrder          Int      @default(0) @map("sort_order")
+  isVisible          Boolean  @default(true) @map("is_visible")
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  services        Service[]
+  vendorRelations VendorCategoryRelation[]
+  leadSelections  LeadServiceSelection[]
+
+  @@index([isActive, isVisible, sortOrder])
+  @@map("service_categories")
+}
+
+model Service {
+  id               String          @id @default(uuid())
+  categoryId       String          @map("category_id")
+  category         ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  slug             String          @unique
+  title            String
+  description      String?
+  priceMinor       Int?            @map("price_minor")
+  priceLabel       String?         @map("price_label")
+  turnaround       String?
+  deliverablesJson Json            @default("[]") @map("deliverables_json")
+  sortOrder        Int             @default(0) @map("sort_order")
+  isVisible        Boolean         @default(true) @map("is_visible")
+  isActive         Boolean         @default(true) @map("is_active")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  @@index([categoryId, isActive, sortOrder])
+  @@map("services")
+}
+
+model VendorCategoryRelation {
+  vendorId   String           @map("vendor_id")
+  categoryId String           @map("category_id")
+  isPrimary  Boolean          @default(true) @map("is_primary")
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  vendor   SupplierResource @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  category ServiceCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([vendorId, categoryId])
+  @@index([categoryId])
+  @@map("vendor_category_relations")
+}
+
+model ConsultancyPage {
+  id                  String   @id @default(uuid())
+  slug                String   @unique
+  title               String
+  draftBlocksJson     Json     @default("[]") @map("draft_blocks_json")
+  draftFormJson       Json     @default("{}") @map("draft_form_json")
+  draftMetaJson       Json     @default("{}") @map("draft_meta_json")
+  draftVersion        Int      @default(1) @map("draft_version")
+  publishedRevisionId String?  @map("published_revision_id")
+  updatedBy           String?  @map("updated_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  revisions PageRevision[]
+
+  @@map("consultancy_pages")
+}
+
+model PageRevision {
+  id          String          @id @default(uuid())
+  pageId      String          @map("page_id")
+  page        ConsultancyPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  version     Int
+  blocksJson  Json            @default("[]") @map("blocks_json")
+  formJson    Json            @default("{}") @map("form_json")
+  metaJson    Json            @default("{}") @map("meta_json")
+  changelog   String?
+  status      String          @default("published")
+  publishedBy String?         @map("published_by")
+  publishedAt DateTime        @default(now()) @map("published_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  @@unique([pageId, version])
+  @@index([pageId, status, version(sort: Desc)])
+  @@map("page_revisions")
+}
+
+model ConsultancyLead {
+  id            String   @id @default(uuid())
+  referenceCode String   @unique @map("reference_code")
+  userId        String?  @map("user_id")
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name          String
+  companyName   String   @default("") @map("company_name")
+  phone         String
+  whatsapp      String?
+  email         String?
+  city          String?
+  businessStage String?  @map("business_stage")
+  budgetRange   String?  @map("budget_range")
+  sourceTrack   String   @default("quote") @map("source_track")
+  status        String   @default("new")
+  assignedTo    String?  @map("assigned_to")
+  internalNotes String?  @map("internal_notes")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  selections    LeadServiceSelection[]
+  answers       LeadAnswer[]
+  statusHistory LeadStatusHistory[]
+  quotations    Quotation[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([userId])
+  @@index([city])
+  @@map("consultancy_leads")
+}
+
+model LeadServiceSelection {
+  id           String           @id @default(uuid())
+  leadId       String           @map("lead_id")
+  lead         ConsultancyLead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  categoryId   String?          @map("category_id")
+  category     ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryName String           @map("category_name")
+  createdAt    DateTime         @default(now()) @map("created_at")
+
+  @@index([leadId])
+  @@index([categoryId])
+  @@map("lead_service_selections")
+}
+
+model LeadAnswer {
+  id         String          @id @default(uuid())
+  leadId     String          @map("lead_id")
+  lead       ConsultancyLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fieldKey   String          @map("field_key")
+  fieldLabel String          @map("field_label")
+  fieldType  String          @map("field_type")
+  valueJson  Json            @default("null") @map("value_json")
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  @@index([leadId])
+  @@map("lead_answers")
+}
+
+model LeadStatusHistory {
+  id         String          @id @default(uuid())
+  leadId     String          @map("lead_id")
+  lead       ConsultancyLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromStatus String?         @map("from_status")
+  toStatus   String          @map("to_status")
+  changedBy  String?         @map("changed_by")
+  note       String?
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  @@index([leadId, createdAt(sort: Desc)])
+  @@map("lead_status_history")
+}
+
+model Quotation {
+  id          String          @id @default(uuid())
+  quoteNumber String          @unique @map("quote_number")
+  leadId      String          @map("lead_id")
+  lead        ConsultancyLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  title       String
+  status      String          @default("draft")
+  totalPaise  Int             @default(0) @map("total_paise")
+  validUntil  DateTime?       @map("valid_until")
+  notes       String?
+  createdBy   String?         @map("created_by")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  items QuotationItem[]
+
+  @@index([leadId, createdAt(sort: Desc)])
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id            String    @id @default(uuid())
+  quotationId   String    @map("quotation_id")
+  quotation     Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  description   String
+  quantityLabel String?   @map("quantity_label")
+  amountPaise   Int       @default(0) @map("amount_paise")
+  sortOrder     Int       @default(0) @map("sort_order")
+
+  @@index([quotationId, sortOrder])
+  @@map("quotation_items")
+}
+
+model VendorShortlist {
+  id           String           @id @default(uuid())
+  userId       String           @map("user_id")
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendorId     String           @map("vendor_id")
+  vendor       SupplierResource @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  sampleStatus String           @default("not_requested") @map("sample_status")
+  quotedRate   String?          @map("quoted_rate")
+  privateNotes String?          @map("private_notes")
+  isPinned     Boolean          @default(false) @map("is_pinned")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  @@unique([userId, vendorId])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("vendor_shortlists")
+}
+
+model BusinessAssessment {
+  id                      String    @id @default(uuid())
+  userId                  String?   @map("user_id")
+  user                    User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionToken            String?   @unique @map("session_token")
+  businessType            String?   @map("business_type")
+  businessStage           String?   @map("business_stage")
+  investmentBudget        String?   @map("investment_budget")
+  operationalJson         Json      @default("{}") @map("operational_json")
+  selectedCategoryIdsJson Json      @default("[]") @map("selected_category_ids_json")
+  answersJson             Json      @default("{}") @map("answers_json")
+  roadmapJson             Json      @default("{}") @map("roadmap_json")
+  currentStep             Int       @default(1) @map("current_step")
+  isCompleted             Boolean   @default(false) @map("is_completed")
+  completedAt             DateTime? @map("completed_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("business_assessments")
+}
+
+model AnalyticsEvent {
+  id           String   @id @default(uuid())
+  eventName    String   @map("event_name")
+  sessionHash  String?  @map("session_hash")
+  userId       String?  @map("user_id")
+  categorySlug String?  @map("category_slug")
+  city         String?
+  metadataJson Json     @default("{}") @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([eventName, createdAt(sort: Desc)])
+  @@index([categorySlug])
+  @@map("analytics_events")
 }

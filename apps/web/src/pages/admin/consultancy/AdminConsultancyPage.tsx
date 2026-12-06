@@ -1,12 +1,13 @@
 import * as React from "react";
-import { ExternalLink, Plus } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type {
   AdminConsultancyPayload,
-  ConsultancyConfigSettings,
+  ServiceCategoryDto,
 } from "@devashish/shared";
 import {
   deleteAdminConsultancyEntity,
   fetchAdminConsultancy,
+  fetchStudioCategories,
   saveAdminConsultancyEntity,
 } from "@/api/admin";
 import {
@@ -20,15 +21,10 @@ import {
 } from "@/components/ui";
 import { useAsyncData } from "@/lib/api";
 import { getFriendlyErrorMessage } from "@/lib/utils";
-import { ConsultancyBookingsTab } from "./ConsultancyBookingsTab";
-import { ConsultancyCategoriesTab } from "./ConsultancyCategoriesTab";
-import { ConsultancyClassesTab } from "./ConsultancyClassesTab";
-import { ConsultancyFormBuilderTab } from "./ConsultancyFormBuilderTab";
-import { ConsultancyLeadsTab } from "./ConsultancyLeadsTab";
-import { ConsultancyModulesTab } from "./ConsultancyModulesTab";
-import { ConsultancyPageBuilderTab } from "./ConsultancyPageBuilderTab";
-import { ConsultancyPlansTab } from "./ConsultancyPlansTab";
-import { ConsultancyVendorsTab } from "./ConsultancyVendorsTab";
+import { StudioAcademyPlansWorkspace } from "./StudioAcademyPlansWorkspace";
+import { StudioCatalogVendorsWorkspace } from "./StudioCatalogVendorsWorkspace";
+import { StudioLeadsCrmWorkspace } from "./StudioLeadsCrmWorkspace";
+import { StudioPageFormWorkspace } from "./StudioPageFormWorkspace";
 
 const EMPTY_PAYLOAD: AdminConsultancyPayload = {
   consultancyConfig: {},
@@ -43,8 +39,7 @@ const EMPTY_PAYLOAD: AdminConsultancyPayload = {
 };
 
 export function AdminConsultancyPage() {
-  const [activeTab, setActiveTab] = React.useState("services");
-  const [newServiceFocusTick, setNewServiceFocusTick] = React.useState(0);
+  const [activeWorkspace, setActiveWorkspace] = React.useState("studio");
   const [banner, setBanner] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -55,13 +50,16 @@ export function AdminConsultancyPage() {
     [],
     EMPTY_PAYLOAD,
   );
+  const { data: catResp, reload: reloadCats } = useAsyncData<{
+    categories: ServiceCategoryDto[];
+  }>(() => fetchStudioCategories(), [], { categories: [] });
 
   const data = fetched ?? EMPTY_PAYLOAD;
-  const cfg = data.consultancyConfig ?? {};
-  const categories = cfg.vendorCategories ?? [];
-  const formFields = cfg.formConfig?.fields ?? [];
-  const sections = cfg.sections ?? [];
-  const leads = data.consultancyLeads ?? [];
+  const categories = catResp?.categories ?? [];
+
+  async function reloadAll() {
+    await Promise.all([reload(), reloadCats()]);
+  }
 
   async function saveEntity(
     body: Record<string, unknown>,
@@ -71,7 +69,7 @@ export function AdminConsultancyPage() {
     try {
       await saveAdminConsultancyEntity(body);
       setBanner({ type: "success", text: message });
-      await reload();
+      await reloadAll();
       return true;
     } catch (err) {
       setBanner({
@@ -82,22 +80,12 @@ export function AdminConsultancyPage() {
     }
   }
 
-  async function saveConfig(
-    nextConfig: ConsultancyConfigSettings,
-    message: string,
-  ): Promise<boolean> {
-    return saveEntity(
-      { entity: "consultancy_config", config: nextConfig },
-      message,
-    );
-  }
-
   async function removeEntity(entity: string, id: string, label: string) {
     setBanner(null);
     try {
       await deleteAdminConsultancyEntity(entity, id);
       setBanner({ type: "success", text: `${label} removed.` });
-      await reload();
+      await reloadAll();
     } catch (err) {
       setBanner({
         type: "error",
@@ -109,128 +97,68 @@ export function AdminConsultancyPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Consultancy Manager"
-        title="Manage Services, Checkboxes, Sections & Plans"
+        eyebrow="Consultancy Admin Studio"
+        title="Page Studio, Catalog, Leads CRM &amp; Academy"
         tone="indigo"
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <a href="/consultancy" target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                View Live Page
-              </a>
-            </Button>
-            <Button
-              type="button"
-              variant="consultancy"
-              onClick={() => {
-                setActiveTab("services");
-                setNewServiceFocusTick((n) => n + 1);
-              }}
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add New Service
-            </Button>
-          </div>
+          <Button asChild variant="outline">
+            <a href="/consultancy" target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              View Live /consultancy
+            </a>
+          </Button>
         }
       />
 
       {banner ? <Alert variant={banner.type}>{banner.text}</Alert> : null}
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeWorkspace} onValueChange={setActiveWorkspace}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="services">
-            Services ({categories.length})
+          <TabsTrigger value="studio">1. Page &amp; Form Studio</TabsTrigger>
+          <TabsTrigger value="catalog">
+            2. Catalog &amp; Vendors ({categories.length} /{" "}
+            {data.suppliers.length})
           </TabsTrigger>
-          <TabsTrigger value="form">
-            Form &amp; Checkboxes ({formFields.length})
-          </TabsTrigger>
-          <TabsTrigger value="builder">
-            Page Sections ({sections.length})
-          </TabsTrigger>
-          <TabsTrigger value="leads">
-            Client Requests ({leads.length})
-          </TabsTrigger>
-          <TabsTrigger value="vendors">
-            City Vendors ({data.suppliers.length})
-          </TabsTrigger>
-          <TabsTrigger value="plans">
-            Plans ({data.packages.length})
-          </TabsTrigger>
-          <TabsTrigger value="classes">
-            Live Sessions ({data.liveClasses.length})
-          </TabsTrigger>
-          <TabsTrigger value="bookings">
-            1-on-1 Calls ({data.bookings.length})
-          </TabsTrigger>
-          <TabsTrigger value="modules">
-            Study Material ({data.modules.length})
+          <TabsTrigger value="crm">3. Leads &amp; CRM</TabsTrigger>
+          <TabsTrigger value="academy">
+            4. Academy &amp; Plans ({data.packages.length})
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="services">
-          <ConsultancyCategoriesTab
-            config={cfg}
-            suppliers={data.suppliers}
-            focusTrigger={newServiceFocusTick}
-            onSaveConfig={saveConfig}
-          />
-        </TabsContent>
-
-        <TabsContent value="form">
-          <ConsultancyFormBuilderTab config={cfg} onSaveConfig={saveConfig} />
-        </TabsContent>
-
-        <TabsContent value="builder">
-          <ConsultancyPageBuilderTab
-            initialConfig={cfg}
-            onSaveConfig={saveConfig}
-            onJumpToTab={setActiveTab}
-          />
-        </TabsContent>
-
-        <TabsContent value="leads">
-          <ConsultancyLeadsTab leads={leads} onReload={reload} />
-        </TabsContent>
-
-        <TabsContent value="vendors">
-          <ConsultancyVendorsTab
-            suppliers={data.suppliers}
+        <TabsContent value="studio">
+          <StudioPageFormWorkspace
             categories={categories}
-            onSaveEntity={saveEntity}
-            onRemoveEntity={removeEntity}
+            onNotify={(text) => setBanner({ type: "success", text })}
+            onError={(text) => setBanner({ type: "error", text })}
           />
         </TabsContent>
 
-        <TabsContent value="plans">
-          <ConsultancyPlansTab
+        <TabsContent value="catalog">
+          <StudioCatalogVendorsWorkspace
+            categories={categories}
+            suppliers={data.suppliers}
+            onSaveEntity={saveEntity}
+            onRemoveEntity={removeEntity}
+            onReload={reloadAll}
+            onNotify={(text) => setBanner({ type: "success", text })}
+            onError={(text) => setBanner({ type: "error", text })}
+          />
+        </TabsContent>
+
+        <TabsContent value="crm">
+          <StudioLeadsCrmWorkspace
+            onNotify={(text) => setBanner({ type: "success", text })}
+            onError={(text) => setBanner({ type: "error", text })}
+          />
+        </TabsContent>
+
+        <TabsContent value="academy">
+          <StudioAcademyPlansWorkspace
             packages={data.packages}
-            modules={data.modules}
-            onSaveEntity={saveEntity}
-            onRemoveEntity={removeEntity}
-          />
-        </TabsContent>
-
-        <TabsContent value="classes">
-          <ConsultancyClassesTab
-            packages={data.packages}
-            liveClasses={data.liveClasses}
-            onSaveEntity={saveEntity}
-            onRemoveEntity={removeEntity}
-          />
-        </TabsContent>
-
-        <TabsContent value="bookings">
-          <ConsultancyBookingsTab
-            bookings={data.bookings}
-            onSaveEntity={saveEntity}
-          />
-        </TabsContent>
-
-        <TabsContent value="modules">
-          <ConsultancyModulesTab
             modules={data.modules}
             lessons={data.lessons}
+            liveClasses={data.liveClasses}
+            bookings={data.bookings}
             onSaveEntity={saveEntity}
             onRemoveEntity={removeEntity}
             onNotify={(text) => setBanner({ type: "success", text })}
