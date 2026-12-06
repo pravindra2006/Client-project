@@ -8,6 +8,7 @@ import {
 } from "@devashish/shared";
 import type { DbClient } from "../../db/prisma";
 import { listCategoriesWithVendorCounts } from "../service-catalog/service-catalog.service";
+import { mapPackageToDto } from "./package-access";
 
 function norm(s: string | null | undefined): string {
   return (s ?? "").trim().toLowerCase();
@@ -18,30 +19,21 @@ export async function recommendBestPackageServerSide(
   selectedCategoriesCount: number,
   eligibleVendorCount: number,
 ): Promise<RecommendedPackageDto | null> {
-  const packages = await prisma.package.findMany({
-    where: { isActive: true },
-    include: { packageModules: { select: { moduleId: true } } },
-    orderBy: { sortOrder: "asc" },
-  });
+  const [packages, serviceCategories] = await Promise.all([
+    prisma.package.findMany({
+      where: { isActive: true },
+      include: { packageModules: { select: { moduleId: true } } },
+      orderBy: { sortOrder: "asc" },
+    }),
+    prisma.serviceCategory.findMany({
+      where: { isActive: true },
+      orderBy: { sortOrder: "asc" },
+    }),
+  ]);
   if (packages.length === 0) return null;
 
-  const toDto = (p: (typeof packages)[number]): PackageDto => ({
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    tagline: p.tagline,
-    priceInr: Number(p.priceInr),
-    validityDays: p.validityDays,
-    featuresJson: Array.isArray(p.featuresJson)
-      ? (p.featuresJson as string[])
-      : [],
-    consultationCredits: p.consultationCredits,
-    liveClassQuota: p.liveClassQuota,
-    sortOrder: p.sortOrder,
-    isFeatured: p.isFeatured,
-    isActive: p.isActive,
-    moduleIds: p.packageModules.map((pm) => pm.moduleId),
-  });
+  const toDto = (p: (typeof packages)[number]): PackageDto =>
+    mapPackageToDto(p, serviceCategories);
 
   // Deterministic server-side rule grounded in configured packages:
   // 1 category -> starter/lowest tier; 2-4 categories -> featured/mid tier; 5+ -> highest module tier.

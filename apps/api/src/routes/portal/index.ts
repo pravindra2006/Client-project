@@ -3,6 +3,7 @@ import { shortlistUpsertSchema } from "@devashish/shared";
 import {
   exportShortlistCsv,
   getCustomerPortalOverview,
+  getUserEffectiveVendorAccess,
   listConsultancyLeads,
   listVendorShortlist,
   upsertVendorShortlist,
@@ -32,25 +33,64 @@ portalWorkspaceRoutes.get("/vendors", async (c) => {
   const category = c.req.query("category")?.trim();
   const q = c.req.query("q")?.trim();
 
-  const vendors = await guard.ctx.prisma.supplierResource.findMany({
-    where: {
-      isActive: true,
-      ...(city ? { city: { equals: city } } : {}),
-      ...(category ? { category: { equals: category } } : {}),
-      ...(q
-        ? {
-            OR: [
-              { supplierName: { contains: q } },
-              { supplySpecialty: { contains: q } },
-              { city: { contains: q } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: [{ city: "asc" }, { category: "asc" }, { supplierName: "asc" }],
-  });
+  const [access, rawVendors, relations] = await Promise.all([
+    getUserEffectiveVendorAccess(
+      guard.ctx.prisma,
+      guard.ctx.user.id,
+      guard.ctx.user.role,
+    ),
+    guard.ctx.prisma.supplierResource.findMany({
+      where: {
+        isActive: true,
+        ...(city ? { city: { equals: city } } : {}),
+        ...(category ? { category: { equals: category } } : {}),
+        ...(q
+          ? {
+              OR: [
+                { supplierName: { contains: q } },
+                { supplySpecialty: { contains: q } },
+                { city: { contains: q } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ city: "asc" }, { category: "asc" }, { supplierName: "asc" }],
+    }),
+    guard.ctx.prisma.vendorCategoryRelation.findMany(),
+  ]);
 
-  return jsonSuccess(c, { vendors });
+  const relCatByVendor = new Map<string, Set<string>>();
+  for (const rel of relations) {
+    if (!relCatByVendor.has(rel.vendorId)) {
+      relCatByVendor.set(rel.vendorId, new Set());
+    }
+    relCatByVendor.get(rel.vendorId)!.add(rel.categoryId);
+  }
+  const allowedIdSet = new Set(access.allowedCategoryIds);
+
+  const vendors = rawVendors
+    .filter((v) => {
+      if (access.unlockAllCategories) return true;
+      const relIds = relCatByVendor.get(v.id);
+      if (relIds && Array.from(relIds).some((id) => allowedIdSet.has(id))) {
+        return true;
+      }
+      return access.allowedCategoryNamesNorm.has(
+        v.category.trim().toLowerCase(),
+      );
+    })
+    .map((v) =>
+      access.includeMarketingSocial
+        ? v
+        : {
+            ...v,
+            instagramHandle: null,
+            youtubeUrl: null,
+            websiteUrl: null,
+          },
+    );
+
+  return jsonSuccess(c, { vendors, access });
 });
 
 portalWorkspaceRoutes.get("/shortlist", async (c) => {
@@ -59,6 +99,19 @@ portalWorkspaceRoutes.get("/shortlist", async (c) => {
 
   const format = c.req.query("format");
   if (format === "csv") {
+    const access = await getUserEffectiveVendorAccess(
+      auth.ctx.prisma,
+      auth.ctx.user.id,
+      auth.ctx.user.role,
+    );
+    if (!access.allowCsvExport) {
+      return jsonError(
+        c,
+        "FORBIDDEN",
+        "CSV directory export is unlocked in Pro Growth and Turnkey plans. Please upgrade your bundle.",
+        403,
+      );
+    }
     const csv = await exportShortlistCsv(auth.ctx.prisma, auth.ctx.user.id);
     return new Response(csv, {
       status: 200,

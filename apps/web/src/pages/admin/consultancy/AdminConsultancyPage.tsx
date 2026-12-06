@@ -39,7 +39,7 @@ const EMPTY_PAYLOAD: AdminConsultancyPayload = {
 };
 
 export function AdminConsultancyPage() {
-  const [activeWorkspace, setActiveWorkspace] = React.useState("studio");
+  const [activeWorkspace, setActiveWorkspace] = React.useState("packages");
   const [banner, setBanner] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -97,14 +97,14 @@ export function AdminConsultancyPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Consultancy Admin Studio"
-        title="Page Studio, Catalog, Leads CRM &amp; Academy"
+        eyebrow="Consultancy Manager"
+        title="Manage Bundles, Services, Vendors &amp; Website"
         tone="indigo"
         actions={
           <Button asChild variant="outline">
             <a href="/consultancy" target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              View Live /consultancy
+              Open Public Page
             </a>
           </Button>
         }
@@ -114,20 +114,27 @@ export function AdminConsultancyPage() {
 
       <Tabs value={activeWorkspace} onValueChange={setActiveWorkspace}>
         <TabsList className="flex-wrap">
-          <TabsTrigger value="studio">1. Page &amp; Form Studio</TabsTrigger>
+          <TabsTrigger value="packages">
+            1. 3 Bundles &amp; Access ({data.packages.length})
+          </TabsTrigger>
           <TabsTrigger value="catalog">
-            2. Catalog &amp; Vendors ({categories.length} /{" "}
+            2. Services &amp; Vendors ({categories.length} /{" "}
             {data.suppliers.length})
           </TabsTrigger>
-          <TabsTrigger value="crm">3. Leads &amp; CRM</TabsTrigger>
-          <TabsTrigger value="academy">
-            4. Academy &amp; Plans ({data.packages.length})
-          </TabsTrigger>
+          <TabsTrigger value="crm">3. Leads &amp; Quotes</TabsTrigger>
+          <TabsTrigger value="studio">4. Website Text &amp; Form</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="studio">
-          <StudioPageFormWorkspace
+        <TabsContent value="packages">
+          <StudioAcademyPlansWorkspace
+            packages={data.packages}
             categories={categories}
+            modules={data.modules}
+            lessons={data.lessons}
+            liveClasses={data.liveClasses}
+            bookings={data.bookings}
+            onSaveEntity={saveEntity}
+            onRemoveEntity={removeEntity}
             onNotify={(text) => setBanner({ type: "success", text })}
             onError={(text) => setBanner({ type: "error", text })}
           />
@@ -152,15 +159,9 @@ export function AdminConsultancyPage() {
           />
         </TabsContent>
 
-        <TabsContent value="academy">
-          <StudioAcademyPlansWorkspace
-            packages={data.packages}
-            modules={data.modules}
-            lessons={data.lessons}
-            liveClasses={data.liveClasses}
-            bookings={data.bookings}
-            onSaveEntity={saveEntity}
-            onRemoveEntity={removeEntity}
+        <TabsContent value="studio">
+          <StudioPageFormWorkspace
+            categories={categories}
             onNotify={(text) => setBanner({ type: "success", text })}
             onError={(text) => setBanner({ type: "error", text })}
           />

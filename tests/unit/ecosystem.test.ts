@@ -183,7 +183,8 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
     );
     expect(previewPkgs.status).toBe(200);
     const previewPkgsText = await previewPkgs.text();
-    expect(previewPkgsText).toContain("All-India Vendor Directory Pro");
+    expect(previewPkgsText).toContain("Pro Growth & D2C Brand Bundle");
+    expect(previewPkgsText).toContain("Agarbatti Business Complete Bundle");
     expect(previewPkgsText).toContain("consultancyConfig");
     expect(previewPkgsText).toContain("•••••");
     expect(previewPkgsText).not.toContain("@devashishperfumery");
@@ -950,5 +951,33 @@ describe("Cloudflare Worker Hono API, Razorpay & R2 60s Signed Tokens", () => {
     };
     expect(analyticsJson.data.analytics.totalLeads).toBeGreaterThanOrEqual(1);
     expect(analyticsJson.data.analytics.quotedLeads).toBeGreaterThanOrEqual(1);
+
+    // Tiered Package Access ("jitna paisa utna access + zero-to-end starter bundle")
+    const pkgListRes = await app.request("/api/packages", {}, previewEnv);
+    expect(pkgListRes.status).toBe(200);
+    const pkgListJson = (await pkgListRes.json()) as {
+      data: {
+        packages: Array<{
+          slug: string;
+          unlockAllCategories?: boolean;
+          includedCategoryNames?: string[];
+          includeMarketingSocial?: boolean;
+          allowCsvExport?: boolean;
+        }>;
+      };
+    };
+    const [tier1, tier2, tier3] = pkgListJson.data.packages;
+    expect(tier1).toBeTruthy();
+    expect(tier2).toBeTruthy();
+    expect(tier3).toBeTruthy();
+    expect(tier1?.unlockAllCategories).toBe(false);
+    expect(tier1?.includeMarketingSocial).toBe(false);
+    expect(tier1?.allowCsvExport).toBe(false);
+    expect(tier1?.includedCategoryNames?.length ?? 0).toBeGreaterThanOrEqual(4);
+    expect(tier2?.includedCategoryNames?.length ?? 0).toBeGreaterThanOrEqual(
+      tier1?.includedCategoryNames?.length ?? 0,
+    );
+    expect(tier2?.includeMarketingSocial).toBe(true);
+    expect(tier3?.unlockAllCategories).toBe(true);
   });
 });

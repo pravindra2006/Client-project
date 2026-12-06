@@ -10,6 +10,7 @@ import {
   type VendorShortlistItemDto,
 } from "@devashish/shared";
 import type { DbClient } from "../../db/prisma";
+import { mapPackageToDto } from "../vendor-directory/package-access";
 import type { Prisma } from "../../generated/prisma/client";
 import { getActiveEnrollmentAccess } from "../../lib/auth";
 
@@ -144,24 +145,15 @@ export async function getCustomerPortalOverview(
       )
     : 0;
 
+  const serviceCats = upgradeTarget
+    ? await prisma.serviceCategory.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      })
+    : [];
+
   const recommendedPackageDto: PackageDto | null = upgradeTarget
-    ? {
-        id: upgradeTarget.id,
-        name: upgradeTarget.name,
-        slug: upgradeTarget.slug,
-        tagline: upgradeTarget.tagline,
-        priceInr: Number(upgradeTarget.priceInr),
-        validityDays: upgradeTarget.validityDays,
-        featuresJson: Array.isArray(upgradeTarget.featuresJson)
-          ? (upgradeTarget.featuresJson as string[])
-          : [],
-        consultationCredits: upgradeTarget.consultationCredits,
-        liveClassQuota: upgradeTarget.liveClassQuota,
-        sortOrder: upgradeTarget.sortOrder,
-        isFeatured: upgradeTarget.isFeatured,
-        isActive: upgradeTarget.isActive,
-        moduleIds: upgradeTarget.packageModules.map((pm) => pm.moduleId),
-      }
+    ? mapPackageToDto(upgradeTarget, serviceCats)
     : null;
 
   return {

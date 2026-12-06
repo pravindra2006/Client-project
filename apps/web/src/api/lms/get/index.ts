@@ -4,4 +4,8 @@ export { fetchLmsDownloads } from "./downloads";
 export { fetchLmsLesson, type LessonDetail } from "./lesson";
 export { fetchLmsModules, type LearningModuleItem } from "./modules";
 export { fetchResourceSignedUrl } from "./resource-signed-url";
-export { fetchLmsSuppliers } from "./suppliers";
+export {
+  fetchLmsSuppliers,
+  fetchLmsSuppliersWithAccess,
+  type SupplierDirectoryAccessSummary,
+} from "./suppliers";

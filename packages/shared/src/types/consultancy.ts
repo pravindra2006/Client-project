@@ -13,6 +13,12 @@ export interface PackageDto {
   sortOrder: number;
   isFeatured: boolean;
   isActive: boolean;
+  bundleLabel?: string | null;
+  unlockAllCategories?: boolean;
+  includedCategoryIds?: string[];
+  includedCategoryNames?: string[];
+  includeMarketingSocial?: boolean;
+  allowCsvExport?: boolean;
   moduleIds?: string[];
   packageModules?: Array<{ moduleId: string }>;
 }

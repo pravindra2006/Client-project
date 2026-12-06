@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { WorkerBindings } from "../../../env";
+import { mapPackageToDto } from "../../../domains/vendor-directory/package-access";
 import {
   buildVendorTeasers,
   mergeConsultancyConfig,
@@ -27,43 +28,34 @@ packagesGetListRoutes.get("/", async (c) => {
     );
   }
 
-  const [packages, vendorSummaries, configRow] = await Promise.all([
-    prisma.package.findMany({
-      where: { isActive: true },
-      include: { packageModules: { select: { moduleId: true } } },
-      orderBy: { sortOrder: "asc" },
-    }),
-    // Strictly select non-PII public summary fields ONLY (phone/email/social handles remain locked!)
-    prisma.supplierResource.findMany({
-      where: { isActive: true },
-      select: {
-        id: true,
-        city: true,
-        state: true,
-        category: true,
-        supplySpecialty: true,
-        isVerified: true,
-      },
-      orderBy: [{ city: "asc" }, { category: "asc" }],
-    }),
-    prisma.siteSetting.findUnique({ where: { key: "consultancy_config" } }),
-  ]);
+  const [packages, serviceCategories, vendorSummaries, configRow] =
+    await Promise.all([
+      prisma.package.findMany({
+        where: { isActive: true },
+        include: { packageModules: { select: { moduleId: true } } },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.serviceCategory.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+      // Strictly select non-PII public summary fields ONLY (phone/email/social handles remain locked!)
+      prisma.supplierResource.findMany({
+        where: { isActive: true },
+        select: {
+          id: true,
+          city: true,
+          state: true,
+          category: true,
+          supplySpecialty: true,
+          isVerified: true,
+        },
+        orderBy: [{ city: "asc" }, { category: "asc" }],
+      }),
+      prisma.siteSetting.findUnique({ where: { key: "consultancy_config" } }),
+    ]);
 
-  const mapped = packages.map((pkg) => ({
-    id: pkg.id,
-    name: pkg.name,
-    slug: pkg.slug,
-    tagline: pkg.tagline,
-    priceInr: Number(pkg.priceInr),
-    validityDays: pkg.validityDays,
-    featuresJson: pkg.featuresJson,
-    consultationCredits: pkg.consultationCredits,
-    liveClassQuota: pkg.liveClassQuota,
-    sortOrder: pkg.sortOrder,
-    isFeatured: pkg.isFeatured,
-    isActive: pkg.isActive,
-    moduleIds: pkg.packageModules.map((pm) => pm.moduleId),
-  }));
+  const mapped = packages.map((pkg) => mapPackageToDto(pkg, serviceCategories));
 
   const teasers = buildVendorTeasers(vendorSummaries);
 

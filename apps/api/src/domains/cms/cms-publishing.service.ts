@@ -15,6 +15,7 @@ import {
   mergeConsultancyConfig,
 } from "../../lib/catalog";
 import { listCategoriesWithVendorCounts } from "../service-catalog/service-catalog.service";
+import { mapPackageToDto } from "../vendor-directory/package-access";
 
 const blocksArraySchema = z.array(studioBlockSchema);
 
@@ -418,23 +419,7 @@ export async function getPublishedBootstrapData(
       .sort((a, b) => a.sortOrder - b.sortOrder),
     categories,
     formConfig,
-    packages: packages.map((pkg) => ({
-      id: pkg.id,
-      name: pkg.name,
-      slug: pkg.slug,
-      tagline: pkg.tagline,
-      priceInr: Number(pkg.priceInr),
-      validityDays: pkg.validityDays,
-      featuresJson: Array.isArray(pkg.featuresJson)
-        ? (pkg.featuresJson as string[])
-        : [],
-      consultationCredits: pkg.consultationCredits,
-      liveClassQuota: pkg.liveClassQuota,
-      sortOrder: pkg.sortOrder,
-      isFeatured: pkg.isFeatured,
-      isActive: pkg.isActive,
-      moduleIds: pkg.packageModules.map((pm) => pm.moduleId),
-    })),
+    packages: packages.map((pkg) => mapPackageToDto(pkg, categories)),
     totalVerifiedVendors: activeVendors.length,
     cities,
     benefitsHeading:

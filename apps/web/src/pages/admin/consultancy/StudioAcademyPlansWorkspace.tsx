@@ -5,6 +5,7 @@ import type {
   LiveClassDto,
   ModuleDto,
   PackageDto,
+  ServiceCategoryDto,
 } from "@devashish/shared";
 import { ConsultancyBookingsTab } from "./ConsultancyBookingsTab";
 import { ConsultancyClassesTab } from "./ConsultancyClassesTab";
@@ -13,6 +14,7 @@ import { ConsultancyPlansTab } from "./ConsultancyPlansTab";
 
 export function StudioAcademyPlansWorkspace({
   packages,
+  categories,
   modules,
   lessons,
   liveClasses,
@@ -23,6 +25,7 @@ export function StudioAcademyPlansWorkspace({
   onError,
 }: {
   packages: PackageDto[];
+  categories: ServiceCategoryDto[];
   modules: ModuleDto[];
   lessons: LessonDto[];
   liveClasses: LiveClassDto[];
@@ -53,6 +56,7 @@ export function StudioAcademyPlansWorkspace({
       <TabsContent value="plans">
         <ConsultancyPlansTab
           packages={packages}
+          categories={categories}
           modules={modules}
           onSaveEntity={onSaveEntity}
           onRemoveEntity={onRemoveEntity}

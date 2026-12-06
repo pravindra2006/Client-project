@@ -197,23 +197,24 @@ export function StudioCatalogVendorsWorkspace({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-subtle bg-surface p-4">
         <div>
           <p className="text-sm font-semibold text-charcoal">
-            Service Categories &amp; Verified Vendor Directory
+            Services &amp; Verified Suppliers
           </p>
           <p className="text-xs text-muted">
-            Select a category on the left to filter linked vendors, run safe
-            legacy migration, or bulk import vendors via CSV.
+            Add or edit service categories on the left, then manage supplier
+            contacts for each category on the right.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
             isLoading={busy}
+            title="Sync unlinked legacy vendor categories"
             onClick={() => void handleRunMigration()}
           >
             <Database className="h-3.5 w-3.5" aria-hidden="true" />
-            Sync Legacy Categories
+            Sync Old Records
           </Button>
           <Button
             type="button"
@@ -222,7 +223,7 @@ export function StudioCatalogVendorsWorkspace({
             onClick={() => setCsvDialogOpen(true)}
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-            Bulk CSV Import
+            Import CSV
           </Button>
           <Button
             type="button"
@@ -231,7 +232,7 @@ export function StudioCatalogVendorsWorkspace({
             onClick={openNewCategory}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Add Category
+            Add Service
           </Button>
         </div>
       </div>

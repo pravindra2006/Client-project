@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { WorkerBindings } from "../../../env";
 import { requireApiAdmin } from "../../../lib/auth";
+import { mapPackageToDto } from "../../../domains/vendor-directory/package-access";
 import { getMergedConsultancyConfig } from "../../../lib/catalog";
 import { jsonSuccess } from "../../../lib/http";
 
@@ -16,6 +17,7 @@ adminConsultancyGetRoute.get("/consultancy", async (c) => {
   const [
     consultancyConfig,
     packages,
+    serviceCategories,
     modules,
     lessons,
     resources,
@@ -27,6 +29,10 @@ adminConsultancyGetRoute.get("/consultancy", async (c) => {
     getMergedConsultancyConfig(prisma),
     prisma.package.findMany({
       include: { packageModules: true },
+      orderBy: { sortOrder: "asc" },
+    }),
+    prisma.serviceCategory.findMany({
+      where: { isActive: true },
       orderBy: { sortOrder: "asc" },
     }),
     prisma.module.findMany({ orderBy: { sortOrder: "asc" } }),
@@ -45,7 +51,7 @@ adminConsultancyGetRoute.get("/consultancy", async (c) => {
 
   return jsonSuccess(c, {
     consultancyConfig,
-    packages: packages.map((p) => ({ ...p, priceInr: Number(p.priceInr) })),
+    packages: packages.map((p) => mapPackageToDto(p, serviceCategories)),
     modules,
     lessons,
     resources,

@@ -1,11 +1,12 @@
 import * as React from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AtSign,
   Bookmark,
   BookmarkCheck,
   Download,
   ExternalLink,
+  Lock,
   MapPin,
   MessageCircle,
   Phone,
@@ -36,10 +37,28 @@ import {
   PageHeader,
   SelectField,
 } from "@/components/ui";
-import { fetchLmsSuppliers } from "@/api/lms";
+import {
+  fetchLmsSuppliersWithAccess,
+  type SupplierDirectoryAccessSummary,
+} from "@/api/lms";
 import { useAsyncData } from "@/lib/api";
 import { useStudentPortalContext } from "@/lib/state";
 import { LockedGate } from "../components";
+
+const EMPTY_SUPPLIERS_DATA: {
+  suppliers: VendorDirectoryItemDto[];
+  accessSummary: SupplierDirectoryAccessSummary;
+} = {
+  suppliers: [],
+  accessSummary: {
+    packageName: null,
+    bundleLabel: null,
+    unlockAllCategories: true,
+    lockedCategoryNames: [],
+    includeMarketingSocial: true,
+    allowCsvExport: true,
+  },
+};
 
 export function StudentSuppliersPage() {
   const { me, consultancyConfig } = useStudentPortalContext();
@@ -49,11 +68,20 @@ export function StudentSuppliersPage() {
   const [categoryFilter, setCategoryFilter] = React.useState("");
   const [search, setSearch] = React.useState("");
 
-  const { data: suppliers, loading } = useAsyncData<VendorDirectoryItemDto[]>(
-    () => (me.unlocked ? fetchLmsSuppliers() : Promise.resolve([])),
+  const { data: supplierResp, loading } = useAsyncData<{
+    suppliers: VendorDirectoryItemDto[];
+    accessSummary: SupplierDirectoryAccessSummary;
+  }>(
+    () =>
+      me.unlocked
+        ? fetchLmsSuppliersWithAccess()
+        : Promise.resolve(EMPTY_SUPPLIERS_DATA),
     [me.unlocked],
-    [],
+    EMPTY_SUPPLIERS_DATA,
   );
+  const suppliers = supplierResp?.suppliers ?? [];
+  const accessSummary =
+    supplierResp?.accessSummary ?? EMPTY_SUPPLIERS_DATA.accessSummary;
   const { data: shortlistData, reload: reloadShortlist } = useAsyncData<{
     items: VendorShortlistItemDto[];
   }>(
@@ -79,7 +107,7 @@ export function StudentSuppliersPage() {
     return <CardSkeletonGrid count={4} />;
   }
 
-  const vendorList = suppliers ?? [];
+  const vendorList = suppliers;
 
   const cities = Array.from(
     new Set(
@@ -154,23 +182,51 @@ export function StudentSuppliersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Unlocked Subscriber Access"
-        title="City-Wise Verified Vendors & Social Handles"
+        eyebrow={accessSummary.bundleLabel ?? "Unlocked Subscriber Access"}
+        title="Verified Vendors & Direct Contacts"
         tone="indigo"
         actions={
+          accessSummary.allowCsvExport &&
           consultancyConfig?.enableCsvExport !== false ? (
             <Button variant="outline" size="sm" onClick={downloadCsv}>
               <Download className="h-4 w-4" aria-hidden="true" />
-              Export Directory CSV ({filtered.length})
+              Export CSV ({filtered.length})
             </Button>
-          ) : null
+          ) : (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/consultancy/packages">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                Upgrade for CSV &amp; More
+              </Link>
+            </Button>
+          )
         }
       />
 
       {subscribedSuccess ? (
         <Alert variant="success" title="Membership Unlocked">
-          Your payment has been verified and the full verified vendor directory
-          is now active.
+          Your payment has been verified and your bundle vendors are now active.
+        </Alert>
+      ) : null}
+
+      {accessSummary.lockedCategoryNames.length > 0 ? (
+        <Alert variant="info" title="More Categories Available in Higher Plans">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>
+              Upgrade your bundle to unlock:{" "}
+              <strong>{accessSummary.lockedCategoryNames.join(", ")}</strong>
+              {!accessSummary.includeMarketingSocial
+                ? " + Social & Website Handles"
+                : ""}
+              .
+            </span>
+            <Link
+              to="/consultancy/packages"
+              className="font-semibold underline text-indigo"
+            >
+              View Upgrade Options
+            </Link>
+          </div>
         </Alert>
       ) : null}
 

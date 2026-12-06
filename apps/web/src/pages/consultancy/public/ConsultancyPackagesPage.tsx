@@ -1,6 +1,6 @@
 import * as React from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2, CreditCard, Sparkles } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, CheckCircle2, CreditCard, Sparkles } from "lucide-react";
 import type { PackageDto } from "@devashish/shared";
 import { fetchPackagesDirectory } from "@/api/packages";
 import {
@@ -23,6 +23,8 @@ import { loadRazorpayScript } from "./razorpay-sdk";
 
 export function ConsultancyPackagesPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const highlightedSlug = searchParams.get("plan") ?? "";
   const { data: session } = authClient.useSession();
   const [busyPkgId, setBusyPkgId] = React.useState<string | null>(null);
   const [payError, setPayError] = React.useState<string | null>(null);
@@ -38,7 +40,9 @@ export function ConsultancyPackagesPage() {
 
   async function handleEnroll(pkg: PackageDto) {
     if (!session?.user) {
-      navigate("/consultancy/register?next=/consultancy/packages");
+      navigate(
+        `/consultancy/register?next=${encodeURIComponent(`/consultancy/packages?plan=${pkg.slug}`)}`,
+      );
       return;
     }
 
@@ -101,16 +105,24 @@ export function ConsultancyPackagesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
       <PageHeader
-        eyebrow={cfg.packagesPageEyebrow ?? "Membership Plans"}
-        title={cfg.packagesPageHeading ?? "Subscribe to Unlock City Vendors"}
+        eyebrow={cfg.packagesPageEyebrow ?? "3 Complete Business Bundles"}
+        title={cfg.packagesPageHeading ?? "Choose Your Bundle & Access Level"}
         description={
           cfg.packagesPageSubheading ??
-          "Instant directory unlock across 10+ cities upon payment verification."
+          "Start with a complete zero-to-end Agarbatti supplier bundle, or step up for D2C branding agencies, social handles, CSV downloads, and 1-on-1 advisory."
         }
         tone="indigo"
         className="border-b border-border-subtle pb-6"
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link to="/consultancy">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to Consultancy
+            </Link>
+          </Button>
+        }
       />
 
       {session?.user ? (
@@ -120,16 +132,15 @@ export function ConsultancyPackagesPage() {
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Signed in as{" "}
-                <strong>{session.user.name || session.user.email}</strong> (
-                {session.user.email}). Choose a plan below to unlock the vendor
-                directory.
+                <strong>{session.user.name || session.user.email}</strong>.
+                Select a bundle below for instant portal activation.
               </span>
             </span>
             <Link
               to="/consultancy/dashboard"
               className="text-xs font-semibold underline"
             >
-              Open Partner Portal
+              Open Subscriber Portal
             </Link>
           </div>
         </Alert>
@@ -142,7 +153,7 @@ export function ConsultancyPackagesPage() {
       ) : !configured || packages.length === 0 ? (
         <EmptyState
           icon={<Sparkles className="h-6 w-6" aria-hidden="true" />}
-          title="Membership plans coming soon"
+          title="Membership bundles coming soon"
           description="Subscription pricing will be available shortly. Contact our desk for details."
         />
       ) : (
@@ -152,17 +163,18 @@ export function ConsultancyPackagesPage() {
               key={pkg.id}
               pkg={pkg}
               showCreditsMeta
+              highlighted={highlightedSlug === pkg.slug}
               footerAction={
                 <Button
                   variant={pkg.isFeatured ? "consultancy" : "primary"}
-                  className="w-full"
+                  className="w-full min-h-[44px]"
                   isLoading={busyPkgId === pkg.id}
                   onClick={() => handleEnroll(pkg)}
                 >
                   <CreditCard className="h-4 w-4" aria-hidden="true" />
                   {session?.user
-                    ? `Subscribe — ${formatInr(pkg.priceInr)}`
-                    : "Create Account & Pay"}
+                    ? `Unlock Now — ${formatInr(pkg.priceInr)}`
+                    : `Create Account & Pay ${formatInr(pkg.priceInr)}`}
                 </Button>
               }
             />

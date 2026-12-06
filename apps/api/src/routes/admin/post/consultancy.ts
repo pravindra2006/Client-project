@@ -66,12 +66,18 @@ adminConsultancyPostRoute.post("/consultancy", async (c) => {
       name: p.name,
       slug: p.slug,
       tagline: p.tagline ?? null,
+      bundleLabel: p.bundleLabel ?? null,
       priceInr: p.priceInr,
       validityDays: p.validityDays ?? null,
       featuresJson: p.featuresJson as unknown as Prisma.InputJsonValue,
       consultationCredits: p.consultationCredits,
       liveClassQuota: p.liveClassQuota,
       sortOrder: p.sortOrder,
+      unlockAllCategories: p.unlockAllCategories,
+      includedCategoryIdsJson:
+        p.includedCategoryIds as unknown as Prisma.InputJsonValue,
+      includeMarketingSocial: p.includeMarketingSocial,
+      allowCsvExport: p.allowCsvExport,
       isFeatured: p.isFeatured,
       isActive: p.isActive,
     };
@@ -96,6 +102,7 @@ adminConsultancyPostRoute.post("/consultancy", async (c) => {
           ]
         : []),
     ]);
+    await invalidateConsultancyBootstrapCache();
     await recordAdminActivity(prisma, {
       actorId: auth.ctx.user.id,
       action: p.id ? "UPDATE_PACKAGE" : "UPSERT_PACKAGE",

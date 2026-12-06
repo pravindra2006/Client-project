@@ -354,6 +354,11 @@ model Package {
   sortOrder           Int      @default(0) @map("sort_order")
   isFeatured          Boolean  @default(false) @map("is_featured")
   isActive            Boolean  @default(true) @map("is_active")
+  bundleLabel         String?  @map("bundle_label")
+  unlockAllCategories Boolean  @default(true) @map("unlock_all_categories")
+  includedCategoryIdsJson Json? @map("included_category_ids_json")
+  includeMarketingSocial Boolean @default(true) @map("include_marketing_social")
+  allowCsvExport      Boolean  @default(true) @map("allow_csv_export")
   createdAt           DateTime @default(now()) @map("created_at")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
