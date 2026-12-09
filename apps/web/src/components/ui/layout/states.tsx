@@ -10,7 +10,7 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-pulse rounded-md bg-champagne-soft", className)}
+      className={cn("animate-pulse rounded-lg bg-champagne-soft", className)}
       {...props}
     />
   );
@@ -51,11 +51,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface px-6 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface/70 px-6 py-12 text-center",
         className,
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-champagne-soft text-champagne">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-champagne-soft text-champagne ring-8 ring-champagne-soft/40">
         {icon ?? <Inbox className="h-6 w-6" aria-hidden="true" />}
       </div>
       <h3 className="font-serif text-xl font-semibold text-charcoal">
@@ -84,7 +84,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-locked/30 bg-locked-soft px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-locked/30 bg-locked-soft px-6 py-10 text-center",
         className,
       )}
     >

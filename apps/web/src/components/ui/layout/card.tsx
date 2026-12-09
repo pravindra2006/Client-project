@@ -85,17 +85,35 @@ export function StatCard({
     indigo: "text-indigo",
     success: "text-success",
   }[tone];
+  const iconClasses = {
+    default: "bg-frame text-charcoal",
+    champagne: "bg-champagne-soft text-champagne",
+    indigo: "bg-indigo-soft text-indigo",
+    success: "bg-success-soft text-success",
+  }[tone];
 
   return (
-    <Card className={className}>
+    <Card className={cn("card-hover-lift relative overflow-hidden", className)}>
       <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted">
-            {label}
-          </p>
-          {icon ? <span className="text-muted">{icon}</span> : null}
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs font-medium text-muted leading-snug">{label}</p>
+          {icon ? (
+            <span
+              className={cn(
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg [&_svg]:h-4.5 [&_svg]:w-4.5",
+                iconClasses,
+              )}
+            >
+              {icon}
+            </span>
+          ) : null}
         </div>
-        <p className={cn("mt-2 font-mono text-2xl font-bold", toneClasses)}>
+        <p
+          className={cn(
+            "mt-3 text-3xl font-bold tracking-tight tabular-nums",
+            toneClasses,
+          )}
+        >
           {value}
         </p>
         {helper ? <p className="mt-1 text-xs text-muted">{helper}</p> : null}
