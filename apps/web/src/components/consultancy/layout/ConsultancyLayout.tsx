@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   Briefcase,
-  CheckCircle2,
   LogOut,
   Menu,
   X,
@@ -72,7 +71,7 @@ export function ConsultancyLayout() {
             to="/consultancy"
             className="group flex items-center gap-2.5 text-charcoal min-w-0"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-indigo text-surface transition-transform duration-200 group-hover:scale-105">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo to-indigo-deep text-surface shadow-md shadow-indigo/25 transition-transform duration-200 group-hover:scale-105">
               <Briefcase className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="flex flex-col leading-none min-w-0">
@@ -299,10 +298,6 @@ export function ConsultancyLayout() {
             <Alert variant="success">
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2">
-                  <CheckCircle2
-                    className="h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
                   <span>
                     Login successful! Signed in as{" "}
                     <strong>{sessionUser.name || sessionUser.email}</strong>
@@ -328,27 +323,76 @@ export function ConsultancyLayout() {
         <Outlet context={{ consultancyConfig: config, identity }} />
       </div>
 
-      <footer className="border-t border-indigo/15 bg-indigo text-surface">
-        <div className="section-container py-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-surface/80">
-          <p className="font-serif text-base font-semibold text-surface">
-            {footerTitle} — {brandName}
-          </p>
-          <div className="flex flex-wrap gap-4">
-            {navItems.map((item) => (
-              <Link key={item.id} to={item.href} className="hover:text-surface">
-                {item.label}
-              </Link>
-            ))}
-            {!navItems.some((item) => item.href === "/") ? (
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1 font-medium text-surface hover:underline"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                {backLabel}
-              </Link>
-            ) : null}
+      <footer className="hero-indigo text-surface">
+        <div className="section-container grid grid-cols-1 gap-8 py-12 md:grid-cols-12">
+          <div className="space-y-3 md:col-span-6">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-surface">
+                <Briefcase className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="font-serif text-xl font-semibold text-surface">
+                {footerTitle}
+              </p>
+            </div>
+            <p className="max-w-md text-sm text-surface/65 leading-relaxed">
+              Verified suppliers, expert consultancy and everything you need to
+              launch or scale your fragrance business — by {brandName}.
+            </p>
           </div>
+          <div className="space-y-3 md:col-span-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-surface/45">
+              Explore
+            </p>
+            <ul className="space-y-2 text-sm">
+              {navItems.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    to={item.href}
+                    className="text-surface/75 transition-colors hover:text-surface"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-3 md:col-span-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-surface/45">
+              Account
+            </p>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link
+                  to="/consultancy/packages"
+                  className="text-surface/75 transition-colors hover:text-surface"
+                >
+                  {plansLabel}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={sessionUser ? portalHref : "/consultancy/login"}
+                  className="text-surface/75 transition-colors hover:text-surface"
+                >
+                  {sessionUser ? portalLabel : loginLabel}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1 text-surface/75 transition-colors hover:text-surface"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  {backLabel}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <p className="section-container py-5 text-xs text-surface/50">
+            © {new Date().getFullYear()} {brandName}. All rights reserved.
+          </p>
         </div>
       </footer>
     </div>
