@@ -13,9 +13,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       type={type}
       aria-invalid={hasError || undefined}
       className={cn(
-        "flex h-10 w-full rounded-md border bg-surface px-3.5 py-2 text-sm text-charcoal placeholder:text-muted/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-champagne disabled:cursor-not-allowed disabled:bg-champagne-soft/60 disabled:opacity-60",
+        "flex h-11 w-full rounded-lg border bg-surface px-3.5 py-2 text-sm text-charcoal shadow-2xs placeholder:text-muted/60 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:border-champagne focus-visible:ring-4 focus-visible:ring-champagne/15 disabled:cursor-not-allowed disabled:bg-champagne-soft/60 disabled:opacity-60",
         hasError
-          ? "border-locked focus-visible:outline-locked"
+          ? "border-locked focus-visible:border-locked focus-visible:ring-locked/15"
           : "border-border-strong hover:border-champagne/70",
         className,
       )}
@@ -35,9 +35,9 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       ref={ref}
       aria-invalid={hasError || undefined}
       className={cn(
-        "flex min-h-24 w-full rounded-md border bg-surface px-3.5 py-2.5 text-sm text-charcoal placeholder:text-muted/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-champagne disabled:cursor-not-allowed disabled:bg-champagne-soft/60 disabled:opacity-60",
+        "flex min-h-24 w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-charcoal shadow-2xs placeholder:text-muted/60 transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:border-champagne focus-visible:ring-4 focus-visible:ring-champagne/15 disabled:cursor-not-allowed disabled:bg-champagne-soft/60 disabled:opacity-60",
         hasError
-          ? "border-locked focus-visible:outline-locked"
+          ? "border-locked focus-visible:border-locked focus-visible:ring-locked/15"
           : "border-border-strong hover:border-champagne/70",
         className,
       )}
