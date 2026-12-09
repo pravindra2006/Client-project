@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Layers, PenSquare, Store, Users } from "lucide-react";
 import type {
   AdminConsultancyPayload,
   ServiceCategoryDto,
@@ -98,7 +98,8 @@ export function AdminConsultancyPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Consultancy Manager"
-        title="Manage Bundles, Services, Vendors &amp; Website"
+        title="Consultancy Studio"
+        description="Manage bundles, service categories, verified vendors, incoming leads and the public consultancy page — all in one place."
         tone="indigo"
         actions={
           <Button asChild variant="outline">
@@ -113,16 +114,54 @@ export function AdminConsultancyPage() {
       {banner ? <Alert variant={banner.type}>{banner.text}</Alert> : null}
 
       <Tabs value={activeWorkspace} onValueChange={setActiveWorkspace}>
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="packages">
-            1. 3 Bundles &amp; Access ({data.packages.length})
-          </TabsTrigger>
-          <TabsTrigger value="catalog">
-            2. Services &amp; Vendors ({categories.length} /{" "}
-            {data.suppliers.length})
-          </TabsTrigger>
-          <TabsTrigger value="crm">3. Leads &amp; Quotes</TabsTrigger>
-          <TabsTrigger value="studio">4. Website Text &amp; Form</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 gap-1 lg:grid-cols-4">
+          {[
+            {
+              value: "packages",
+              icon: Layers,
+              label: "Bundles & Access",
+              meta: `${data.packages.length} plans`,
+            },
+            {
+              value: "catalog",
+              icon: Store,
+              label: "Services & Vendors",
+              meta: `${categories.length} services · ${data.suppliers.length} vendors`,
+            },
+            {
+              value: "crm",
+              icon: Users,
+              label: "Leads & Quotes",
+              meta: "Enquiries pipeline",
+            },
+            {
+              value: "studio",
+              icon: PenSquare,
+              label: "Website Text & Form",
+              meta: "Public page content",
+            },
+          ].map((tab, i) => {
+            const Icon = tab.icon;
+            return (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className="group h-auto justify-start gap-3 whitespace-normal px-3 py-2.5 text-left"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface/70 text-muted group-data-[state=active]:bg-indigo group-data-[state=active]:text-surface">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold leading-tight">
+                    <span className="text-muted/70">{i + 1}.</span> {tab.label}
+                  </span>
+                  <span className="hidden text-[11px] font-normal text-muted sm:block truncate">
+                    {tab.meta}
+                  </span>
+                </span>
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
 
         <TabsContent value="packages">

@@ -1,14 +1,19 @@
-import { CheckCircle2, Lock, Sparkles, Unlock } from "lucide-react";
+import { Check, Lock, Sparkles, Unlock } from "lucide-react";
 import type { PackageDto } from "@devashish/shared";
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui";
-import { formatInr } from "@/lib/utils";
+import { cn, formatInr } from "@/lib/utils";
+
+function formatValidity(days?: number | null): string {
+  if (!days) return "Lifetime access";
+  if (days % 365 === 0) {
+    const years = days / 365;
+    return years === 1 ? "1 year access" : `${years} years access`;
+  }
+  if (days % 30 === 0) {
+    const months = days / 30;
+    return months === 1 ? "1 month access" : `${months} months access`;
+  }
+  return `${days} days access`;
+}
 
 export function PackagePlanCard({
   pkg,
@@ -25,73 +30,96 @@ export function PackagePlanCard({
   const unlockAll = pkg.unlockAllCategories === true;
   const socialUnlocked = pkg.includeMarketingSocial !== false;
   const csvUnlocked = pkg.allowCsvExport !== false;
+  const featured = pkg.isFeatured || highlighted;
 
   return (
-    <Card
-      className={`card-hover-lift flex flex-col bg-surface ${
-        pkg.isFeatured || highlighted
-          ? "border-indigo ring-2 ring-indigo/25 shadow-sm"
-          : "border-border-subtle"
-      }`}
+    <div
+      className={cn(
+        "card-hover-lift relative flex h-full flex-col rounded-2xl border bg-surface",
+        featured
+          ? "border-indigo shadow-lifted ring-1 ring-indigo md:-my-3 md:py-3"
+          : "border-border-subtle shadow-soft",
+      )}
     >
-      <CardHeader className="space-y-2 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {pkg.isFeatured ? (
+        <span className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-indigo px-3.5 py-1 text-xs font-semibold text-surface shadow-md">
+          <Sparkles className="h-3 w-3" aria-hidden="true" />
+          Most Popular
+        </span>
+      ) : null}
+
+      <div className="space-y-4 p-6 pb-5">
+        <div className="space-y-1.5">
           {pkg.bundleLabel ? (
-            <Badge variant={pkg.isFeatured ? "indigo" : "champagne"}>
+            <p
+              className={cn(
+                "text-[11px] font-semibold uppercase tracking-wider",
+                featured ? "text-indigo" : "text-champagne",
+              )}
+            >
               {pkg.bundleLabel}
-            </Badge>
-          ) : (
-            <span />
-          )}
-          {pkg.isFeatured ? (
-            <Badge variant="indigo">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Most Popular
-            </Badge>
+            </p>
+          ) : null}
+          <h3 className="font-serif text-2xl font-semibold leading-tight text-charcoal">
+            {pkg.name}
+          </h3>
+          {pkg.tagline ? (
+            <p className="text-sm text-muted leading-relaxed">{pkg.tagline}</p>
           ) : null}
         </div>
 
-        <CardTitle className="text-xl">{pkg.name}</CardTitle>
-
-        {pkg.tagline ? (
-          <p className="text-xs text-muted leading-relaxed">{pkg.tagline}</p>
-        ) : null}
-
-        <div className="pt-2 flex items-baseline gap-1.5">
-          <span className="font-mono text-3xl font-bold text-charcoal">
-            {formatInr(pkg.priceInr)}
-          </span>
-          <span className="text-xs text-muted">
-            / {pkg.validityDays ? `${pkg.validityDays} days` : "Lifetime"}
-          </span>
+        <div>
+          <div className="flex items-baseline gap-1">
+            <span className="text-4xl font-bold tracking-tight text-charcoal tabular-nums">
+              {formatInr(pkg.priceInr)}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            One-time payment · {formatValidity(pkg.validityDays)}
+          </p>
         </div>
 
         {showCreditsMeta ? (
-          <p className="text-xs text-indigo font-medium">
-            {pkg.consultationCredits}x 1-on-1 Calls &bull; {pkg.liveClassQuota}{" "}
-            Live Sessions
-          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-lg bg-indigo-soft/70 px-3 py-2">
+              <p className="text-lg font-bold text-indigo tabular-nums">
+                {pkg.consultationCredits}
+              </p>
+              <p className="text-[11px] text-muted">1-on-1 expert calls</p>
+            </div>
+            <div className="rounded-lg bg-champagne-soft px-3 py-2">
+              <p className="text-lg font-bold text-champagne tabular-nums">
+                {pkg.liveClassQuota}
+              </p>
+              <p className="text-[11px] text-muted">Live Q&amp;A sessions</p>
+            </div>
+          </div>
         ) : null}
-      </CardHeader>
+      </div>
 
-      <CardContent className="flex-1 space-y-4">
-        {/* Included Vendor Categories Scope */}
-        <div className="rounded-md border border-border-subtle bg-ivory p-3 space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-charcoal">
-            Unlocked Vendor Categories (
-            {unlockAll ? "100% All Categories" : `${catNames.length} Included`})
+      <div className="flex-1 space-y-5 border-t border-border-subtle px-6 py-5">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-charcoal">
+            {unlockAll
+              ? "All vendor categories unlocked"
+              : catNames.length > 0
+                ? `${catNames.length} vendor categories unlocked`
+                : "Verified supplier access"}
           </p>
           {unlockAll ? (
-            <p className="text-xs font-medium text-indigo flex items-center gap-1.5">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-indigo">
               <Unlock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Every supplier, marketing &amp; compliance category unlocked
+              Every supplier, marketing &amp; compliance category
             </p>
           ) : catNames.length > 0 ? (
             <div className="flex flex-wrap gap-1">
               {catNames.map((name) => (
-                <Badge key={name} variant="outline" className="text-[11px]">
+                <span
+                  key={name}
+                  className="rounded-md bg-frame px-2 py-0.5 text-[11px] font-medium text-charcoal/80"
+                >
                   {name}
-                </Badge>
+                </span>
               ))}
             </div>
           ) : (
@@ -99,50 +127,49 @@ export function PackagePlanCard({
               Verified manufacturing supplier access included.
             </p>
           )}
-
-          <div className="pt-1.5 border-t border-border-subtle/70 flex flex-wrap gap-3 text-[11px]">
-            <span
-              className={`inline-flex items-center gap-1 ${
-                socialUnlocked ? "text-success font-medium" : "text-muted"
-              }`}
-            >
-              {socialUnlocked ? (
-                <Unlock className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Lock className="h-3 w-3" aria-hidden="true" />
-              )}
-              Social &amp; Web Handles
-            </span>
-            <span
-              className={`inline-flex items-center gap-1 ${
-                csvUnlocked ? "text-success font-medium" : "text-muted"
-              }`}
-            >
-              {csvUnlocked ? (
-                <Unlock className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Lock className="h-3 w-3" aria-hidden="true" />
-              )}
-              CSV Export
-            </span>
-          </div>
         </div>
 
-        {/* Highlights */}
-        <div className="space-y-2">
-          {(pkg.featuresJson ?? []).map((feat, i) => (
-            <div key={i} className="flex items-start gap-2 text-xs">
-              <CheckCircle2
-                className="h-4 w-4 text-indigo shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <span className="text-charcoal leading-relaxed">{feat}</span>
-            </div>
+        <ul className="space-y-2.5">
+          {[
+            { label: "Social & web handles", on: socialUnlocked },
+            { label: "CSV export of contacts", on: csvUnlocked },
+          ].map((item) => (
+            <li
+              key={item.label}
+              className={cn(
+                "flex items-center gap-2.5 text-sm",
+                item.on ? "text-charcoal" : "text-muted/70 line-through",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                  item.on
+                    ? "bg-success-soft text-success"
+                    : "bg-frame text-muted/60",
+                )}
+              >
+                {item.on ? (
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                ) : (
+                  <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                )}
+              </span>
+              {item.label}
+            </li>
           ))}
-        </div>
-      </CardContent>
+          {(pkg.featuresJson ?? []).map((feat, i) => (
+            <li key={i} className="flex items-start gap-2.5 text-sm">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+                <Check className="h-3 w-3" aria-hidden="true" />
+              </span>
+              <span className="text-charcoal leading-relaxed">{feat}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-      <CardFooter className="pt-2">{footerAction}</CardFooter>
-    </Card>
+      <div className="p-6 pt-0">{footerAction}</div>
+    </div>
   );
 }
