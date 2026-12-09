@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, CreditCard, Sparkles } from "lucide-react";
+import { ArrowLeft, CreditCard, Sparkles } from "lucide-react";
 import type { PackageDto } from "@devashish/shared";
 import { fetchPackagesDirectory } from "@/api/packages";
 import {
@@ -105,7 +105,7 @@ export function ConsultancyPackagesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 space-y-10">
       <PageHeader
         eyebrow={cfg.packagesPageEyebrow ?? "3 Complete Business Bundles"}
         title={cfg.packagesPageHeading ?? "Choose Your Bundle & Access Level"}
@@ -129,7 +129,6 @@ export function ConsultancyPackagesPage() {
         <Alert variant="success">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Signed in as{" "}
                 <strong>{session.user.name || session.user.email}</strong>.
@@ -157,7 +156,7 @@ export function ConsultancyPackagesPage() {
           description="Subscription pricing will be available shortly. Contact our desk for details."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 pt-2 md:grid-cols-3 md:gap-6 md:items-stretch">
           {packages.map((pkg) => (
             <PackagePlanCard
               key={pkg.id}
@@ -167,7 +166,8 @@ export function ConsultancyPackagesPage() {
               footerAction={
                 <Button
                   variant={pkg.isFeatured ? "consultancy" : "primary"}
-                  className="w-full min-h-[44px]"
+                  size="lg"
+                  className="w-full"
                   isLoading={busyPkgId === pkg.id}
                   onClick={() => handleEnroll(pkg)}
                 >
