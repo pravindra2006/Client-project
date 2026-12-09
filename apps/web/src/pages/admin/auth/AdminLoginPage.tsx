@@ -50,24 +50,26 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-ivory px-4 py-12 flex items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-2 bg-charcoal text-surface rounded-t-lg">
+    <div className="hero-indigo relative flex min-h-screen items-center justify-center px-4 py-12">
+      <div
+        className="dot-grid pointer-events-none absolute inset-0 opacity-50"
+        aria-hidden="true"
+      />
+      <Card className="fade-up relative w-full max-w-md overflow-hidden rounded-2xl border-white/10 shadow-2xl shadow-black/30">
+        <CardHeader className="space-y-3 border-b border-border-subtle bg-surface pb-5">
           <div className="flex items-center justify-between">
-            <Badge variant="champagne">Central Admin RBAC</Badge>
-            <ShieldAlert
-              className="h-4 w-4 text-champagne-soft"
-              aria-hidden="true"
-            />
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo text-surface">
+              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <Badge variant="soft">Admins only</Badge>
           </div>
-          <CardTitle className="text-2xl text-surface">
-            Administrator Sign In
-          </CardTitle>
-          <CardDescription className="text-surface/75">
-            Restricted access for CMS, B2B CRM, and Consultancy Operations.
+          <CardTitle className="text-3xl">Welcome back</CardTitle>
+          <CardDescription>
+            Sign in to manage website content, enquiries and the consultancy
+            platform.
           </CardDescription>
         </CardHeader>
-        <CardContent className="pt-6 space-y-4">
+        <CardContent className="space-y-4 pt-6">
           {serverError ? <Alert variant="error">{serverError}</Alert> : null}
           <form
             onSubmit={form.handleSubmit(onSubmit)}
@@ -83,6 +85,8 @@ export function AdminLoginPage() {
               <Input
                 id="a-email"
                 type="email"
+                autoComplete="email"
+                placeholder="you@company.com"
                 hasError={Boolean(form.formState.errors.email)}
                 {...form.register("email")}
               />
@@ -96,17 +100,20 @@ export function AdminLoginPage() {
               <Input
                 id="a-pass"
                 type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
                 hasError={Boolean(form.formState.errors.password)}
                 {...form.register("password")}
               />
             </FormField>
             <Button
               type="submit"
-              variant="secondary"
+              variant="consultancy"
+              size="lg"
               className="w-full"
               isLoading={form.formState.isSubmitting}
             >
-              Authenticate to Admin Portal
+              Sign in to Admin
             </Button>
           </form>
         </CardContent>
