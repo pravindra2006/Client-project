@@ -1,7 +1,15 @@
 import type { CouponDto } from "@devashish/shared";
 import type { DbClient } from "../../db/prisma";
 import type { WorkerBindings } from "../../env";
-import { escapeHtml, sendTransactionalEmail } from "../../lib/http/email";
+import {
+  EMAIL_ICONS,
+  emailCtaButton,
+  escapeHtml,
+  getAppBaseUrl,
+  renderBrandedEmail,
+  renderDetailRows,
+  sendTransactionalEmail,
+} from "../../lib/http/email";
 
 /** Razorpay rejects orders below ₹1. */
 export const MIN_GATEWAY_AMOUNT_PAISE = 100;
@@ -115,24 +123,12 @@ export function toCouponDto(
   };
 }
 
-function appBaseUrl(env: WorkerBindings): string {
-  return (env.APP_URL || "https://devashish-web.pages.dev").replace(/\/$/, "");
-}
-
-function emailShell(body: string): string {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#1f2937;line-height:1.6">${body}<p style="margin-top:32px;font-size:12px;color:#6b7280">Devashish Perfumery House</p></div>`;
-}
-
-function ctaButton(href: string, label: string): string {
-  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="background:#1e3a5f;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600">${escapeHtml(label)}</a></p>`;
-}
-
 export function describeDiscount(coupon: {
   discountType: string;
   discountValue: number;
 }): string {
   return coupon.discountType === "flat"
-    ? `₹${coupon.discountValue.toLocaleString("en-IN")} off`
+    ? `INR ${coupon.discountValue.toLocaleString("en-IN")} off`
     : `${coupon.discountValue}% off`;
 }
 
@@ -148,36 +144,99 @@ export async function sendCouponEmail(
     packageName?: string | null;
   },
 ) {
-  const plansUrl = `${appBaseUrl(env)}/consultancy/packages?coupon=${encodeURIComponent(input.code)}`;
-  const expiry = input.expiresAt
-    ? `<p>Valid till <strong>${input.expiresAt.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</strong>.</p>`
-    : "";
-  const scope = input.packageName
-    ? ` on the <strong>${escapeHtml(input.packageName)}</strong> plan`
-    : " on any plan";
+  const baseUrl = getAppBaseUrl(env);
+  const plansUrl = `${baseUrl}/consultancy/packages?coupon=${encodeURIComponent(input.code)}`;
+  const discountText = describeDiscount(input);
+  const expiryText = input.expiresAt
+    ? input.expiresAt.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "No expiry";
+  const planText = input.packageName || "All Consultancy Plans";
+
+  const couponTicketHtml = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;background-color:#faf6ef;border:1.5px dashed #8c6d3f;border-radius:12px">
+      <tr>
+        <td align="center" style="padding:22px 20px">
+          <div style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#f5f0e6;border:1px solid #e7d9bf;font-size:12px;font-weight:700;color:#745932;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:12px">
+            ${EMAIL_ICONS.ticket}
+            <span style="vertical-align:middle;margin-left:5px">${escapeHtml(discountText)}</span>
+          </div>
+          <div style="font-family:'JetBrains Mono','Courier New',Courier,monospace;font-size:26px;font-weight:700;letter-spacing:3px;color:#0f2440;background-color:#ffffff;border:1px solid #e7e2d8;border-radius:8px;padding:12px 20px;display:inline-block">
+            ${escapeHtml(input.code)}
+          </div>
+          <p style="margin:12px 0 0 0;font-size:12px;color:#475569">
+            Copy this code at checkout or click below to apply automatically.
+          </p>
+        </td>
+      </tr>
+    </table>
+  `;
 
   return sendTransactionalEmail(env, {
     to: input.to,
-    subject: `Your personal coupon: ${describeDiscount(input)} — Devashish Perfumery House`,
-    html: emailShell(`
-      <p>Hi ${escapeHtml(input.name || "there")},</p>
-      <p>We've created a personal coupon for you — <strong>${escapeHtml(describeDiscount(input))}</strong>${scope}.</p>
-      <p style="font-size:22px;letter-spacing:2px;font-weight:700;background:#f3f4f6;padding:12px 16px;border-radius:8px;display:inline-block">${escapeHtml(input.code)}</p>
-      ${expiry}
-      ${ctaButton(plansUrl, "Apply coupon & unlock")}
-    `),
+    subject: `Your personal coupon: ${discountText} — Devashish Perfumery House`,
+    html: renderBrandedEmail({
+      preheader: `Use code ${input.code} for ${discountText} on ${planText}.`,
+      eyebrow: "Consultancy Privilege",
+      heading: `Personal Savings: ${discountText}`,
+      appUrl: baseUrl,
+      bodyHtml: `
+        <p style="margin:0 0 14px 0">Dear ${escapeHtml(input.name || "Partner")},</p>
+        <p style="margin:0 0 10px 0;color:#475569">
+          We have issued a personal discount code for your Devashish Consultancy account. Apply it directly on our plans page to unlock full access at your exclusive rate.
+        </p>
+        ${couponTicketHtml}
+        ${renderDetailRows([
+          { label: "Discount", value: discountText },
+          { label: "Applicable Plan", value: planText },
+          { label: "Valid Until", value: expiryText },
+        ])}
+        ${emailCtaButton(plansUrl, "Apply Coupon & Unlock Plan")}
+      `,
+    }),
   });
 }
 
 function reminderEmailHtml(env: WorkerBindings, name: string): string {
-  const plansUrl = `${appBaseUrl(env)}/consultancy/packages`;
-  return emailShell(`
-    <p>Hi ${escapeHtml(name || "there")},</p>
-    <p>You signed in to the Devashish Consultancy portal a couple of days ago, but haven't picked a plan yet.</p>
-    <p>With a plan you unlock the verified supplier directory, step-by-step business roadmap, downloads and 1-on-1 advisory — everything needed to start your own fragrance / agarbatti brand.</p>
-    ${ctaButton(plansUrl, "View plans")}
-    <p>Have questions before you decide? Just reply to this email and our team will help.</p>
-  `);
+  const baseUrl = getAppBaseUrl(env);
+  const plansUrl = `${baseUrl}/consultancy/packages`;
+  const benefits = [
+    "Verified raw-material, bottle, packaging, and machinery suppliers across India",
+    "Step-by-step Agarbatti & D2C fragrance business setup roadmap",
+    "Downloadable formulation sheets, cost calculators, and 1-on-1 advisory",
+  ]
+    .map(
+      (item) => `
+      <tr>
+        <td width="24" valign="top" style="padding:6px 0">${EMAIL_ICONS.checkCircle}</td>
+        <td style="padding:6px 0 6px 8px;font-size:14px;line-height:1.5;color:#1e293b">${escapeHtml(item)}</td>
+      </tr>`,
+    )
+    .join("");
+
+  return renderBrandedEmail({
+    preheader:
+      "Unlock the verified supplier directory, business roadmap, and 1-on-1 advisory.",
+    eyebrow: "Consultancy Portal",
+    heading: "Complete Your Consultancy Setup",
+    appUrl: baseUrl,
+    bodyHtml: `
+      <p style="margin:0 0 14px 0">Dear ${escapeHtml(name || "Partner")},</p>
+      <p style="margin:0 0 16px 0;color:#475569">
+        You created your account on the Devashish Consultancy portal recently, and your dashboard is ready whenever you choose a membership bundle.
+      </p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0;background-color:#faf6ef;border:1px solid #e7e2d8;border-radius:10px;padding:14px 16px">
+        ${benefits}
+      </table>
+      ${emailCtaButton(plansUrl, "Explore Membership Plans")}
+      <p style="margin:18px 0 0 0;font-size:13px;color:#475569">
+        Need help choosing the right bundle? Reply directly to this email and our advisory team will guide you.
+      </p>
+    `,
+  });
 }
 
 export interface PlanReminderRunResult {

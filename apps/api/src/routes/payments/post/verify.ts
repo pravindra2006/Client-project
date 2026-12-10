@@ -3,9 +3,14 @@ import { z } from "zod";
 import type { WorkerBindings } from "../../../env";
 import { requireApiAuth } from "../../../lib/auth";
 import {
+  EMAIL_ICONS,
+  emailCtaButton,
   escapeHtml,
+  getAppBaseUrl,
   jsonError,
   jsonSuccess,
+  renderBrandedEmail,
+  renderDetailRows,
   sendTransactionalEmail,
 } from "../../../lib/http";
 import { verifyRazorpayPaymentSignature } from "../../../lib/security";
@@ -77,10 +82,28 @@ paymentsPostVerifyRoutes.post("/verify", async (c) => {
     razorpaySignature: parsed.data.razorpay_signature,
   });
 
+  const baseUrl = getAppBaseUrl(c.env);
   await sendTransactionalEmail(c.env, {
     to: auth.ctx.user.email,
     subject: "Consultancy Enrollment Unlocked — Devashish Perfumery House",
-    html: `<p>Your payment for order <strong>${escapeHtml(parsed.data.razorpay_order_id)}</strong> is verified. Access is now unlocked.</p>`,
+    html: renderBrandedEmail({
+      preheader: `Payment verified for order ${parsed.data.razorpay_order_id}.`,
+      eyebrow: "Membership Active",
+      heading: "Consultancy Access Unlocked",
+      appUrl: baseUrl,
+      bodyHtml: `
+        <p style="margin:0 0 14px 0">Dear ${escapeHtml(auth.ctx.user.name || "Partner")},</p>
+        <p style="margin:0 0 16px 0;color:#475569">
+          <span style="vertical-align:middle;margin-right:6px">${EMAIL_ICONS.checkCircle}</span>
+          Your payment has been verified and your consultancy portal access is now active.
+        </p>
+        ${renderDetailRows([
+          { label: "Order Reference", value: parsed.data.razorpay_order_id },
+          { label: "Status", value: "Verified & Active" },
+        ])}
+        ${emailCtaButton(`${baseUrl}/consultancy/dashboard/suppliers`, "Open Subscriber Portal")}
+      `,
+    }),
   });
 
   return jsonSuccess(c, {

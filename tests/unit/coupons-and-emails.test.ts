@@ -250,6 +250,14 @@ describe("Coupons & Transactional Email System", () => {
     };
     expect(emailSentJson.data.coupon.emailSentAt).toBeTruthy();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [, sentInit] = fetchSpy.mock.calls[0]!;
+    const sentBody = JSON.parse(String(sentInit?.body)) as { html: string };
+    expect(sentBody.html).toContain("<svg");
+    expect(sentBody.html).toContain("#1e3a5f");
+    expect(sentBody.html).toContain("#8c6d3f");
+    expect(sentBody.html).toContain("#fdfcf9");
+    expect(sentBody.html).toContain("NEHA100");
+    expect(sentBody.html).not.toMatch(/\p{Extended_Pictographic}/u);
 
     // Calling /email a second time for the same coupon must fail with 409 and never send twice
     const duplicateEmailRes = await app.request(

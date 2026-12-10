@@ -3,9 +3,14 @@ import { createOrderSchema } from "@devashish/shared";
 import type { WorkerBindings } from "../../../env";
 import { requireApiAuth } from "../../../lib/auth";
 import {
+  EMAIL_ICONS,
+  emailCtaButton,
   escapeHtml,
+  getAppBaseUrl,
   jsonError,
   jsonSuccess,
+  renderBrandedEmail,
+  renderDetailRows,
   sendTransactionalEmail,
 } from "../../../lib/http";
 import { createRazorpayOrder } from "../../../lib/security";
@@ -82,10 +87,29 @@ paymentsPostCreateOrderRoutes.post("/create-order", async (c) => {
       razorpayOrderId: freeRef,
       razorpayPaymentId: freeRef,
     });
+    const baseUrl = getAppBaseUrl(c.env);
     await sendTransactionalEmail(c.env, {
       to: auth.ctx.user.email,
       subject: "Consultancy Enrollment Unlocked — Devashish Perfumery House",
-      html: `<p>Your coupon <strong>${escapeHtml(couponCode ?? "")}</strong> has unlocked <strong>${escapeHtml(pkg.name)}</strong>. Access is now active in your dashboard.</p>`,
+      html: renderBrandedEmail({
+        preheader: `Your ${pkg.name} consultancy access is now active.`,
+        eyebrow: "Membership Active",
+        heading: "Consultancy Access Unlocked",
+        appUrl: baseUrl,
+        bodyHtml: `
+          <p style="margin:0 0 14px 0">Dear ${escapeHtml(auth.ctx.user.name || "Partner")},</p>
+          <p style="margin:0 0 16px 0;color:#475569">
+            <span style="vertical-align:middle;margin-right:6px">${EMAIL_ICONS.checkCircle}</span>
+            Your coupon has been redeemed and your consultancy membership is now active.
+          </p>
+          ${renderDetailRows([
+            { label: "Plan", value: pkg.name },
+            { label: "Coupon Applied", value: couponCode ?? "-" },
+            { label: "Amount Paid", value: "INR 0 (100% Off)" },
+          ])}
+          ${emailCtaButton(`${baseUrl}/consultancy/dashboard/suppliers`, "Open Subscriber Portal")}
+        `,
+      }),
     });
     return jsonSuccess(
       c,
