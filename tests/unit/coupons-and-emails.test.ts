@@ -82,6 +82,76 @@ describe("Coupons & Transactional Email System", () => {
     expect(payload.from).toContain("noreply@devashishperfumeryhouse.com");
   });
 
+  it("sends email via Brevo API key (no domain DNS needed) and Gmail Apps Script relay", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ messageId: "<brevo_1>" }), {
+          status: 201,
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: false, error: "Bad secret" }), {
+          status: 200,
+        }),
+      );
+
+    const brevoRes = await sendTransactionalEmail(
+      {
+        ...PREVIEW_ENV,
+        BREVO_API_KEY: "xkeysib-test-123",
+        EMAIL_FROM: "Devashish Desk <devashish@gmail.com>",
+      },
+      {
+        to: "buyer@example.com",
+        subject: "Coupon",
+        html: "<p>Use SAVE20</p>",
+      },
+    );
+    expect(brevoRes).toEqual({ sent: true });
+    const [brevoUrl, brevoInit] = fetchSpy.mock.calls[0]!;
+    expect(brevoUrl).toBe("https://api.brevo.com/v3/smtp/email");
+    expect((brevoInit?.headers as Record<string, string>)["api-key"]).toBe(
+      "xkeysib-test-123",
+    );
+    expect(JSON.parse(String(brevoInit?.body))).toMatchObject({
+      sender: { name: "Devashish Desk", email: "devashish@gmail.com" },
+      to: [{ email: "buyer@example.com" }],
+      subject: "Coupon",
+    });
+
+    const gmailOk = await sendTransactionalEmail(
+      {
+        ...PREVIEW_ENV,
+        GMAIL_WEBHOOK_URL: "https://script.google.com/macros/s/test/exec",
+        GMAIL_WEBHOOK_SECRET: "sec_123",
+      },
+      {
+        to: "buyer@example.com",
+        subject: "Reminder",
+        html: "<p>Pick a plan</p>",
+      },
+    );
+    expect(gmailOk).toEqual({ sent: true });
+
+    const gmailErr = await sendTransactionalEmail(
+      {
+        ...PREVIEW_ENV,
+        GMAIL_WEBHOOK_URL: "https://script.google.com/macros/s/test/exec",
+        GMAIL_WEBHOOK_SECRET: "wrong",
+      },
+      {
+        to: "buyer@example.com",
+        subject: "Reminder",
+        html: "<p>Pick a plan</p>",
+      },
+    );
+    expect(gmailErr).toEqual({ sent: false, error: "Bad secret" });
+  });
+
   it("validates coupons, sends coupon emails, activates 100% free checkout, and blocks refund on free orders", async () => {
     const adminCookie = await loginAsAdmin(PREVIEW_ENV);
     const studentA = await signUpMember(
@@ -136,7 +206,7 @@ describe("Coupons & Transactional Email System", () => {
     };
     expect(noEmailJson.data.coupon.code).toBe("NEHA100");
     expect(noEmailJson.data.coupon.emailSentAt).toBeNull();
-    expect(noEmailJson.data.emailError).toContain("RESEND_API_KEY");
+    expect(noEmailJson.data.emailError).toContain("not configured");
 
     // 2. Duplicate code is rejected with 409
     const dupRes = await app.request(

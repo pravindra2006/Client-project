@@ -201,7 +201,7 @@ export function AdminCouponsPage() {
               void wrap("reminders", async () => {
                 const r = await runAdminPlanReminders();
                 if (r.skipped > 0 && r.sent === 0) {
-                  return `Found ${r.candidates} user(s) due, but email is not configured (RESEND_API_KEY).`;
+                  return `Found ${r.candidates} user(s) due, but email service is not configured yet.`;
                 }
                 return `Reminder run done — ${r.sent} sent, ${r.failed} failed (${r.candidates} due).`;
               })

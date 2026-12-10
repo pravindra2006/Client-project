@@ -162,7 +162,7 @@ adminCouponsRoutes.post("/coupons", async (c) => {
         );
       }
       emailError = outcome.skipped
-        ? "Coupon created, but email is not configured (RESEND_API_KEY missing)."
+        ? "Coupon created, but email service is not configured yet."
         : "Coupon created, but the email could not be sent.";
     }
   }
@@ -266,7 +266,7 @@ adminCouponsRoutes.post("/coupons/:id/email", async (c) => {
       c,
       outcome.skipped ? "EMAIL_NOT_CONFIGURED" : "EMAIL_FAILED",
       outcome.skipped
-        ? "Email is not configured (RESEND_API_KEY missing)."
+        ? "Email service is not configured yet."
         : "The email could not be sent. Please try again.",
       422,
     );

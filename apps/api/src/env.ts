@@ -22,6 +22,9 @@ export interface WorkerBindings {
   RAZORPAY_KEY_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
   RESEND_API_KEY?: string;
+  BREVO_API_KEY?: string;
+  GMAIL_WEBHOOK_URL?: string;
+  GMAIL_WEBHOOK_SECRET?: string;
   ADMIN_ALERT_EMAIL?: string;
   EMAIL_FROM?: string;
   /** Days after sign-up before the "no plan yet" reminder is emailed (default 2). */
