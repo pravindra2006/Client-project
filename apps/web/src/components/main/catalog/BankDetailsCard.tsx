@@ -71,47 +71,47 @@ export function BankDetailsCard({
       <div className="lg:col-span-7 space-y-5">
         <div className="border-b border-border-subtle pb-3">
           <p className="eyebrow-label text-champagne">Official Trade Banking</p>
-          <h3 className="font-serif text-2xl font-semibold text-charcoal mt-0.5">
+          <h3 className="text-2xl font-semibold text-charcoal mt-0.5">
             HDFC Bank Account &amp; Digital Payment Details
           </h3>
         </div>
 
         <dl className="divide-y divide-border-subtle text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-            <dt className="text-xs uppercase tracking-wider text-muted">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Account Name
             </dt>
             <dd className="font-semibold text-charcoal">{accountName}</dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-            <dt className="text-xs uppercase tracking-wider text-muted">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Bank &amp; Branch
             </dt>
             <dd className="font-semibold text-charcoal">{bankName}</dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-            <dt className="text-xs uppercase tracking-wider text-muted">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Account Number
             </dt>
-            <dd className="flex items-center gap-2 font-mono font-bold text-charcoal">
+            <dd className="flex items-center gap-2 tabular-nums font-bold text-charcoal">
               {accountNumber}
               <CopyChip value={accountNumber} label="Account Number" />
             </dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-            <dt className="text-xs uppercase tracking-wider text-muted">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               IFSC Code
             </dt>
-            <dd className="flex items-center gap-2 font-mono font-bold text-charcoal">
+            <dd className="flex items-center gap-2 tabular-nums font-bold text-charcoal">
               {ifsc}
               <CopyChip value={ifsc} label="IFSC Code" />
             </dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-            <dt className="text-xs uppercase tracking-wider text-muted">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               {upiApps}
             </dt>
-            <dd className="flex items-center gap-2 font-mono font-bold text-charcoal">
+            <dd className="flex items-center gap-2 tabular-nums font-bold text-charcoal">
               {upiNumber}
               <CopyChip value={upiNumber} label="UPI Number" />
             </dd>
@@ -121,7 +121,7 @@ export function BankDetailsCard({
 
       <div className="lg:col-span-5 rounded-md border border-border-subtle bg-ivory p-6 space-y-3">
         <p className="eyebrow-label text-champagne">Trade Policy</p>
-        <h4 className="font-serif text-xl font-semibold text-charcoal">
+        <h4 className="text-xl font-semibold text-charcoal">
           Terms &amp; Conditions
         </h4>
         <ol className="space-y-2 text-xs text-charcoal/90 list-decimal list-inside leading-relaxed">

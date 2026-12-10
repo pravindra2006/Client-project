@@ -300,7 +300,7 @@ export function ConsultancyLandingPage() {
                 {heroSection?.eyebrow ??
                   "Zero-to-End Fragrance Business Ecosystem"}
               </span>
-              <h1 className="font-serif text-4xl font-semibold leading-[1.08] text-surface sm:text-5xl lg:text-6xl">
+              <h1 className="text-3xl font-bold leading-tight text-surface sm:text-4xl lg:text-5xl">
                 {heroSection?.title ??
                   "Verified Suppliers & Turnkey Business Consultancy"}
               </h1>
@@ -347,10 +347,10 @@ export function ConsultancyLandingPage() {
                   },
                 ].map((stat) => (
                   <div key={stat.label}>
-                    <dt className="text-[11px] uppercase tracking-wider text-surface/55">
+                    <dt className="text-xs uppercase tracking-wide text-surface/55">
                       {stat.label}
                     </dt>
-                    <dd className="mt-1 font-serif text-3xl font-semibold text-gradient-gold">
+                    <dd className="mt-1 text-3xl font-semibold text-[#e9d5a8]">
                       {stat.value}
                     </dd>
                   </div>
@@ -409,7 +409,7 @@ export function ConsultancyLandingPage() {
                 >
                   <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-soft text-indigo transition-colors group-hover:bg-indigo group-hover:text-surface">
                     <Icon className="h-5 w-5" aria-hidden="true" />
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-champagne text-[10px] font-bold text-surface ring-2 ring-surface">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-champagne text-xs font-bold text-surface ring-2 ring-surface">
                       {step.n}
                     </span>
                   </span>
@@ -499,7 +499,7 @@ export function ConsultancyLandingPage() {
                       </span>
                     ) : null}
                     <span
-                      className={`inline-flex items-center gap-1 pt-0.5 text-[11px] font-medium ${
+                      className={`inline-flex items-center gap-1 pt-0.5 text-xs font-medium ${
                         cat.verifiedVendorCount > 0
                           ? "text-success"
                           : "text-muted"
@@ -544,7 +544,7 @@ export function ConsultancyLandingPage() {
               <div>
                 <p className="font-semibold text-charcoal">
                   Live supplier preview
-                  <span className="ml-2 inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-semibold text-success align-middle">
+                  <span className="ml-2 inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success align-middle">
                     {matchData?.totalMatched ?? 0} matched
                   </span>
                 </p>
@@ -641,7 +641,7 @@ export function ConsultancyLandingPage() {
                         {v.city}
                         {v.state ? `, ${v.state}` : ""}
                       </span>
-                      <Badge variant="outline" className="text-[11px]">
+                      <Badge variant="outline" className="text-xs">
                         {v.category}
                       </Badge>
                     </div>
@@ -685,7 +685,7 @@ export function ConsultancyLandingPage() {
                           </span>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="text-[11px]">
+                          <Badge variant="outline" className="text-xs">
                             {v.category}
                           </Badge>
                         </TableCell>
@@ -738,7 +738,7 @@ export function ConsultancyLandingPage() {
               <p className="eyebrow-label text-indigo">
                 Step 2 · Choose your bundle
               </p>
-              <h2 className="font-serif text-3xl font-semibold leading-tight text-charcoal sm:text-4xl">
+              <h2 className="text-3xl font-semibold leading-tight text-charcoal sm:text-4xl">
                 Simple plans. Pay only for the access you need.
               </h2>
               <p className="text-sm sm:text-base text-muted leading-relaxed">
@@ -808,7 +808,7 @@ export function ConsultancyLandingPage() {
               <span className="inline-flex rounded-full bg-champagne px-3 py-1 text-xs font-semibold text-surface">
                 Step 3 · 100% Free
               </span>
-              <h2 className="font-serif text-3xl font-semibold leading-tight text-surface">
+              <h2 className="text-3xl font-semibold leading-tight text-surface">
                 {formConfig?.heading ?? "Request a Custom Consultancy Quote"}
               </h2>
               <p className="text-sm text-surface/75 leading-relaxed">
@@ -866,7 +866,7 @@ export function ConsultancyLandingPage() {
                   <Badge variant="success">
                     Reference: {createdLead.referenceCode}
                   </Badge>
-                  <h3 className="font-serif text-2xl font-semibold text-charcoal">
+                  <h3 className="text-2xl font-semibold text-charcoal">
                     {formConfig?.successHeading ??
                       "Consultancy Quote Request Logged"}
                   </h3>
@@ -1019,7 +1019,7 @@ export function ConsultancyLandingPage() {
                   <Send className="h-4 w-4" aria-hidden="true" />
                   {formConfig?.submitLabel ?? "Request Free Consultancy Quote"}
                 </Button>
-                <p className="text-center text-[11px] text-muted">
+                <p className="text-center text-xs text-muted">
                   No spam. We only use your number to share your quote.
                 </p>
               </form>
@@ -1047,7 +1047,7 @@ export function ConsultancyLandingPage() {
                   {sec.eyebrow ? (
                     <p className="eyebrow-label text-indigo">{sec.eyebrow}</p>
                   ) : null}
-                  <h2 className="font-serif text-3xl font-semibold leading-tight">
+                  <h2 className="text-3xl font-semibold leading-tight">
                     {sec.title}
                   </h2>
                   {sec.subtitle ? (
@@ -1115,7 +1115,7 @@ export function ConsultancyLandingPage() {
               {sec.eyebrow ? (
                 <p className="eyebrow-label text-champagne">{sec.eyebrow}</p>
               ) : null}
-              <h2 className="font-serif text-3xl font-semibold">{sec.title}</h2>
+              <h2 className="text-3xl font-semibold">{sec.title}</h2>
               {sec.subtitle ? (
                 <p className="text-sm opacity-85">{sec.subtitle}</p>
               ) : null}
@@ -1136,7 +1136,7 @@ export function ConsultancyLandingPage() {
           />
           <div className="relative mx-auto max-w-2xl space-y-4">
             <Sparkles className="mx-auto h-7 w-7 text-surface/80" aria-hidden="true" />
-            <h2 className="font-serif text-3xl font-semibold leading-tight text-surface sm:text-4xl">
+            <h2 className="text-3xl font-semibold leading-tight text-surface sm:text-4xl">
               Ready to build your fragrance business?
             </h2>
             <p className="text-sm sm:text-base text-surface/85">

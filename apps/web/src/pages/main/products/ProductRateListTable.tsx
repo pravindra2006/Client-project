@@ -88,10 +88,10 @@ export function ProductRateListTable({ items }: { items: ProductDto[] }) {
                     <Badge variant="outline">{p.fragranceFamily}</Badge>
                   </div>
                 </TableCell>
-                <TableCell className="text-right font-mono font-semibold text-charcoal">
+                <TableCell className="text-right tabular-nums font-semibold text-charcoal">
                   {excl !== null ? `${formatInr(excl)}.00` : "Quote"}
                 </TableCell>
-                <TableCell className="text-right font-mono font-bold text-champagne">
+                <TableCell className="text-right tabular-nums font-bold text-champagne">
                   {incl !== null ? `${formatInr(incl)}.00` : "Quote"}
                 </TableCell>
                 <TableCell className="text-right">

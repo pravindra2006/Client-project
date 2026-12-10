@@ -291,7 +291,7 @@ export function ConsultancyFormBuilderTab({
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-xl font-semibold text-charcoal">
+          <h2 className="text-xl font-semibold text-charcoal">
             Questions &amp; Checkboxes on Form ({sortedFields.length})
           </h2>
           <Button

@@ -243,12 +243,12 @@ export function ConsultancyPlansTab({
                   ) : null}
                 </div>
                 {p.bundleLabel ? (
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-champagne">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-champagne">
                     {p.bundleLabel}
                   </p>
                 ) : null}
                 <CardTitle className="text-lg">{p.name}</CardTitle>
-                <p className="font-mono text-2xl font-bold text-charcoal">
+                <p className="tabular-nums text-2xl font-bold text-charcoal">
                   {formatInr(p.priceInr)}
                   <span className="text-xs font-normal text-muted">
                     {" "}
@@ -273,7 +273,7 @@ export function ConsultancyPlansTab({
                     {p.consultationCredits} Calls &bull; {p.liveClassQuota} Live
                     Q&amp;A
                   </p>
-                  <div className="flex flex-wrap gap-3 pt-1 text-[11px]">
+                  <div className="flex flex-wrap gap-3 pt-1 text-xs">
                     <span
                       className={
                         p.includeMarketingSocial !== false
@@ -435,7 +435,7 @@ export function ConsultancyPlansTab({
             <div className="rounded-lg border border-indigo/20 bg-ivory p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo">
                     Vendor Categories Unlocked in This Price
                   </p>
                   <p className="text-xs text-muted">
@@ -506,7 +506,7 @@ export function ConsultancyPlansTab({
 
             {modules.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Learning Modules Unlocked
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -530,7 +530,7 @@ export function ConsultancyPlansTab({
 
             <div className="space-y-2 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Bullet Highlights Shown on Bundle Card
                 </p>
                 <Button

@@ -18,7 +18,7 @@ export function EnquiryPage() {
       <section aria-labelledby="enquiry-bank-heading" className="space-y-4">
         <h2
           id="enquiry-bank-heading"
-          className="font-serif text-2xl font-semibold text-charcoal"
+          className="text-2xl font-semibold text-charcoal"
         >
           Official Bank Details &amp; Advance Order Policy
         </h2>

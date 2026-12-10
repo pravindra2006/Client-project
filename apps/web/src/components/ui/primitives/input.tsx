@@ -95,11 +95,11 @@ export function FormField({
       </Label>
       {children}
       {error ? (
-        <p role="alert" className="text-xs font-medium text-locked">
+        <p role="alert" className="text-sm font-medium text-locked">
           {error}
         </p>
       ) : displayHelper ? (
-        <p className="text-xs text-muted">{displayHelper}</p>
+        <p className="text-sm text-muted">{displayHelper}</p>
       ) : null}
     </div>
   );

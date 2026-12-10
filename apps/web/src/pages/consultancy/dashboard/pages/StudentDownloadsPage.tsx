@@ -44,7 +44,7 @@ export function StudentDownloadsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-3xl font-semibold">Resource Library</h1>
+      <h1 className="text-3xl font-semibold">Resource Library</h1>
       {downloadError ? <Alert variant="error">{downloadError}</Alert> : null}
       <Table>
         <TableHeader>

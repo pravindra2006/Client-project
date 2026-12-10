@@ -335,10 +335,10 @@ export function StudentSuppliersPage() {
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-champagne">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-champagne">
                       {s.category}
                     </p>
-                    <h2 className="font-serif text-xl font-semibold text-charcoal">
+                    <h2 className="text-xl font-semibold text-charcoal">
                       {s.supplierName}
                     </h2>
                     {s.contactPerson ? (

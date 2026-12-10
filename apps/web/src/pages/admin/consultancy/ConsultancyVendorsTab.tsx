@@ -183,7 +183,7 @@ export function ConsultancyVendorsTab({
           {formError ? <Alert variant="error">{formError}</Alert> : null}
 
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-charcoal">
+            <p className="text-xs font-semibold uppercase tracking-wide text-charcoal">
               Required Details
             </p>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -275,7 +275,7 @@ export function ConsultancyVendorsTab({
           </div>
 
           <div className="space-y-3 rounded-lg border border-border-subtle bg-champagne-soft/20 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Optional Details (Social Media, Website &amp; Extra Info)
             </p>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">

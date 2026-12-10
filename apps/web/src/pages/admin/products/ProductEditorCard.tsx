@@ -236,7 +236,7 @@ export function ProductEditorCard({
         </FormField>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Suitable Industries
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

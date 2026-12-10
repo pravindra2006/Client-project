@@ -272,7 +272,7 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
             />
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="h-px flex-1 bg-border-subtle" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted">
                 or use email
               </span>
               <span className="h-px flex-1 bg-border-subtle" />

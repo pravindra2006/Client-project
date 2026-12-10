@@ -150,10 +150,10 @@ export function StudentDashboardLayout() {
       <div className="flex flex-col h-full space-y-6">
         <div className="space-y-2 border-b border-border-subtle pb-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               B2B Partner Portal
             </p>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-success"
                 aria-hidden="true"
@@ -161,7 +161,7 @@ export function StudentDashboardLayout() {
               Logged in
             </span>
           </div>
-          <p className="font-serif text-lg font-semibold truncate">
+          <p className="text-lg font-semibold truncate">
             {currentUser.user.name || currentUser.user.email}
           </p>
           <p className="text-xs text-muted truncate">
@@ -252,7 +252,7 @@ export function StudentDashboardLayout() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
       <div className="flex items-center justify-between border-b border-border-subtle bg-surface px-4 py-3 lg:hidden">
-        <span className="font-serif text-base font-semibold">
+        <span className="text-base font-semibold">
           B2B Partner Portal
         </span>
         <Button

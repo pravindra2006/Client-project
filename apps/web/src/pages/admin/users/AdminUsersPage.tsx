@@ -247,7 +247,7 @@ export function AdminUsersPage() {
                               </p>
                               <p className="text-xs text-muted">{user.email}</p>
                               {user.emailVerified ? (
-                                <p className="text-[10px] font-medium uppercase tracking-wide text-success">
+                                <p className="text-xs font-medium uppercase tracking-wide text-success">
                                   Verified email
                                 </p>
                               ) : null}

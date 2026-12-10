@@ -58,7 +58,7 @@ export function EmptyState({
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-champagne-soft text-champagne ring-8 ring-champagne-soft/40">
         {icon ?? <Inbox className="h-6 w-6" aria-hidden="true" />}
       </div>
-      <h3 className="font-serif text-xl font-semibold text-charcoal">
+      <h3 className="text-xl font-semibold text-charcoal">
         {title}
       </h3>
       <p className="mt-2 max-w-md text-sm text-muted">{description}</p>
@@ -91,7 +91,7 @@ export function ErrorState({
       <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-locked shadow-2xs">
         <AlertTriangle className="h-5 w-5" aria-hidden="true" />
       </div>
-      <h3 className="font-serif text-lg font-semibold text-locked">{title}</h3>
+      <h3 className="text-lg font-semibold text-locked">{title}</h3>
       <p className="mt-1.5 max-w-md text-sm text-charcoal/80">{description}</p>
       {onRetry ? (
         <Button

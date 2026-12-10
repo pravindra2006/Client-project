@@ -89,7 +89,7 @@ export function StudentLessonViewerPage() {
 
       {actionError ? <Alert variant="error">{actionError}</Alert> : null}
 
-      <h1 className="font-serif text-3xl font-semibold">{lesson.title}</h1>
+      <h1 className="text-3xl font-semibold">{lesson.title}</h1>
 
       {lesson.signedVideoUrl ? (
         <div className="relative overflow-hidden rounded-lg bg-charcoal">
@@ -99,7 +99,7 @@ export function StudentLessonViewerPage() {
             controlsList="nodownload"
             className="aspect-video w-full"
           />
-          <div className="pointer-events-none absolute right-3 top-3 rounded bg-charcoal/70 px-2 py-1 font-mono text-[10px] text-surface/80">
+          <div className="pointer-events-none absolute right-3 top-3 rounded bg-charcoal/70 px-2 py-1 font-mono text-xs text-surface/80">
             Licensed: {watermarkIdentity}
           </div>
         </div>
@@ -116,7 +116,7 @@ export function StudentLessonViewerPage() {
       {lesson.resources.length > 0 ? (
         <Card>
           <CardContent className="p-6 space-y-3">
-            <h2 className="font-serif text-xl font-semibold">
+            <h2 className="text-xl font-semibold">
               Private Downloads (60s Signed URL)
             </h2>
             {lesson.resources.map((r) => (

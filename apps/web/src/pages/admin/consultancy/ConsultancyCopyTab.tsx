@@ -136,7 +136,7 @@ export function ConsultancyCopyTab({
 
           <div className="space-y-2 rounded-lg border border-border-subtle bg-champagne-soft/25 p-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Included Membership Highlights ({benefitsList.length})
               </p>
               <Button

@@ -53,14 +53,14 @@ export function PackagePlanCard({
           {pkg.bundleLabel ? (
             <p
               className={cn(
-                "text-[11px] font-semibold uppercase tracking-wider",
+                "text-xs font-semibold uppercase tracking-wide",
                 featured ? "text-indigo" : "text-champagne",
               )}
             >
               {pkg.bundleLabel}
             </p>
           ) : null}
-          <h3 className="font-serif text-2xl font-semibold leading-tight text-charcoal">
+          <h3 className="text-2xl font-semibold leading-tight text-charcoal">
             {pkg.name}
           </h3>
           {pkg.tagline ? (
@@ -85,13 +85,13 @@ export function PackagePlanCard({
               <p className="text-lg font-bold text-indigo tabular-nums">
                 {pkg.consultationCredits}
               </p>
-              <p className="text-[11px] text-muted">1-on-1 expert calls</p>
+              <p className="text-xs text-muted">1-on-1 expert calls</p>
             </div>
             <div className="rounded-lg bg-champagne-soft px-3 py-2">
               <p className="text-lg font-bold text-champagne tabular-nums">
                 {pkg.liveClassQuota}
               </p>
-              <p className="text-[11px] text-muted">Live Q&amp;A sessions</p>
+              <p className="text-xs text-muted">Live Q&amp;A sessions</p>
             </div>
           </div>
         ) : null}
@@ -116,7 +116,7 @@ export function PackagePlanCard({
               {catNames.map((name) => (
                 <span
                   key={name}
-                  className="rounded-md bg-frame px-2 py-0.5 text-[11px] font-medium text-charcoal/80"
+                  className="rounded-md bg-frame px-2 py-0.5 text-xs font-medium text-charcoal/80"
                 >
                   {name}
                 </span>

@@ -69,10 +69,10 @@ export function ConsultancyLayout() {
               <Briefcase className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="flex flex-col leading-none min-w-0">
-              <span className="font-serif text-base sm:text-lg font-semibold truncate transition-colors group-hover:text-indigo">
+              <span className="text-base sm:text-lg font-semibold truncate transition-colors group-hover:text-indigo">
                 {portalTitle}
               </span>
-              <span className="hidden sm:block text-xs uppercase tracking-wider text-indigo truncate">
+              <span className="hidden sm:block text-xs uppercase tracking-wide text-indigo truncate">
                 {config.brandSubtitle || brandName}
               </span>
             </span>
@@ -329,7 +329,7 @@ export function ConsultancyLayout() {
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-surface">
                 <Briefcase className="h-5 w-5" aria-hidden="true" />
               </span>
-              <p className="font-serif text-xl font-semibold text-surface">
+              <p className="text-xl font-semibold text-surface">
                 {footerTitle}
               </p>
             </div>
@@ -339,7 +339,7 @@ export function ConsultancyLayout() {
             </p>
           </div>
           <div className="space-y-3 md:col-span-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-surface/45">
+            <p className="text-xs font-semibold uppercase tracking-wide text-surface/45">
               Explore
             </p>
             <ul className="space-y-2 text-sm">
@@ -356,7 +356,7 @@ export function ConsultancyLayout() {
             </ul>
           </div>
           <div className="space-y-3 md:col-span-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-surface/45">
+            <p className="text-xs font-semibold uppercase tracking-wide text-surface/45">
               Account
             </p>
             <ul className="space-y-2 text-sm">

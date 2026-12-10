@@ -42,7 +42,7 @@ export function LockedGate({
           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
           Access Locked — Active Enrollment Required
         </Badge>
-        <h2 className="font-serif text-2xl font-semibold">
+        <h2 className="text-2xl font-semibold">
           {config?.portalLockedTitle || title}
         </h2>
         <p className="text-sm text-charcoal/80">

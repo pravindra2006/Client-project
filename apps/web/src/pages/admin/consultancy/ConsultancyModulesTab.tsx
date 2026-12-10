@@ -247,7 +247,7 @@ export function ConsultancyModulesTab({
 
       {modules.length > 0 ? (
         <div className="space-y-3">
-          <h3 className="font-serif text-lg font-semibold text-charcoal">
+          <h3 className="text-lg font-semibold text-charcoal">
             Curriculum Overview ({modules.length} Modules, {lessons.length}{" "}
             Lessons)
           </h3>

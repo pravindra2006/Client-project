@@ -173,7 +173,7 @@ export function BusinessNavigatorWidget({
                 </Badge>
               ) : null}
             </div>
-            <h3 className="font-serif text-2xl font-semibold text-charcoal">
+            <h3 className="text-2xl font-semibold text-charcoal">
               Fragrance Business Navigator
             </h3>
             <p className="text-xs text-muted max-w-2xl">
@@ -228,7 +228,7 @@ export function BusinessNavigatorWidget({
                   <p className="text-xs text-charcoal">
                     {roadmap.consultancySummary}
                   </p>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     {roadmap.indicativeBudgetNote}
                   </p>
                 </div>
@@ -236,7 +236,7 @@ export function BusinessNavigatorWidget({
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <Card className="bg-ivory">
                     <CardContent className="p-4 space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-indigo">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo">
                         Recommended Supplier Categories
                       </p>
                       <ul className="space-y-1.5 text-xs">
@@ -259,7 +259,7 @@ export function BusinessNavigatorWidget({
 
                   <Card className="bg-ivory">
                     <CardContent className="p-4 space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-indigo">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo">
                         Recommended Learning Modules
                       </p>
                       <ul className="space-y-1.5 text-xs">
@@ -276,7 +276,7 @@ export function BusinessNavigatorWidget({
 
                   <Card className="bg-ivory">
                     <CardContent className="p-4 space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-indigo">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo">
                         Suggested Next Tasks
                       </p>
                       <ul className="space-y-2 text-xs">

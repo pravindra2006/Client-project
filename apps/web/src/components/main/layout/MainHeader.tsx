@@ -122,11 +122,11 @@ export function MainHeader({
           >
             <HouseCrest />
             <span className="flex min-w-0 flex-col leading-none">
-              <span className="truncate font-serif text-[15px] sm:text-lg xl:text-xl font-semibold tracking-tight text-charcoal transition-colors group-hover:text-champagne">
+              <span className="truncate text-[15px] sm:text-lg xl:text-xl font-semibold tracking-tight text-charcoal transition-colors group-hover:text-champagne">
                 {brandName}
               </span>
               {identity.established_year ? (
-                <span className="hidden xl:block mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-champagne">
+                <span className="hidden xl:block mt-0.5 text-xs font-medium uppercase tracking-wide text-champagne">
                   Est. {identity.established_year} &bull; Indore
                 </span>
               ) : null}
@@ -171,7 +171,7 @@ export function MainHeader({
                         className="mega-dropdown-enter absolute left-0 top-full w-[480px] rounded-lg border border-border-subtle bg-surface p-5 shadow-xl"
                       >
                         <div className="mb-3 flex items-center justify-between border-b border-border-subtle pb-2">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-champagne">
+                          <span className="text-xs font-semibold uppercase tracking-wide text-champagne">
                             Industrial Fragrance Categories
                           </span>
                           <Link

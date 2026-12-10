@@ -73,7 +73,7 @@ export function CategoryEditorCard({
 
         {categories.length > 0 ? (
           <div className="space-y-2 border-t border-border-subtle pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Existing Categories ({categories.length})
             </p>
             <div className="flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export function CategoryEditorCard({
                   >
                     {cat.name}
                   </button>
-                  <Badge variant="default" className="text-[10px] px-1.5 py-0">
+                  <Badge variant="default" className="text-xs px-1.5 py-0">
                     /{cat.slug}
                   </Badge>
                   <button

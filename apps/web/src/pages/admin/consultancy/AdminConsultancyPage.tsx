@@ -155,7 +155,7 @@ export function AdminConsultancyPage() {
                   <span className="block text-sm font-semibold leading-tight">
                     <span className="text-muted/70">{i + 1}.</span> {tab.label}
                   </span>
-                  <span className="hidden text-[11px] font-normal text-muted sm:block truncate">
+                  <span className="hidden text-xs font-normal text-muted sm:block truncate">
                     {tab.meta}
                   </span>
                 </span>

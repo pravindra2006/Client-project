@@ -48,7 +48,7 @@ export function StudentEnquiriesPage() {
                     <span className="font-mono text-xs text-indigo">
                       {lead.referenceCode}
                     </span>
-                    <h2 className="font-serif text-lg font-semibold text-charcoal">
+                    <h2 className="text-lg font-semibold text-charcoal">
                       {lead.businessStage || "Consultancy Request"}
                     </h2>
                     <p className="text-xs text-muted">
@@ -82,7 +82,7 @@ export function StudentEnquiriesPage() {
                         <span>
                           <strong>{q.quoteNumber}</strong> — {q.title}
                         </span>
-                        <span className="font-mono font-bold">
+                        <span className="tabular-nums font-bold">
                           {formatInr(q.totalPaise / 100)}
                         </span>
                       </div>

@@ -27,7 +27,7 @@ export function HomeHeroSection({
               {readSectionString(c, "eyebrow") ??
                 "Est. 2002 • Palda & Machal, Indore"}
             </p>
-            <h1 className="font-serif text-4xl font-semibold leading-[1.1] text-charcoal sm:text-5xl lg:text-[56px]">
+            <h1 className="text-3xl font-bold leading-tight text-charcoal sm:text-4xl lg:text-5xl">
               {readSectionString(c, "headline") ?? section.title}
             </h1>
             {subheadline ? (
@@ -109,19 +109,19 @@ export function HomeHeroSection({
 
             <div className="grid grid-cols-3 gap-4 border-t border-border-subtle pt-6">
               <div>
-                <p className="font-serif text-2xl font-semibold text-charcoal">
+                <p className="text-2xl font-semibold text-charcoal">
                   2002
                 </p>
                 <p className="text-xs text-muted">Established</p>
               </div>
               <div>
-                <p className="font-serif text-2xl font-semibold text-charcoal">
+                <p className="text-2xl font-semibold text-charcoal">
                   107+
                 </p>
                 <p className="text-xs text-muted">Rate-Listed Oils</p>
               </div>
               <div>
-                <p className="font-serif text-2xl font-semibold text-charcoal">
+                <p className="text-2xl font-semibold text-charcoal">
                   5 Kg
                 </p>
                 <p className="text-xs text-muted">Minimum Order</p>
@@ -178,7 +178,7 @@ export function HomeCompanyIntroSection({
             {eyebrow ? (
               <p className="eyebrow-label text-champagne">{eyebrow}</p>
             ) : null}
-            <h2 className="font-serif text-3xl font-semibold text-charcoal sm:text-4xl">
+            <h2 className="text-3xl font-semibold text-charcoal sm:text-4xl">
               {readSectionString(c, "headline") ?? section.title}
             </h2>
             {body ? (
@@ -199,17 +199,17 @@ export function HomeCompanyIntroSection({
                   key={idx}
                   className="flex items-baseline justify-between py-4"
                 >
-                  <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted">
                     {typeof rec.label === "string" ? rec.label : ""}
                   </span>
-                  <span className="font-serif text-2xl font-semibold text-charcoal">
+                  <span className="text-2xl font-semibold text-charcoal">
                     {typeof rec.value === "string" ? rec.value : "-"}
                   </span>
                 </div>
               );
             })}
             <div className="flex items-baseline justify-between py-4">
-              <span className="text-xs font-medium uppercase tracking-wider text-muted">
+              <span className="text-xs font-medium uppercase tracking-wide text-muted">
                 Manufacturing Plants
               </span>
               <span className="text-sm font-semibold text-charcoal">

@@ -187,7 +187,7 @@ export function AdminExecutivePage() {
                       </span>
                     </p>
                   </div>
-                  <Badge variant="outline" className="hidden shrink-0 text-[11px] text-muted sm:inline-flex">
+                  <Badge variant="outline" className="hidden shrink-0 text-xs text-muted sm:inline-flex">
                     {formatDateTimeInr(l.createdAt)}
                   </Badge>
                 </li>

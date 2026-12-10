@@ -263,7 +263,7 @@ export function CmsMediaTab({
 
       {galleryItems.length > 0 ? (
         <div className="space-y-3">
-          <h3 className="font-serif text-lg font-semibold text-charcoal">
+          <h3 className="text-lg font-semibold text-charcoal">
             Published Gallery Photos ({galleryItems.length})
           </h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -305,7 +305,7 @@ export function CmsMediaTab({
 
       {testimonials.length > 0 ? (
         <div className="space-y-3">
-          <h3 className="font-serif text-lg font-semibold text-charcoal">
+          <h3 className="text-lg font-semibold text-charcoal">
             Published Partner Reviews ({testimonials.length})
           </h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

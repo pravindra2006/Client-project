@@ -381,7 +381,7 @@ export function StudioPageFormWorkspace({
                             aria-hidden="true"
                           />
                           <div className="min-w-0">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-indigo">
                               {SECTION_LABELS[sec.type]}
                             </p>
                             <p className="text-sm font-semibold text-charcoal truncate">
@@ -591,14 +591,14 @@ export function StudioPageFormWorkspace({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider opacity-75">
+                      <span className="text-xs font-semibold uppercase tracking-wide opacity-75">
                         {SECTION_LABELS[b.type]}
                       </span>
-                      <span className="text-[10px] underline opacity-75">
+                      <span className="text-xs underline opacity-75">
                         Click to edit
                       </span>
                     </div>
-                    <h3 className="font-serif text-xl font-semibold">
+                    <h3 className="text-xl font-semibold">
                       {b.title}
                     </h3>
                     {b.subtitle ? (

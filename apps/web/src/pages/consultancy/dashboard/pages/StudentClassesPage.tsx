@@ -29,7 +29,7 @@ export function StudentClassesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-3xl font-semibold">Live Classes</h1>
+      <h1 className="text-3xl font-semibold">Live Classes</h1>
       {classes.length === 0 ? (
         <EmptyState
           title="No live classes scheduled"
@@ -41,7 +41,7 @@ export function StudentClassesPage() {
             <Card key={c.id}>
               <CardContent className="p-5 space-y-2">
                 <StatusBadge status={c.status} />
-                <h2 className="font-serif text-xl font-semibold">{c.title}</h2>
+                <h2 className="text-xl font-semibold">{c.title}</h2>
                 <p className="text-xs text-muted">
                   {formatDateTimeInr(c.scheduledAt)}
                 </p>

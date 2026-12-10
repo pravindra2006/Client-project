@@ -160,10 +160,10 @@ export function AdminLayout() {
             <Sparkles className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="leading-tight">
-            <span className="block font-serif text-lg font-semibold text-surface">
+            <span className="block text-lg font-semibold text-surface">
               Devashish Admin
             </span>
-            <span className="block text-[11px] text-surface/50">
+            <span className="block text-xs text-surface/50">
               Central Operations
             </span>
           </span>
@@ -175,7 +175,7 @@ export function AdminLayout() {
         >
           {ADMIN_NAV_GROUPS.map((group) => (
             <div key={group.title} className="space-y-1">
-              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-surface/40">
+              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-surface/40">
                 {group.title}
               </p>
               {group.items.map((item) => {
@@ -238,7 +238,7 @@ export function AdminLayout() {
                 {userName}
               </span>
               {userEmail ? (
-                <span className="block truncate text-[11px] text-surface/50">
+                <span className="block truncate text-xs text-surface/50">
                   {userEmail}
                 </span>
               ) : null}

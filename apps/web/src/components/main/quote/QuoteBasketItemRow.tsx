@@ -38,7 +38,7 @@ export function QuoteBasketItemRow({
                 "truncate",
                 compact
                   ? "font-semibold"
-                  : "font-serif font-semibold text-base",
+                  : "font-semibold text-base",
               )}
             >
               {item.name}

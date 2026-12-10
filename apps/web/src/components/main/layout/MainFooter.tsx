@@ -22,11 +22,11 @@ export function MainFooter({
         <div className="section-container py-12">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-3">
-              <h2 className="font-serif text-xl font-semibold text-surface">
+              <h2 className="text-xl font-semibold text-surface">
                 {brandName}
               </h2>
               {identity.founder ? (
-                <p className="text-xs uppercase tracking-wider text-champagne-soft/80">
+                <p className="text-xs uppercase tracking-wide text-champagne-soft/80">
                   Est. {identity.established_year ?? ""} &middot;{" "}
                   {identity.founder}
                 </p>
@@ -58,7 +58,7 @@ export function MainFooter({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-champagne-soft">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-champagne-soft">
                 Navigation
               </h3>
               <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-1 text-sm text-surface/80">
@@ -76,7 +76,7 @@ export function MainFooter({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-champagne-soft">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-champagne-soft">
                 Facilities (Indore, M.P.)
               </h3>
               <div className="space-y-2 text-xs text-surface/80">
@@ -108,7 +108,7 @@ export function MainFooter({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-champagne-soft">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-champagne-soft">
                 Contact &amp; Hours
               </h3>
               <div className="space-y-2 text-xs text-surface/80">

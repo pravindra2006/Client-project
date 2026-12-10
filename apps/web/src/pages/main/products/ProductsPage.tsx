@@ -161,7 +161,7 @@ export function ProductsPage() {
           ) : null}
 
           <section className="pt-6 space-y-4">
-            <h2 className="font-serif text-2xl font-semibold text-charcoal">
+            <h2 className="text-2xl font-semibold text-charcoal">
               Official HDFC Bank Account &amp; Order Terms
             </h2>
             <BankDetailsCard identity={shell?.identity} />

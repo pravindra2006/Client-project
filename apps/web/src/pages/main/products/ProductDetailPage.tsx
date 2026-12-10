@@ -106,7 +106,7 @@ export function ProductDetailPage() {
               className="h-full w-full object-contain"
             />
           ) : (
-            <span className="text-xs uppercase tracking-widest text-champagne">
+            <span className="text-xs uppercase tracking-wide text-champagne">
               {product.fragranceFamily || "Industrial Formulation"}
             </span>
           )}
@@ -125,7 +125,7 @@ export function ProductDetailPage() {
             </span>
           </div>
 
-          <h1 className="font-serif text-3xl font-semibold sm:text-4xl">
+          <h1 className="text-3xl font-semibold sm:text-4xl">
             {product.name}
           </h1>
 
@@ -136,19 +136,19 @@ export function ProductDetailPage() {
           {product.showPrice && product.priceInr !== null ? (
             <div className="rounded-lg border border-border-subtle bg-champagne-soft/45 p-4 flex flex-wrap gap-6">
               <div>
-                <p className="text-xs uppercase tracking-wider text-muted">
+                <p className="text-xs uppercase tracking-wide text-muted">
                   Price Excluding GST (/ Kg)
                 </p>
-                <p className="font-mono text-2xl font-bold text-charcoal">
+                <p className="tabular-nums text-2xl font-bold text-charcoal">
                   {formatInr(product.priceInr)}.00
                 </p>
               </div>
               {inclGst !== null ? (
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-muted">
+                  <p className="text-xs uppercase tracking-wide text-muted">
                     Price Including 18% GST (/ Kg)
                   </p>
-                  <p className="font-mono text-2xl font-bold text-champagne">
+                  <p className="tabular-nums text-2xl font-bold text-champagne">
                     {formatInr(inclGst)}.00
                   </p>
                 </div>

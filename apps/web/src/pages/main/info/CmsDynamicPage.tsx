@@ -85,7 +85,7 @@ export function CmsDynamicPage({
                   className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <CardContent className="p-4">
-                  <p className="font-serif text-lg font-semibold">{g.title}</p>
+                  <p className="text-lg font-semibold">{g.title}</p>
                   {g.caption ? (
                     <p className="text-xs text-muted mt-1">{g.caption}</p>
                   ) : null}

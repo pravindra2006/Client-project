@@ -531,7 +531,7 @@ export function CmsSectionsTab({
 
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                             Key Business Metrics
                           </p>
                           <Button
@@ -614,7 +614,7 @@ export function CmsSectionsTab({
                   {s.sectionKey === "industries" ? (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                           Industries List ({draft.items.length})
                         </p>
                         <Button
@@ -668,7 +668,7 @@ export function CmsSectionsTab({
                   {s.sectionKey === "manufacturing_qc" ? (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                           Manufacturing Stages ({draft.steps.length})
                         </p>
                         <Button

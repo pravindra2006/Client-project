@@ -102,7 +102,7 @@ export function BulkEnquiryForm({
           <div className="flex items-center gap-3 text-success">
             <CheckCircle2 className="h-7 w-7 shrink-0" aria-hidden="true" />
             <div>
-              <h2 className="font-serif text-2xl font-semibold text-charcoal">
+              <h2 className="text-2xl font-semibold text-charcoal">
                 Bulk Quotation Request Received
               </h2>
               <p className="font-mono text-xs text-muted">
@@ -145,7 +145,7 @@ export function BulkEnquiryForm({
         {items.length > 0 ? (
           <div className="rounded-lg border border-border-subtle bg-champagne-soft/50 p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-champagne">
+              <span className="text-xs font-semibold uppercase tracking-wide text-champagne">
                 Selected Quote Basket Items
               </span>
               <Badge variant="champagne">{items.length}</Badge>

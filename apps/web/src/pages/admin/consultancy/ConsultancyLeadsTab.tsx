@@ -85,7 +85,7 @@ export function ConsultancyLeadsTab({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-serif text-lg font-semibold text-charcoal">
+                        <h3 className="text-lg font-semibold text-charcoal">
                           {lead.name}
                         </h3>
                         {lead.companyName ? (
@@ -116,7 +116,7 @@ export function ConsultancyLeadsTab({
 
                   {answers.length > 0 ? (
                     <div className="space-y-2 rounded-lg border border-border-subtle bg-ivory p-3.5">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-indigo">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo">
                         Selected Services &amp; Form Answers
                       </p>
                       <div className="space-y-2">

@@ -34,11 +34,11 @@ export function PageHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-charcoal">
+        <h1 className="text-2xl sm:text-3xl font-bold leading-tight text-charcoal">
           {title}
         </h1>
         {description ? (
-          <p className="max-w-2xl text-sm text-muted leading-relaxed">
+          <p className="max-w-2xl text-base text-muted leading-relaxed">
             {description}
           </p>
         ) : null}
@@ -81,11 +81,11 @@ export function SectionHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-charcoal">
+        <h2 className="text-2xl sm:text-3xl font-bold leading-tight text-charcoal">
           {title}
         </h2>
         {description ? (
-          <p className="max-w-2xl text-sm sm:text-base text-muted leading-relaxed">
+          <p className="max-w-2xl text-base text-muted leading-relaxed">
             {description}
           </p>
         ) : null}

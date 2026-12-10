@@ -335,7 +335,7 @@ export function StudioLeadsCrmWorkspace({
             {filteredLeads.map((lead) => (
               <TableRow key={lead.id}>
                 <TableCell>
-                  <p className="font-mono text-[11px] text-indigo">
+                  <p className="font-mono text-xs text-indigo">
                     {lead.referenceCode}
                   </p>
                   <p className="font-semibold text-sm">{lead.name}</p>
@@ -384,7 +384,7 @@ export function StudioLeadsCrmWorkspace({
               <Card key={stage.value} className="bg-ivory">
                 <CardContent className="p-3 space-y-3">
                   <div className="flex items-center justify-between border-b border-border-subtle pb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-indigo">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-indigo">
                       {stage.label}
                     </span>
                     <Badge variant="outline">{stageLeads.length}</Badge>
@@ -400,13 +400,13 @@ export function StudioLeadsCrmWorkspace({
                         }}
                         className="w-full text-left rounded-md border border-border-subtle bg-surface p-2.5 space-y-1 hover:border-indigo cursor-pointer"
                       >
-                        <p className="font-mono text-[10px] text-indigo">
+                        <p className="font-mono text-xs text-indigo">
                           {l.referenceCode}
                         </p>
                         <p className="font-semibold text-xs text-charcoal">
                           {l.name}
                         </p>
-                        <p className="text-[11px] text-muted">
+                        <p className="text-xs text-muted">
                           {l.city || "India"} &bull; {l.selections.length}{" "}
                           services
                         </p>
@@ -515,7 +515,7 @@ export function StudioLeadsCrmWorkspace({
                     );
                     return (
                       <>
-                        <p className="text-[11px] text-muted bg-surface p-2 rounded border border-border-subtle">
+                        <p className="text-xs text-muted bg-surface p-2 rounded border border-border-subtle">
                           {msg}
                         </p>
                         {waUrl ? (
@@ -632,7 +632,7 @@ export function StudioLeadsCrmWorkspace({
                   </p>
                   <div className="space-y-1">
                     {activeLead.statusHistory!.map((h) => (
-                      <p key={h.id} className="text-[11px] text-muted">
+                      <p key={h.id} className="text-xs text-muted">
                         {h.fromStatus ? `${h.fromStatus} → ` : ""}
                         <strong>{h.toStatus}</strong> &bull;{" "}
                         {formatDateTimeInr(h.createdAt)}

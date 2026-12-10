@@ -109,7 +109,7 @@ export function StudentOverviewPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="eyebrow-label text-indigo">Workspace Checklist</p>
-                <h2 className="font-serif text-2xl font-semibold text-charcoal">
+                <h2 className="text-2xl font-semibold text-charcoal">
                   Onboarding Milestones
                 </h2>
               </div>
@@ -170,7 +170,7 @@ export function StudentOverviewPage() {
         <Card className="border-champagne/40 bg-champagne-soft/40">
           <CardContent className="p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-champagne">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-champagne">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Expand Your Workspace Access
               </p>

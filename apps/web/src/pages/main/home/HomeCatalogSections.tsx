@@ -54,7 +54,7 @@ export function HomeCategoriesSection({
                   </div>
                 ) : null}
                 <div className="p-5">
-                  <h3 className="font-serif text-xl font-semibold text-charcoal transition-colors group-hover:text-champagne">
+                  <h3 className="text-xl font-semibold text-charcoal transition-colors group-hover:text-champagne">
                     {cat.name}
                   </h3>
                   {cat.description ? (
@@ -87,7 +87,7 @@ export function HomeIndustriesSection({
             <p className="eyebrow-label text-champagne">
               Industrial Applications
             </p>
-            <h2 className="font-serif text-3xl font-semibold text-charcoal">
+            <h2 className="text-3xl font-semibold text-charcoal">
               {readSectionString(c, "headline") ?? section.title}
             </h2>
             <p className="text-sm text-muted leading-relaxed">

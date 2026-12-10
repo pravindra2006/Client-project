@@ -138,7 +138,7 @@ export function StudentShortlistPage() {
         <Card className="border-indigo/30 bg-indigo/5">
           <CardContent className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo">
+              <p className="text-xs font-semibold uppercase tracking-wide text-indigo">
                 Side-by-Side Comparison ({comparedItems.length} vendors)
               </p>
               <Button
@@ -206,7 +206,7 @@ export function StudentShortlistPage() {
                           <Badge variant="champagne">Pinned</Badge>
                         ) : null}
                       </div>
-                      <h2 className="font-serif text-xl font-semibold text-charcoal mt-1">
+                      <h2 className="text-xl font-semibold text-charcoal mt-1">
                         {it.vendor?.supplierName ?? "Vendor"}
                       </h2>
                       <p className="text-xs text-muted">

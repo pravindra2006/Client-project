@@ -87,7 +87,7 @@ export function StudentBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-3xl font-semibold">
+      <h1 className="text-3xl font-semibold">
         1-on-1 Consultation Bookings
       </h1>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

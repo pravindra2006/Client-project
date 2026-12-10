@@ -293,7 +293,7 @@ export function StudioCatalogVendorsWorkspace({
                       <p className="text-xs font-semibold text-charcoal">
                         {cat.shortTag || cat.name}
                       </p>
-                      <p className="text-[11px] text-muted">{cat.name}</p>
+                      <p className="text-xs text-muted">{cat.name}</p>
                     </div>
                     <Badge variant="outline">{cat.verifiedVendorCount}</Badge>
                   </button>

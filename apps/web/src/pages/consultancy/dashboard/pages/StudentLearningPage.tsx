@@ -34,7 +34,7 @@ export function StudentLearningPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-serif text-3xl font-semibold">
+      <h1 className="text-3xl font-semibold">
         Consultancy Curriculum
       </h1>
       {modules.map((m) => (

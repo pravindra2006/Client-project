@@ -253,7 +253,7 @@ export function ConsultancyIntakeForm({
             <Badge variant="success">
               Reference: {submittedResult.referenceCode}
             </Badge>
-            <h3 className="font-serif text-2xl font-semibold text-charcoal">
+            <h3 className="text-2xl font-semibold text-charcoal">
               {formCfg.successHeading ?? "Consultancy Request Received"}
             </h3>
             <p className="text-sm text-muted leading-relaxed">
@@ -363,7 +363,7 @@ export function ConsultancyIntakeForm({
                                 {opt.label}
                               </span>
                               {opt.description ? (
-                                <span className="block text-[11px] text-muted leading-snug">
+                                <span className="block text-xs text-muted leading-snug">
                                   {opt.description}
                                 </span>
                               ) : null}

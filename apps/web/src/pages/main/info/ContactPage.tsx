@@ -19,7 +19,7 @@ export function ContactPage() {
         <div className="space-y-4">
           <Card className="bg-champagne-soft/50">
             <CardContent className="p-6 space-y-3 text-sm">
-              <h2 className="font-serif text-xl font-semibold">
+              <h2 className="text-xl font-semibold">
                 Direct Channels
               </h2>
               {id.phone ? (
@@ -51,7 +51,7 @@ export function ContactPage() {
 
           <Card>
             <CardContent className="p-6 space-y-3 text-xs">
-              <h2 className="font-serif text-xl font-semibold">
+              <h2 className="text-xl font-semibold">
                 Indore Facilities
               </h2>
               {id.palda_address ? (
