@@ -107,7 +107,7 @@ export function HomeIndustriesSection({
                   className="group flex items-center justify-between border-b border-border-subtle py-3.5 transition-colors hover:border-champagne"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="font-mono text-xs text-muted">
+                    <span className="text-xs text-muted tabular-nums">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <span className="text-sm font-medium text-charcoal group-hover:text-champagne transition-colors">

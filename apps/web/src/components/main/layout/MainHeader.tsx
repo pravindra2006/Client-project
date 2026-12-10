@@ -122,11 +122,11 @@ export function MainHeader({
           >
             <HouseCrest />
             <span className="flex min-w-0 flex-col leading-none">
-              <span className="truncate text-[15px] sm:text-lg xl:text-xl font-semibold tracking-tight text-charcoal transition-colors group-hover:text-champagne">
+              <span className="truncate text-base sm:text-lg font-bold whitespace-nowrap tracking-tight text-charcoal transition-colors group-hover:text-champagne">
                 {brandName}
               </span>
               {identity.established_year ? (
-                <span className="hidden xl:block mt-0.5 text-xs font-medium uppercase tracking-wide text-champagne">
+                <span className="hidden 2xl:block mt-0.5 text-xs font-medium uppercase tracking-wide text-champagne">
                   Est. {identity.established_year} &bull; Indore
                 </span>
               ) : null}
@@ -135,7 +135,7 @@ export function MainHeader({
 
           <nav
             aria-label="Main B2B navigation"
-            className="hidden lg:flex items-center gap-3 xl:gap-5"
+            className="hidden lg:flex items-center gap-3 xl:gap-4 2xl:gap-5"
           >
             {navItems.map((item) => {
               const isActive =
@@ -301,14 +301,14 @@ export function MainHeader({
                   asChild
                   variant="outline"
                   size="sm"
-                  className="hidden sm:inline-flex"
+                  className="hidden sm:inline-flex lg:hidden 2xl:inline-flex"
                 >
                   <Link to="/login">
                     <LogIn
                       className="h-4 w-4 text-champagne"
                       aria-hidden="true"
                     />
-                    <span className="lg:hidden xl:inline">Login</span>
+                    <span>Login</span>
                   </Link>
                 </Button>
                 <Button
@@ -336,7 +336,7 @@ export function MainHeader({
                 className="h-4 w-4 text-champagne"
                 aria-hidden="true"
               />
-              <span className="hidden xl:inline">Quote Basket</span>
+              <span className="hidden 2xl:inline">Quote Basket</span>
               <span className="hidden sm:inline lg:hidden">Quote</span>
               <Badge variant="champagne">{quoteItems.length}</Badge>
             </Button>

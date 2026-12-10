@@ -70,7 +70,7 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
               <span className="text-xs text-muted"> / Kg</span>
             </div>
             {inclGst !== null ? (
-              <span className="font-mono text-xs text-muted">
+              <span className="text-xs text-muted tabular-nums">
                 {formatInr(inclGst)} incl. GST
               </span>
             ) : null}
