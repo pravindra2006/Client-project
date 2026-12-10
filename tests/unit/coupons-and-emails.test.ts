@@ -251,6 +251,15 @@ describe("Coupons & Transactional Email System", () => {
     expect(emailSentJson.data.coupon.emailSentAt).toBeTruthy();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
+    // Calling /email a second time for the same coupon must fail with 409 and never send twice
+    const duplicateEmailRes = await app.request(
+      `/api/admin/coupons/${noEmailJson.data.coupon.id}/email`,
+      { method: "POST", headers: { Cookie: adminCookie } },
+      emailEnv,
+    );
+    expect(duplicateEmailRes.status).toBe(409);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
     // 4. Student B cannot quote Student A's locked coupon; Student A cannot quote on pkg2
     const wrongUserQuote = await app.request(
       "/api/payments/quote-coupon",

@@ -226,17 +226,14 @@ adminCouponsRoutes.post("/coupons/:id/email", async (c) => {
   if (!isValidUuid(id)) {
     return jsonError(c, "VALIDATION_ERROR", "Invalid coupon.", 400);
   }
-  const coupon = await auth.ctx.prisma.coupon.findUnique({
+  const existing = await auth.ctx.prisma.coupon.findUnique({
     where: { id },
-    include: {
-      assignedUser: { select: { email: true, name: true } },
-      package: { select: { name: true } },
-    },
+    include: couponInclude,
   });
-  if (!coupon) {
+  if (!existing) {
     return jsonError(c, "NOT_FOUND", "Coupon not found.", 404);
   }
-  if (!coupon.assignedUser) {
+  if (!existing.assignedUser) {
     return jsonError(
       c,
       "NO_ASSIGNED_USER",
@@ -244,21 +241,47 @@ adminCouponsRoutes.post("/coupons/:id/email", async (c) => {
       400,
     );
   }
+  if (existing.emailSentAt) {
+    return jsonError(
+      c,
+      "ALREADY_EMAILED",
+      "Coupon email has already been sent to this user.",
+      409,
+    );
+  }
+
+  // Atomically claim the single email slot so concurrent clicks never send twice.
+  const claim = await auth.ctx.prisma.coupon.updateMany({
+    where: { id, emailSentAt: null },
+    data: { emailSentAt: new Date() },
+  });
+  if (claim.count === 0) {
+    return jsonError(
+      c,
+      "ALREADY_EMAILED",
+      "Coupon email has already been sent to this user.",
+      409,
+    );
+  }
 
   const outcome = await sendCouponEmail(c.env, {
-    to: coupon.assignedUser.email,
-    name: coupon.assignedUser.name,
-    code: coupon.code,
-    discountType: coupon.discountType,
-    discountValue: coupon.discountValue,
-    expiresAt: coupon.expiresAt,
-    packageName: coupon.package?.name,
+    to: existing.assignedUser.email,
+    name: existing.assignedUser.name,
+    code: existing.code,
+    discountType: existing.discountType,
+    discountValue: existing.discountValue,
+    expiresAt: existing.expiresAt,
+    packageName: existing.package?.name,
   });
   if (!outcome.sent) {
+    await auth.ctx.prisma.coupon.update({
+      where: { id },
+      data: { emailSentAt: null },
+    });
     if (!outcome.skipped) {
       console.error(
-        "[CouponEmail] Failed to resend coupon email",
-        coupon.id,
+        "[CouponEmail] Failed to send coupon email",
+        existing.id,
         outcome.error,
       );
     }
@@ -272,12 +295,18 @@ adminCouponsRoutes.post("/coupons/:id/email", async (c) => {
     );
   }
 
-  const updated = await auth.ctx.prisma.coupon.update({
+  const updated = await auth.ctx.prisma.coupon.findUnique({
     where: { id },
-    data: { emailSentAt: new Date() },
     include: couponInclude,
   });
-  return jsonSuccess(c, { coupon: toCouponDto(updated) });
+  await recordAdminActivity(auth.ctx.prisma, {
+    actorId: auth.ctx.user.id,
+    action: "ADMIN_COUPON_EMAIL",
+    entityType: "coupons",
+    entityId: id,
+    ipAddress: getClientIp(c),
+  });
+  return jsonSuccess(c, { coupon: toCouponDto(updated ?? existing) });
 });
 
 adminCouponsRoutes.delete("/coupons", async (c) => {

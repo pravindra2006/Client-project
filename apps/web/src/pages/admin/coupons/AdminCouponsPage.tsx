@@ -85,7 +85,7 @@ export function AdminCouponsPage() {
   const [validity, setValidity] = React.useState("15");
   const [code, setCode] = React.useState("");
   const [description, setDescription] = React.useState("");
-  const [sendEmail, setSendEmail] = React.useState(true);
+  const [sendEmail, setSendEmail] = React.useState(false);
 
   const load = React.useCallback(async () => {
     try {
@@ -438,11 +438,12 @@ export function AdminCouponsPage() {
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
-                    {c.assignedUserId ? (
+                    {c.assignedUserId && !c.emailSentAt ? (
                       <Button
                         size="sm"
                         variant="outline"
                         isLoading={busy === `email:${c.id}`}
+                        disabled={busy !== null}
                         onClick={() =>
                           void wrap(`email:${c.id}`, async () => {
                             await emailAdminCoupon(c.id);
@@ -450,7 +451,7 @@ export function AdminCouponsPage() {
                           })
                         }
                       >
-                        {c.emailSentAt ? "Resend" : "Email"}
+                        Email
                       </Button>
                     ) : null}
                     <Button
