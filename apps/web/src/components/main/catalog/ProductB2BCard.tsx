@@ -30,7 +30,7 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
     <Card className="group card-hover-lift flex flex-col overflow-hidden">
       <Link
         to={`/products/${product.slug}`}
-        className="flex aspect-square w-full items-center justify-center bg-frame p-2 overflow-hidden"
+        className="flex aspect-square w-full items-center justify-center bg-frame p-1.5 sm:p-2 overflow-hidden"
       >
         {firstImage?.url ? (
           <img
@@ -49,28 +49,28 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
         )}
       </Link>
 
-      <CardContent className="flex-1 p-5 space-y-2.5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-champagne">
+      <CardContent className="flex-1 p-3 sm:p-5 space-y-1.5 sm:space-y-2.5">
+        <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-champagne line-clamp-1">
           {product.fragranceFamily}
         </p>
 
         <Link
           to={`/products/${product.slug}`}
-          className="block font-serif text-xl font-semibold text-charcoal transition-colors group-hover:text-champagne"
+          className="block font-serif text-base leading-snug sm:text-xl font-semibold text-charcoal transition-colors group-hover:text-champagne break-words"
         >
           {product.name}
         </Link>
 
         {product.showPrice && exclGst !== null ? (
-          <div className="pt-1 flex items-baseline justify-between gap-2 border-t border-border-subtle">
+          <div className="pt-1 flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-2 border-t border-border-subtle">
             <div>
-              <span className="font-mono text-lg font-bold text-charcoal">
+              <span className="font-mono text-base sm:text-lg font-bold text-charcoal">
                 {formatInr(exclGst)}
               </span>
               <span className="text-xs text-muted"> / Kg</span>
             </div>
             {inclGst !== null ? (
-              <span className="font-mono text-xs text-muted">
+              <span className="font-mono text-[11px] sm:text-xs text-muted">
                 {formatInr(inclGst)} incl. GST
               </span>
             ) : null}
@@ -80,11 +80,11 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
         )}
       </CardContent>
 
-      <CardFooter className="p-5 pt-0">
+      <CardFooter className="p-3 pt-0 sm:p-5 sm:pt-0">
         <Button
           variant="primary"
           size="sm"
-          className="w-full"
+          className="w-full min-h-10 px-2 text-xs sm:text-sm"
           onClick={() =>
             addItem({
               productId: product.id,
@@ -97,8 +97,9 @@ export function ProductB2BCard({ product }: { product: ProductDto }) {
             })
           }
         >
-          <PackagePlus className="h-4 w-4" aria-hidden="true" />
-          Add to Quote
+          <PackagePlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="sm:hidden">Add</span>
+          <span className="hidden sm:inline">Add to Quote</span>
         </Button>
       </CardFooter>
     </Card>

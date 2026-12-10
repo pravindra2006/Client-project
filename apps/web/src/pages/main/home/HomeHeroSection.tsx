@@ -36,9 +36,14 @@ export function HomeHeroSection({
               </p>
             ) : null}
 
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
               {primaryLabel ? (
-                <Button asChild variant="primary" size="lg">
+                <Button
+                  asChild
+                  variant="primary"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
                   <Link
                     to={readSectionString(c, "primary_cta_href") ?? "/products"}
                   >
@@ -48,7 +53,12 @@ export function HomeHeroSection({
                 </Button>
               ) : null}
               {secondaryLabel ? (
-                <Button asChild variant="outline" size="lg">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
                   <Link
                     to={
                       readSectionString(c, "secondary_cta_href") ?? "/enquiry"

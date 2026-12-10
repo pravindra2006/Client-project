@@ -1,12 +1,6 @@
 import * as React from "react";
 import { Link, Outlet, useLocation, useSearchParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Briefcase,
-  LogOut,
-  Menu,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Briefcase, LogOut, Menu, X } from "lucide-react";
 import type {
   CompanyIdentitySettings,
   ConsultancyConfigSettings,
@@ -108,19 +102,19 @@ export function ConsultancyLayout() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Button
               asChild
               variant="outline"
               size="sm"
-              className="border-champagne/50 bg-champagne-soft/60 text-charcoal hover:bg-champagne hover:text-surface hover:border-champagne px-2.5 sm:px-3.5"
+              className="border-champagne/50 bg-champagne-soft/60 text-charcoal hover:bg-champagne hover:text-surface hover:border-champagne h-10 w-10 px-0 sm:h-9 sm:w-auto sm:px-3.5"
             >
               <Link to="/" aria-label={`Back to ${backLabel}`}>
                 <ArrowLeft
                   className="h-3.5 w-3.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span>{backLabel}</span>
+                <span className="hidden sm:inline">{backLabel}</span>
               </Link>
             </Button>
             {sessionUser ? (
@@ -172,7 +166,12 @@ export function ConsultancyLayout() {
                 </Button>
               </>
             )}
-            <Button asChild variant="consultancy" size="sm">
+            <Button
+              asChild
+              variant="consultancy"
+              size="sm"
+              className="h-10 sm:h-9"
+            >
               <Link to="/consultancy/packages">{plansLabel}</Link>
             </Button>
             <Button
@@ -180,7 +179,7 @@ export function ConsultancyLayout() {
               size="icon"
               onClick={() => setMobileOpen(true)}
               aria-label="Open directory menu"
-              className="h-9 w-9 lg:hidden"
+              className="h-10 w-10 sm:h-9 sm:w-9 lg:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -190,7 +189,7 @@ export function ConsultancyLayout() {
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetContent
             side="right"
-            className="w-72 max-w-full p-6 lg:hidden"
+            className="w-[min(20rem,88vw)] max-w-full p-5 sm:p-6 lg:hidden"
             aria-describedby={undefined}
           >
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
@@ -200,7 +199,7 @@ export function ConsultancyLayout() {
                   variant="ghost"
                   size="icon"
                   aria-label="Close menu"
-                  className="h-8 w-8 text-muted"
+                  className="h-10 w-10 text-muted"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </Button>
@@ -212,7 +211,7 @@ export function ConsultancyLayout() {
                   key={item.id}
                   to={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-md px-3 py-2 text-sm font-medium text-charcoal hover:bg-champagne-soft"
+                  className="flex min-h-11 items-center rounded-md px-3 py-2.5 text-[15px] font-medium text-charcoal hover:bg-champagne-soft"
                 >
                   {item.label}
                 </Link>

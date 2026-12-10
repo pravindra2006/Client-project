@@ -219,7 +219,7 @@ export function ConsultancyPlansTab({
       </div>
 
       {/* VISUAL 3-PACKAGE OVERVIEW CARDS */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {packages.map((p) => {
           const catCount = p.includedCategoryNames?.length ?? 0;
           return (

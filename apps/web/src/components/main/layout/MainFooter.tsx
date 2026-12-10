@@ -35,7 +35,7 @@ export function MainFooter({
                 Industrial fragrance manufacturing &amp; bulk aromatic compound
                 supply.
               </p>
-              <div className="pt-2 flex flex-wrap gap-3 text-xs">
+              <div className="pt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs [&>a]:inline-flex [&>a]:min-h-9 [&>a]:items-center">
                 <Link
                   to="/consultancy"
                   className="font-semibold text-champagne-soft underline underline-offset-4 hover:text-surface"
@@ -61,10 +61,13 @@ export function MainFooter({
               <h3 className="text-xs font-semibold uppercase tracking-wider text-champagne-soft">
                 Navigation
               </h3>
-              <ul className="space-y-2 text-sm text-surface/80">
+              <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-1 text-sm text-surface/80">
                 {navItems.map((item) => (
                   <li key={item.id}>
-                    <Link to={item.href} className="hover:text-champagne-soft">
+                    <Link
+                      to={item.href}
+                      className="inline-flex min-h-9 items-center hover:text-champagne-soft"
+                    >
                       {item.label}
                     </Link>
                   </li>

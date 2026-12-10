@@ -118,11 +118,11 @@ export function MainHeader({
         <div className="section-container flex h-full items-center justify-between gap-3">
           <Link
             to="/"
-            className="group flex items-center gap-2.5 text-charcoal shrink-0"
+            className="group flex min-w-0 items-center gap-2.5 text-charcoal"
           >
             <HouseCrest />
-            <span className="flex flex-col leading-none">
-              <span className="font-serif text-base sm:text-lg xl:text-xl font-semibold tracking-tight text-charcoal transition-colors group-hover:text-champagne">
+            <span className="flex min-w-0 flex-col leading-none">
+              <span className="truncate font-serif text-[15px] sm:text-lg xl:text-xl font-semibold tracking-tight text-charcoal transition-colors group-hover:text-champagne">
                 {brandName}
               </span>
               {identity.established_year ? (
@@ -135,7 +135,7 @@ export function MainHeader({
 
           <nav
             aria-label="Main B2B navigation"
-            className="hidden lg:flex items-center gap-3.5 xl:gap-5"
+            className="hidden lg:flex items-center gap-3 xl:gap-5"
           >
             {navItems.map((item) => {
               const isActive =
@@ -215,7 +215,7 @@ export function MainHeader({
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Button
               asChild
               variant="consultancy"
@@ -224,7 +224,7 @@ export function MainHeader({
             >
               <Link to="/consultancy">
                 <Briefcase className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden md:inline">Consultancy</span>
+                <span className="hidden xl:inline">Consultancy</span>
               </Link>
             </Button>
 
@@ -308,14 +308,14 @@ export function MainHeader({
                       className="h-4 w-4 text-champagne"
                       aria-hidden="true"
                     />
-                    <span>Login</span>
+                    <span className="lg:hidden xl:inline">Login</span>
                   </Link>
                 </Button>
                 <Button
                   asChild
                   variant="primary"
                   size="sm"
-                  className="hidden md:inline-flex"
+                  className="hidden xl:inline-flex"
                 >
                   <Link to="/register">
                     <UserPlus className="h-4 w-4" aria-hidden="true" />
@@ -330,13 +330,14 @@ export function MainHeader({
               size="sm"
               onClick={openDrawer}
               aria-label={`Open Quote Basket (${quoteItems.length} items)`}
+              className="h-10 sm:h-9"
             >
               <PackageCheck
                 className="h-4 w-4 text-champagne"
                 aria-hidden="true"
               />
               <span className="hidden xl:inline">Quote Basket</span>
-              <span className="hidden sm:inline xl:hidden">Quote</span>
+              <span className="hidden sm:inline lg:hidden">Quote</span>
               <Badge variant="champagne">{quoteItems.length}</Badge>
             </Button>
 
@@ -345,7 +346,7 @@ export function MainHeader({
               size="icon"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="h-9 w-9 lg:hidden"
+              className="h-10 w-10 sm:h-9 sm:w-9 lg:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -355,7 +356,7 @@ export function MainHeader({
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetContent
             side="right"
-            className="w-80 max-w-full p-6 lg:hidden"
+            className="w-[min(20rem,88vw)] max-w-full p-5 sm:p-6 lg:hidden"
             aria-describedby={undefined}
           >
             <div className="flex items-center justify-between border-b border-border-subtle pb-4">
@@ -365,19 +366,24 @@ export function MainHeader({
                   variant="ghost"
                   size="icon"
                   aria-label="Close navigation menu"
-                  className="h-8 w-8 text-muted"
+                  className="h-10 w-10 text-muted"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </Button>
               </SheetClose>
             </div>
-            <div className="mt-4 flex-1 overflow-y-auto space-y-2">
+            <div className="mt-4 flex-1 overflow-y-auto space-y-1">
               {navItems.map((item) => (
                 <Link
                   key={item.id}
                   to={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-md px-3 py-2 text-sm font-medium text-charcoal hover:bg-champagne-soft"
+                  data-active={
+                    item.href === "/"
+                      ? location.pathname === "/"
+                      : location.pathname.startsWith(item.href)
+                  }
+                  className="flex min-h-11 items-center rounded-md px-3 py-2.5 text-[15px] font-medium text-charcoal hover:bg-champagne-soft data-[active=true]:bg-champagne-soft data-[active=true]:text-champagne"
                 >
                   {item.label}
                 </Link>

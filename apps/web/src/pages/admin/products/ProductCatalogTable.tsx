@@ -37,7 +37,9 @@ export function ProductCatalogTable({
           const thumb = p.imagesJson?.[0]?.url;
           return (
             <TableRow key={p.id}>
-              <TableCell className="font-mono text-xs">{p.sku}</TableCell>
+              <TableCell className="font-mono text-xs whitespace-nowrap">
+                {p.sku}
+              </TableCell>
               <TableCell className="font-semibold">
                 <div className="flex items-center gap-2.5">
                   {thumb ? (

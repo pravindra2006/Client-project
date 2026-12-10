@@ -53,6 +53,7 @@ export function ProductsPage() {
     else next.delete(key);
     if (key !== "page") next.delete("page");
     setSearchParams(next);
+    if (key === "page") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -126,7 +127,7 @@ export function ProductsPage() {
           {viewMode === "ratelist" ? (
             <ProductRateListTable items={payload.items} />
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
               {payload.items.map((p) => (
                 <ProductB2BCard key={p.id} product={p} />
               ))}
@@ -134,10 +135,11 @@ export function ProductsPage() {
           )}
 
           {meta.totalPages > 1 ? (
-            <div className="flex items-center justify-center gap-3">
+            <div className="flex items-center justify-center gap-2 sm:gap-3">
               <Button
                 variant="outline"
                 size="sm"
+                className="h-10 min-w-20"
                 disabled={meta.page <= 1}
                 onClick={() => updateParam("page", String(meta.page - 1))}
               >
@@ -149,6 +151,7 @@ export function ProductsPage() {
               <Button
                 variant="outline"
                 size="sm"
+                className="h-10 min-w-20"
                 disabled={meta.page >= meta.totalPages}
                 onClick={() => updateParam("page", String(meta.page + 1))}
               >

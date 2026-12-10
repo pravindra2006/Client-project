@@ -158,7 +158,7 @@ export function HomeFeaturedProductsSection({
             description="Publish featured B2B products in /admin/products."
           />
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {products.map((p) => (
               <ProductB2BCard key={p.id} product={p} />
             ))}
