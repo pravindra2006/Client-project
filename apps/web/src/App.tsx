@@ -131,6 +131,11 @@ const AdminPaymentsPage = React.lazy(() =>
     default: m.AdminPaymentsPage,
   })),
 );
+const AdminCouponsPage = React.lazy(() =>
+  import("@/pages/admin/coupons").then((m) => ({
+    default: m.AdminCouponsPage,
+  })),
+);
 const AdminUsersPage = React.lazy(() =>
   import("@/pages/admin/users").then((m) => ({
     default: m.AdminUsersPage,
@@ -267,6 +272,7 @@ export function App() {
                 <Route path="consultancy" element={<AdminConsultancyPage />} />
                 <Route path="students" element={<AdminStudentsPage />} />
                 <Route path="payments" element={<AdminPaymentsPage />} />
+                <Route path="coupons" element={<AdminCouponsPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
               </Route>
 

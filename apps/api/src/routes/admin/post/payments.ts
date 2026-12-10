@@ -43,6 +43,14 @@ adminPaymentsPostRoute.post("/payments", async (c) => {
       400,
     );
   }
+  if (payment.amountPaise <= 0 || payment.razorpayOrderId.startsWith("free_")) {
+    return jsonError(
+      c,
+      "FREE_PAYMENT_NOT_REFUNDABLE",
+      "Free coupon activations cannot be refunded. Revoke the enrollment from Members & Access instead.",
+      400,
+    );
+  }
 
   if (!isPreviewAuthEnabled(c.env)) {
     if (!payment.razorpayPaymentId) {

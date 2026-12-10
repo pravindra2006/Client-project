@@ -24,4 +24,8 @@ export interface WorkerBindings {
   RESEND_API_KEY?: string;
   ADMIN_ALERT_EMAIL?: string;
   EMAIL_FROM?: string;
+  /** Days after sign-up before the "no plan yet" reminder is emailed (default 2). */
+  PLAN_REMINDER_DELAY_DAYS?: string;
+  /** Only users who signed up within this many days are reminded (default 14). */
+  PLAN_REMINDER_LOOKBACK_DAYS?: string;
 }

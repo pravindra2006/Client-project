@@ -2,7 +2,12 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { loginSchema } from "@devashish/shared";
 import { z } from "zod";
+import type {
+  ExecutionContext,
+  ScheduledController,
+} from "@cloudflare/workers-types";
 import type { WorkerBindings } from "./env";
+import { runPlanReminders } from "./domains/coupons/coupon.service";
 import {
   createAuth,
   getDbClientFromEnv,
@@ -290,5 +295,26 @@ app.get("*", (c) => {
   return c.notFound();
 });
 
-export default app;
+/**
+ * Cron trigger (see wrangler.jsonc "triggers.crons"): emails users who signed up
+ * a few days ago but never bought a plan.
+ */
+async function scheduled(
+  _controller: ScheduledController,
+  env: WorkerBindings,
+  ctx: ExecutionContext,
+): Promise<void> {
+  const prisma = getDbClientFromEnv(env);
+  if (!prisma) {
+    console.warn("[PlanReminder] DB binding missing; skipping run.");
+    return;
+  }
+  ctx.waitUntil(
+    runPlanReminders(prisma, env)
+      .then((result) => console.log("[PlanReminder] run complete", result))
+      .catch((err) => console.error("[PlanReminder] run failed", err)),
+  );
+}
+
+export default { fetch: app.fetch, scheduled };
 export { app };

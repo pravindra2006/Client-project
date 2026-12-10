@@ -4,6 +4,10 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Daily 10:00 IST: "signed up but no plan" reminder emails.
+  "triggers": {
+    "crons": ["30 4 * * *"]
+  },
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",

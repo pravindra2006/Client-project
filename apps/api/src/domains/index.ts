@@ -6,3 +6,4 @@ export * from "./customer-workspace/customer-workspace.service";
 export * from "./service-catalog/service-catalog.service";
 export * from "./vendor-directory/package-access";
 export * from "./vendor-directory/vendor-directory.service";
+export * from "./coupons/coupon.service";

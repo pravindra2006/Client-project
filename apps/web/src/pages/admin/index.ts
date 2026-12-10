@@ -8,3 +8,4 @@ export * from "./payments";
 export * from "./products";
 export * from "./students";
 export * from "./users";
+export * from "./coupons";

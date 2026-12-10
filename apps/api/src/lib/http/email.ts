@@ -14,24 +14,26 @@ export async function sendTransactionalEmail(
   env: WorkerBindings,
   input: { to: string; subject: string; html: string },
 ): Promise<{ sent: boolean; skipped?: boolean; error?: string }> {
-  if (!env.RESEND_API_KEY || !input.to) {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const recipient = input.to?.trim();
+  if (!apiKey || !recipient) {
     return { sent: false, skipped: true };
   }
 
   const from =
-    env.EMAIL_FROM ??
+    env.EMAIL_FROM?.trim() ||
     "Devashish Perfumery House <noreply@devashishperfumeryhouse.com>";
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         from,
-        to: [input.to],
+        to: [recipient],
         subject: input.subject,
         html: input.html,
       }),

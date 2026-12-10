@@ -31,6 +31,7 @@ export interface PreviewDatabaseState {
   enrollments: PreviewRow[];
   learningProgress: PreviewRow[];
   payments: PreviewRow[];
+  coupons: PreviewRow[];
   webhookEvents: PreviewRow[];
   enquiries: PreviewRow[];
   activityLogs: PreviewRow[];

@@ -121,6 +121,7 @@ function buildInitialPreviewState(): PreviewDatabaseState {
       status: "active",
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
       updatedAt: now,
+      planReminderSentAt: null,
     },
     {
       id: subscriberId,
@@ -134,6 +135,7 @@ function buildInitialPreviewState(): PreviewDatabaseState {
       status: "active",
       createdAt: now,
       updatedAt: now,
+      planReminderSentAt: null,
     },
   ];
 
@@ -426,6 +428,7 @@ function buildInitialPreviewState(): PreviewDatabaseState {
     enrollments,
     learningProgress: [],
     payments,
+    coupons: [],
     webhookEvents: [],
     enquiries,
     activityLogs: [

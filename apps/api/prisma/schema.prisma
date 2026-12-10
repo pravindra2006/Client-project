@@ -95,6 +95,7 @@ model User {
   status        UserStatus @default(active)
   createdAt     DateTime   @default(now()) @map("created_at")
   updatedAt     DateTime   @updatedAt @map("updated_at")
+  planReminderSentAt DateTime? @map("plan_reminder_sent_at")
 
   sessions             Session[]
   accounts             Account[]
@@ -110,6 +111,7 @@ model User {
   vendorShortlists     VendorShortlist[]
   businessAssessments  BusinessAssessment[]
   organizationMembers  OrganizationMember[]
+  assignedCoupons      Coupon[]
 
   @@index([role])
   @@index([status])
@@ -366,6 +368,7 @@ model Package {
   payments       Payment[]
   enrollments    Enrollment[]
   liveClasses    LiveClass[]
+  coupons        Coupon[]
 
   @@index([isActive, sortOrder])
   @@map("packages")
@@ -494,10 +497,14 @@ model Payment {
   verifiedAt         DateTime?     @map("verified_at")
   refundedAt         DateTime?     @map("refunded_at")
   metadataJson       Json          @default("{}") @map("metadata_json")
+  couponId           String?       @map("coupon_id")
+  coupon             Coupon?       @relation(fields: [couponId], references: [id], onDelete: SetNull)
   createdAt          DateTime      @default(now()) @map("created_at")
   updatedAt          DateTime      @updatedAt @map("updated_at")
 
   enrollments Enrollment[]
+
+  @@index([couponId])
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status])
@@ -902,4 +909,33 @@ model AnalyticsEvent {
   @@index([eventName, createdAt(sort: Desc)])
   @@index([categorySlug])
   @@map("analytics_events")
+}
+
+// ============================================================================
+// Coupons (admin-issued discounts, optionally locked to a user / package)
+// ============================================================================
+
+model Coupon {
+  id              String    @id @default(uuid())
+  code            String    @unique
+  description     String?
+  discountType    String    @default("percent") @map("discount_type")
+  discountValue   Float     @map("discount_value")
+  assignedUserId  String?   @map("assigned_user_id")
+  assignedUser    User?     @relation(fields: [assignedUserId], references: [id], onDelete: Cascade)
+  packageId       String?   @map("package_id")
+  package         Package?  @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  maxRedemptions  Int       @default(1) @map("max_redemptions")
+  redemptionCount Int       @default(0) @map("redemption_count")
+  expiresAt       DateTime? @map("expires_at")
+  isActive        Boolean   @default(true) @map("is_active")
+  emailSentAt     DateTime? @map("email_sent_at")
+  createdBy       String?   @map("created_by")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  payments Payment[]
+
+  @@index([assignedUserId])
+  @@map("coupons")
 }

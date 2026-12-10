@@ -108,7 +108,9 @@ export function AdminPaymentsPage() {
                     />
                   </TableCell>
                   <TableCell>
-                    {p.status === "captured" ? (
+                    {p.status === "captured" &&
+                    p.amountPaise > 0 &&
+                    !p.razorpayOrderId.startsWith("free_") ? (
                       confirmId === p.id ? (
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Button

@@ -34,9 +34,15 @@ function matchesCondition(value: unknown, cond: unknown): boolean {
   if ("in" in c && Array.isArray(c.in)) {
     return c.in.includes(value);
   }
-  if ("gt" in c) return compareValues(value, c.gt) > 0;
-  if ("gte" in c) return compareValues(value, c.gte) >= 0;
-  if ("lt" in c) return compareValues(value, c.lt) < 0;
+  const hasRange = "gt" in c || "gte" in c || "lt" in c || "lte" in c;
+  if (hasRange) {
+    if (value === null || value === undefined) return false;
+    if ("gt" in c && !(compareValues(value, c.gt) > 0)) return false;
+    if ("gte" in c && !(compareValues(value, c.gte) >= 0)) return false;
+    if ("lt" in c && !(compareValues(value, c.lt) < 0)) return false;
+    if ("lte" in c && !(compareValues(value, c.lte) <= 0)) return false;
+    return true;
+  }
   if ("equals" in c) {
     if (c.mode === "insensitive") {
       return (
@@ -88,9 +94,12 @@ function normalizeWhere(
   return flat;
 }
 
+type RelationMap = Record<string, (row: PreviewRow) => PreviewRow[]>;
+
 function matchesWhere(
   row: PreviewRow,
   where?: Record<string, unknown>,
+  relations?: RelationMap,
 ): boolean {
   const normalized = normalizeWhere(where);
   if (!normalized) return true;
@@ -98,10 +107,46 @@ function matchesWhere(
     if (cond === undefined) continue;
     if (key === "OR" && Array.isArray(cond)) {
       const ok = cond.some((sub) =>
-        matchesWhere(row, sub as Record<string, unknown>),
+        matchesWhere(row, sub as Record<string, unknown>, relations),
       );
       if (!ok) return false;
       continue;
+    }
+    if (
+      relations &&
+      key in relations &&
+      cond !== null &&
+      typeof cond === "object" &&
+      !Array.isArray(cond)
+    ) {
+      const rel = relations[key]!(row);
+      const rc = cond as Record<string, unknown>;
+      if ("none" in rc) {
+        if (
+          rel.some((r) => matchesWhere(r, rc.none as Record<string, unknown>))
+        ) {
+          return false;
+        }
+        continue;
+      }
+      if ("some" in rc) {
+        if (
+          !rel.some((r) => matchesWhere(r, rc.some as Record<string, unknown>))
+        ) {
+          return false;
+        }
+        continue;
+      }
+      if ("every" in rc) {
+        if (
+          !rel.every((r) =>
+            matchesWhere(r, rc.every as Record<string, unknown>),
+          )
+        ) {
+          return false;
+        }
+        continue;
+      }
     }
     if (!matchesCondition(row[key], cond)) return false;
   }
@@ -151,6 +196,8 @@ function createDelegate(
   opts?: {
     defaults?: () => PreviewRow;
     enrich?: (r: PreviewRow, include?: Record<string, unknown>) => PreviewRow;
+    relations?: RelationMap;
+    uniqueFields?: string[];
   },
 ) {
   return {
@@ -163,7 +210,9 @@ function createDelegate(
       select?: Record<string, boolean>;
       include?: Record<string, unknown>;
     }) {
-      let rows = getRows().filter((r) => matchesWhere(r, args?.where));
+      let rows = getRows().filter((r) =>
+        matchesWhere(r, args?.where, opts?.relations),
+      );
       rows = sortRows(rows, args?.orderBy);
       const start = args?.skip ?? 0;
       const end = args?.take !== undefined ? start + args.take : undefined;
@@ -178,7 +227,9 @@ function createDelegate(
       select?: Record<string, boolean>;
       include?: Record<string, unknown>;
     }) {
-      let rows = getRows().filter((r) => matchesWhere(r, args?.where));
+      let rows = getRows().filter((r) =>
+        matchesWhere(r, args?.where, opts?.relations),
+      );
       rows = sortRows(rows, args?.orderBy);
       const first = rows[0];
       return first ? projectRow(first, args, opts?.enrich) : null;
@@ -189,12 +240,16 @@ function createDelegate(
       select?: Record<string, boolean>;
       include?: Record<string, unknown>;
     }) {
-      const found = getRows().find((r) => matchesWhere(r, args.where));
+      const found = getRows().find((r) =>
+        matchesWhere(r, args.where, opts?.relations),
+      );
       return found ? projectRow(found, args, opts?.enrich) : null;
     },
 
     async count(args?: { where?: Record<string, unknown> }) {
-      return getRows().filter((r) => matchesWhere(r, args?.where)).length;
+      return getRows().filter((r) =>
+        matchesWhere(r, args?.where, opts?.relations),
+      ).length;
     },
 
     async create(args: {
@@ -210,6 +265,22 @@ function createDelegate(
         createdAt: args.data.createdAt ?? now,
         updatedAt: args.data.updatedAt ?? now,
       };
+      if (opts?.uniqueFields) {
+        const existing = getRows();
+        for (const field of opts.uniqueFields) {
+          if (
+            row[field] !== undefined &&
+            row[field] !== null &&
+            existing.some((r) => r[field] === row[field])
+          ) {
+            const err = new Error(
+              `Unique constraint failed on ${field}`,
+            ) as Error & { code?: string };
+            err.code = "P2002";
+            throw err;
+          }
+        }
+      }
       setRows([...getRows(), row]);
       return projectRow(row, args, opts?.enrich);
     },
@@ -496,6 +567,14 @@ export function getPreviewPrismaClient(): DbClient {
       (v) => {
         s.users = v;
       },
+      {
+        defaults: () => ({ planReminderSentAt: null }),
+        relations: {
+          enrollments: (row) =>
+            s.enrollments.filter((e) => e.userId === row.id),
+          payments: (row) => s.payments.filter((p) => p.userId === row.id),
+        },
+      },
     ),
     enrollment: createDelegate(
       () => s.enrollments,
@@ -535,6 +614,39 @@ export function getPreviewPrismaClient(): DbClient {
           }
           if (include.user) {
             next.user = s.users.find((u) => u.id === row.userId) ?? null;
+          }
+          return next;
+        },
+      },
+    ),
+    coupon: createDelegate(
+      () => s.coupons,
+      (v) => {
+        s.coupons = v;
+      },
+      {
+        uniqueFields: ["code"],
+        defaults: () => ({
+          description: null,
+          assignedUserId: null,
+          packageId: null,
+          maxRedemptions: 1,
+          redemptionCount: 0,
+          expiresAt: null,
+          isActive: true,
+          emailSentAt: null,
+          createdBy: null,
+        }),
+        enrich: (row, include) => {
+          if (!include) return row;
+          const next = { ...row };
+          if (include.assignedUser) {
+            next.assignedUser =
+              s.users.find((u) => u.id === row.assignedUserId) ?? null;
+          }
+          if (include.package) {
+            next.package =
+              s.packages.find((p) => p.id === row.packageId) ?? null;
           }
           return next;
         },

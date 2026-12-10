@@ -65,6 +65,7 @@ export function getPreviewAdminUser(env: WorkerBindings): User {
     status: "active",
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
     updatedAt: new Date(),
+    planReminderSentAt: null,
   };
 }
 
@@ -171,6 +172,7 @@ export async function registerPreviewMember(
     status: "active",
     createdAt: now,
     updatedAt: now,
+    planReminderSentAt: null,
   };
 
   store.users.unshift(user as unknown as PreviewRow);

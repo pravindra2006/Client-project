@@ -6,3 +6,4 @@ export * from "./consultancy";
 export * from "./consultancy-v2";
 export * from "./enquiries";
 export * from "./operations";
+export * from "./coupons";

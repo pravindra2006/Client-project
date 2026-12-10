@@ -21,6 +21,7 @@ import {
   Sparkles,
   Users,
   X,
+  TicketPercent,
 } from "lucide-react";
 import {
   Button,
@@ -50,7 +51,11 @@ const ADMIN_NAV_GROUPS: { title: string; items: AdminNavItem[] }[] = [
     title: "Website & Sales",
     items: [
       { href: "/admin/cms", label: "Website Content", icon: FileEdit },
-      { href: "/admin/products", label: "Products & Rate Sheet", icon: Package },
+      {
+        href: "/admin/products",
+        label: "Products & Rate Sheet",
+        icon: Package,
+      },
       { href: "/admin/enquiries", label: "Customer Enquiries", icon: Inbox },
     ],
   },
@@ -62,8 +67,21 @@ const ADMIN_NAV_GROUPS: { title: string; items: AdminNavItem[] }[] = [
         label: "Consultancy & Vendors",
         icon: BookOpenCheck,
       },
-      { href: "/admin/students", label: "Members & Access", icon: GraduationCap },
-      { href: "/admin/payments", label: "Payments & Refunds", icon: CreditCard },
+      {
+        href: "/admin/students",
+        label: "Members & Access",
+        icon: GraduationCap,
+      },
+      {
+        href: "/admin/payments",
+        label: "Payments & Refunds",
+        icon: CreditCard,
+      },
+      {
+        href: "/admin/coupons",
+        label: "Coupons & Reminders",
+        icon: TicketPercent,
+      },
     ],
   },
   {
@@ -205,7 +223,10 @@ export function AdminLayout() {
             rel="noopener noreferrer"
             className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-surface/65 transition-colors hover:bg-white/5 hover:text-surface"
           >
-            <ExternalLink className="h-4 w-4 text-surface/50" aria-hidden="true" />
+            <ExternalLink
+              className="h-4 w-4 text-surface/50"
+              aria-hidden="true"
+            />
             View live website
           </a>
           <div className="flex items-center gap-3 rounded-xl bg-white/5 p-2.5">
@@ -299,7 +320,12 @@ export function AdminLayout() {
             </nav>
           </div>
           <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="hidden sm:inline-flex"
+            >
               <a href="/consultancy" target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 Consultancy site

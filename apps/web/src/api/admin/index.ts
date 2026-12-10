@@ -4,3 +4,4 @@ export * from "./patch";
 export * from "./post";
 export * from "./put";
 export * from "./studio";
+export * from "./coupons";

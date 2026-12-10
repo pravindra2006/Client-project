@@ -19,6 +19,12 @@ export const progressUpdateSchema = z.object({
 
 export const createOrderSchema = z.object({
   packageId: z.string().uuid(),
+  couponCode: z
+    .string()
+    .trim()
+    .max(32)
+    .transform((v) => v.toUpperCase())
+    .optional(),
 });
 
 export const verifyPaymentSchema = z.object({
