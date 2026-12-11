@@ -60,6 +60,10 @@ export function MainHeader({
     return () => window.removeEventListener("keydown", onKey);
   }, [megaOpen]);
 
+  // "Industries" is intentionally kept out of the navbar.
+  const headerNavItems = navItems.filter(
+    (item) => item.href.replace(/\/+$/, "") !== "/industries",
+  );
   const brandName = identity.business_name ?? "Devashish Perfumery House";
   const topCategories = categories.filter((c) => !c.parentId);
   const portalHref = isAdminUser ? "/admin" : "/consultancy/dashboard";
@@ -137,7 +141,7 @@ export function MainHeader({
             aria-label="Main B2B navigation"
             className="hidden lg:flex items-center gap-3 xl:gap-4 2xl:gap-5"
           >
-            {navItems.map((item) => {
+            {headerNavItems.map((item) => {
               const isActive =
                 item.href === "/"
                   ? location.pathname === "/"
@@ -373,7 +377,7 @@ export function MainHeader({
               </SheetClose>
             </div>
             <div className="mt-4 flex-1 overflow-y-auto space-y-1">
-              {navItems.map((item) => (
+              {headerNavItems.map((item) => (
                 <Link
                   key={item.id}
                   to={item.href}

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useSearchParams } from "react-router-dom";
-import { LayoutGrid, ListChecks } from "lucide-react";
+import { Download, LayoutGrid, ListChecks, Loader2 } from "lucide-react";
 import { fetchProductsList } from "@/api/products";
 import { BankDetailsCard, ProductB2BCard } from "@/components/main";
 import {
@@ -15,6 +15,7 @@ import { useAsyncData } from "@/lib/api";
 import { useMainShellContext } from "@/lib/state";
 import { ProductFiltersBar } from "./ProductFiltersBar";
 import { ProductRateListTable } from "./ProductRateListTable";
+import { downloadRateListPdf } from "./rate-list-pdf";
 
 export function ProductsPage() {
   const shell = useMainShellContext();
@@ -47,6 +48,31 @@ export function ProductsPage() {
     totalPages: 0,
   };
 
+  const [pdfBusy, setPdfBusy] = React.useState(false);
+  const [pdfError, setPdfError] = React.useState<string | null>(null);
+
+  async function handleDownloadPdf() {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    setPdfError(null);
+    try {
+      // Always export the complete official rate list, regardless of filters.
+      const full = await fetchProductsList(
+        new URLSearchParams({ limit: "150", sort: "featured" }),
+        "ratelist",
+      );
+      const items = full.data?.items ?? [];
+      if (!items.length) throw new Error("Rate list is empty right now.");
+      await downloadRateListPdf(items, shell?.identity);
+    } catch (err) {
+      setPdfError(
+        err instanceof Error ? err.message : "Could not generate the PDF.",
+      );
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
   function updateParam(key: string, value: string) {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
@@ -64,26 +90,59 @@ export function ProductsPage() {
         description={`Showing wholesale per-Kg rates excluding & including 18% GST • ${meta.total} formulations listed • MOQ 5 Kg`}
         className="border-b border-border-subtle pb-6"
         actions={
-          <div className="inline-flex rounded-lg border border-border-strong bg-surface p-1 gap-1">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <div className="grid grid-cols-2 sm:inline-flex rounded-lg border border-border-strong bg-surface p-1 gap-1">
+              <Button
+                variant={viewMode === "grid" ? "primary" : "ghost"}
+                size="sm"
+                onClick={() => updateParam("view", "")}
+              >
+                <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                Product Cards
+              </Button>
+              <Button
+                variant={viewMode === "ratelist" ? "primary" : "ghost"}
+                size="sm"
+                onClick={() => updateParam("view", "ratelist")}
+              >
+                <ListChecks className="h-4 w-4" aria-hidden="true" />
+                Official Rate List
+              </Button>
+            </div>
             <Button
-              variant={viewMode === "grid" ? "primary" : "ghost"}
-              size="sm"
-              onClick={() => updateParam("view", "")}
+              variant="primary"
+              onClick={() => void handleDownloadPdf()}
+              disabled={pdfBusy}
+              aria-busy={pdfBusy}
+              className="h-11 sm:h-10 w-full sm:w-auto"
             >
-              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-              Product Cards
+              {pdfBusy ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              {pdfBusy ? "Preparing PDF…" : "Download Rate List PDF"}
             </Button>
-            <Button
-              variant={viewMode === "ratelist" ? "primary" : "ghost"}
-              size="sm"
-              onClick={() => updateParam("view", "ratelist")}
-            >
-              <ListChecks className="h-4 w-4" aria-hidden="true" />
-              Official Rate List
-            </Button>
+            {pdfError ? (
+              <p
+                role="alert"
+                className="text-xs text-locked font-medium sm:hidden"
+              >
+                {pdfError}
+              </p>
+            ) : null}
           </div>
         }
       />
+
+      {pdfError ? (
+        <p
+          role="alert"
+          className="hidden sm:block text-sm text-locked font-medium"
+        >
+          {pdfError}
+        </p>
+      ) : null}
 
       <ProductFiltersBar
         queryInput={queryInput}
