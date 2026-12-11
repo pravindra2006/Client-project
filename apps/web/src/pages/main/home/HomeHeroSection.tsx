@@ -4,13 +4,18 @@ import {
   ChevronLeft,
   ChevronRight,
   LogIn,
+  Sparkles,
   UserPlus,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { GalleryItemDto, HomepageSectionDto } from "@devashish/shared";
 import { Button } from "@/components/ui";
 import { isAdminRole, type SessionUser } from "@/lib/auth";
-import { readSectionArray, readSectionString } from "./section-helpers";
+import {
+  readSectionArray,
+  readSectionString,
+  resolveHeroTrustStrip,
+} from "./section-helpers";
 
 interface HeroSlide {
   src: string;
@@ -241,6 +246,7 @@ export function HomeHeroSection({
     () => buildHeroSlides(c, galleryItems),
     [c, galleryItems],
   );
+  const trustItems = React.useMemo(() => resolveHeroTrustStrip(c), [c]);
 
   return (
     <section className="border-b border-border-subtle bg-ivory">
@@ -358,6 +364,44 @@ export function HomeHeroSection({
           </div>
         </div>
       </div>
+
+      {trustItems.length > 0 ? (
+        <div
+          aria-label="Fragrance quality highlights"
+          className="trust-marquee relative overflow-hidden border-t border-champagne/30 bg-charcoal text-surface"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-16 bg-gradient-to-r from-charcoal to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-16 bg-gradient-to-l from-charcoal to-transparent"
+          />
+          <div className="trust-marquee-track flex w-max items-center py-3">
+            {[0, 1].map((copy) => (
+              <ul
+                key={copy}
+                aria-hidden={copy === 1}
+                className={`${copy === 1 ? "trust-marquee-clone " : ""}flex shrink-0 min-w-[100vw] items-center justify-around gap-8 pr-8 sm:gap-12 sm:pr-12`}
+              >
+                {trustItems.map((label, i) => (
+                  <li
+                    key={`${copy}-${i}`}
+                    className="inline-flex items-center gap-2 whitespace-nowrap text-xs sm:text-[13px] font-medium tracking-wide text-surface/90"
+                  >
+                    <Sparkles
+                      className="h-3.5 w-3.5 shrink-0 text-champagne-soft"
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

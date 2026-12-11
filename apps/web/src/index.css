@@ -144,6 +144,15 @@
   }
 }
 
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @layer components {
   .section-container {
     @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
@@ -274,6 +283,28 @@
 
   .mega-dropdown-enter {
     animation: megaDropdownIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .trust-marquee-track {
+    animation: marqueeScroll 32s linear infinite;
+    will-change: transform;
+  }
+
+  .trust-marquee:hover .trust-marquee-track,
+  .trust-marquee:focus-within .trust-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-marquee-track {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .trust-marquee-clone {
+    display: none;
   }
 }
 

@@ -23,6 +23,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { getFriendlyErrorMessage } from "@/lib/utils";
+import { resolveHeroTrustStrip } from "@/pages/main/home/section-helpers";
 import { DestinationPicker } from "./DestinationPicker";
 import { SECTION_DISPLAY_META } from "./cms-presets";
 
@@ -50,6 +51,7 @@ interface SectionDraft {
   heroImage: string;
   heroCaption: string;
   heroSlides: HeroSlideRow[];
+  heroTrustStrip: string[];
   primaryCtaLabel: string;
   primaryCtaHref: string;
   secondaryCtaLabel: string;
@@ -91,6 +93,7 @@ function buildDraftFromSection(section: HomepageSectionDto): SectionDraft {
         title: typeof sl.title === "string" ? sl.title : "",
       }))
       .filter((sl) => sl.image.trim().length > 0),
+    heroTrustStrip: resolveHeroTrustStrip(c),
     primaryCtaLabel: str(c, "primary_cta_label"),
     primaryCtaHref: str(c, "primary_cta_href") || "/products",
     secondaryCtaLabel: str(c, "secondary_cta_label"),
@@ -131,6 +134,9 @@ function buildContentJson(
         ...(sl.title.trim() ? { title: sl.title.trim() } : {}),
       }))
       .filter((sl) => sl.image.length > 0);
+    const trustStrip = draft.heroTrustStrip
+      .map((item) => item.trim())
+      .filter(Boolean);
     return {
       ...base,
       eyebrow: draft.eyebrow.trim(),
@@ -139,6 +145,7 @@ function buildContentJson(
       hero_image: draft.heroImage.trim() || "/images/hero-lab.webp",
       hero_caption: draft.heroCaption.trim(),
       slides,
+      trust_strip: trustStrip,
       primary_cta_label: draft.primaryCtaLabel.trim(),
       primary_cta_href: draft.primaryCtaHref.trim() || "/products",
       secondary_cta_label: draft.secondaryCtaLabel.trim(),
@@ -763,6 +770,123 @@ export function CmsSectionsTab({
                             ))}
                           </div>
                         ) : null}
+                      </div>
+
+                      <div className="rounded-lg border border-border-subtle bg-surface p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-semibold text-charcoal">
+                              Hero Trust Strip (Fragrance Highlights —{" "}
+                              {draft.heroTrustStrip.length})
+                            </p>
+                            <p className="text-xs text-muted">
+                              Scrolling ribbon attached directly below the hero
+                              &amp; carousel (recommended: 3–5 short fragrance
+                              highlights).
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setDraft({
+                                ...draft,
+                                heroTrustStrip: [...draft.heroTrustStrip, ""],
+                              })
+                            }
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            Add Highlight
+                          </Button>
+                        </div>
+
+                        {draft.heroTrustStrip.length > 0 ? (
+                          <div className="space-y-2">
+                            {draft.heroTrustStrip.map((label, tsIdx) => (
+                              <div
+                                key={tsIdx}
+                                className="flex items-center gap-2"
+                              >
+                                <Input
+                                  aria-label={`Highlight ${tsIdx + 1}`}
+                                  placeholder="e.g. Trusted Fragrance House Since 2002"
+                                  value={label}
+                                  onChange={(e) => {
+                                    const next = [...draft.heroTrustStrip];
+                                    next[tsIdx] = e.target.value;
+                                    setDraft({
+                                      ...draft,
+                                      heroTrustStrip: next,
+                                    });
+                                  }}
+                                />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  disabled={tsIdx === 0}
+                                  aria-label="Move highlight up"
+                                  onClick={() => {
+                                    const next = [...draft.heroTrustStrip];
+                                    const [moved] = next.splice(tsIdx, 1);
+                                    if (moved !== undefined)
+                                      next.splice(tsIdx - 1, 0, moved);
+                                    setDraft({
+                                      ...draft,
+                                      heroTrustStrip: next,
+                                    });
+                                  }}
+                                >
+                                  <ArrowUp className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  disabled={
+                                    tsIdx === draft.heroTrustStrip.length - 1
+                                  }
+                                  aria-label="Move highlight down"
+                                  onClick={() => {
+                                    const next = [...draft.heroTrustStrip];
+                                    const [moved] = next.splice(tsIdx, 1);
+                                    if (moved !== undefined)
+                                      next.splice(tsIdx + 1, 0, moved);
+                                    setDraft({
+                                      ...draft,
+                                      heroTrustStrip: next,
+                                    });
+                                  }}
+                                >
+                                  <ArrowDown className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label="Remove highlight"
+                                  onClick={() =>
+                                    setDraft({
+                                      ...draft,
+                                      heroTrustStrip:
+                                        draft.heroTrustStrip.filter(
+                                          (_, i) => i !== tsIdx,
+                                        ),
+                                    })
+                                  }
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-danger" />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-muted italic">
+                            No highlights configured — strip is hidden until you
+                            add at least one item.
+                          </p>
+                        )}
                       </div>
                     </div>
                   ) : null}
