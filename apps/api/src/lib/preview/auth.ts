@@ -15,7 +15,21 @@ const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const encoder = new TextEncoder();
 
 function getPreviewSigningSecret(env: WorkerBindings): string {
-  return `${env.BETTER_AUTH_SECRET || env.PREVIEW_ADMIN_PASSWORD || "local-preview"}::dph-preview-admin`;
+  // Preview mode only ever runs without a D1 binding (local development), see
+  // isPreviewAuthEnabled. A random per-isolate secret is used when none is set,
+  // so cookies can never be forged from a value published in this repository.
+  const configured = env.BETTER_AUTH_SECRET || env.PREVIEW_ADMIN_PASSWORD;
+  return `${configured || getRandomPreviewSecret()}::dph-preview-admin`;
+}
+
+// Generated lazily: Workers forbid random values in global scope.
+let randomPreviewSecret: string | null = null;
+function getRandomPreviewSecret(): string {
+  randomPreviewSecret ??= Array.from(
+    crypto.getRandomValues(new Uint8Array(32)),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
+  return randomPreviewSecret;
 }
 
 export function isPreviewAuthEnabled(env: WorkerBindings): boolean {

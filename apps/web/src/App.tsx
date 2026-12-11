@@ -1,15 +1,10 @@
 import * as React from "react";
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { ConsultancyLayout } from "@/components/consultancy";
 import { MainB2BLayout } from "@/components/main";
 import { CardSkeletonGrid, ErrorBoundary } from "@/components/ui";
 import { QuoteBasketProvider } from "@/lib/state";
+import { titleForPath, useDocumentTitle } from "@/lib/utils";
 import {
   CmsDynamicPage,
   ContactPage,
@@ -18,11 +13,35 @@ import {
   ProductDetailPage,
   ProductsPage,
 } from "@/pages/main";
-import {
-  ConsultancyAuthPage,
-  ConsultancyLandingPage,
-  ConsultancyPackagesPage,
-} from "@/pages/consultancy";
+import { NotFoundPage } from "@/pages/main/info/NotFoundPage";
+
+// Route-level code splitting: the consultancy vertical and auth screens are not
+// part of the storefront's initial bundle.
+const ConsultancyLandingPage = React.lazy(() =>
+  import("@/pages/consultancy/public").then((m) => ({
+    default: m.ConsultancyLandingPage,
+  })),
+);
+const ConsultancyPackagesPage = React.lazy(() =>
+  import("@/pages/consultancy/public").then((m) => ({
+    default: m.ConsultancyPackagesPage,
+  })),
+);
+const ConsultancyAuthPage = React.lazy(() =>
+  import("@/pages/consultancy/auth").then((m) => ({
+    default: m.ConsultancyAuthPage,
+  })),
+);
+const ForgotPasswordPage = React.lazy(() =>
+  import("@/pages/consultancy/auth").then((m) => ({
+    default: m.ForgotPasswordPage,
+  })),
+);
+const ResetPasswordPage = React.lazy(() =>
+  import("@/pages/consultancy/auth").then((m) => ({
+    default: m.ResetPasswordPage,
+  })),
+);
 
 // Route-level code splitting for authenticated portals
 const StudentDashboardLayout = React.lazy(() =>
@@ -147,6 +166,8 @@ function ScrollToTop() {
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
+  // Pages with dynamic titles (product detail, 404) override this.
+  useDocumentTitle(titleForPath(pathname));
   return null;
 }
 
@@ -221,6 +242,12 @@ export function App() {
                   path="/register"
                   element={<ConsultancyAuthPage mode="register" />}
                 />
+                <Route
+                  path="/forgot-password"
+                  element={<ForgotPasswordPage />}
+                />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
 
               {/* Vertical B: Independent Agarbatti Consultancy */}
@@ -236,6 +263,14 @@ export function App() {
                 <Route
                   path="/consultancy/login"
                   element={<ConsultancyAuthPage mode="login" />}
+                />
+                <Route
+                  path="/consultancy/forgot-password"
+                  element={<ForgotPasswordPage />}
+                />
+                <Route
+                  path="/consultancy/reset-password"
+                  element={<ResetPasswordPage />}
                 />
                 <Route
                   path="/consultancy/register"
@@ -275,8 +310,6 @@ export function App() {
                 <Route path="coupons" element={<AdminCouponsPage />} />
                 <Route path="users" element={<AdminUsersPage />} />
               </Route>
-
-              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </React.Suspense>
         </BrowserRouter>

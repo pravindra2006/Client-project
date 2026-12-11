@@ -50,6 +50,10 @@ export function ConsultancyPackagesPage() {
   );
 
   const packages = data?.data.packages ?? [];
+  const preview = data?.data.directoryPreview;
+  const coverage = preview
+    ? { verifiedVendors: preview.totalVendors, cities: preview.cities }
+    : null;
   const cfg = data?.data.consultancyConfig ?? {};
   const configured = Boolean(data?.meta?.configured) && !error;
 
@@ -316,6 +320,7 @@ export function ConsultancyPackagesPage() {
               <PackagePlanCard
                 key={pkg.id}
                 pkg={pkg}
+                coverage={coverage}
                 showCreditsMeta
                 highlighted={highlightedSlug === pkg.slug}
                 footerAction={

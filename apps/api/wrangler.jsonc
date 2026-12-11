@@ -6,31 +6,54 @@
   "compatibility_flags": ["nodejs_compat"],
   // Daily 10:00 IST: "signed up but no plan" reminder emails.
   "triggers": {
-    "crons": ["30 4 * * *"]
+    "crons": ["30 4 * * *"],
   },
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": [
-      "/",
-      "/login",
-      "/register",
-      "/consultancy",
-      "/consultancy/*",
-      "/admin",
-      "/admin/*",
-      "/api/*",
-      "/robots.txt",
-      "/sitemap.xml"
-    ]
+    // The Worker handles every page request (security headers, per-page SEO
+    // metadata, real 404s, workers.dev -> APP_URL redirects). Only fingerprinted
+    // build assets and images bypass it.
+    "run_worker_first": ["/*", "!/assets/*", "!/images/*", "!/fonts/*"],
   },
+  // Workers Rate Limiting API (per Cloudflare location, keyed per client IP).
+  // namespace_id values are arbitrary account-unique integers.
+  "ratelimits": [
+    {
+      "name": "RL_FORMS",
+      "namespace_id": "4101",
+      "simple": { "limit": 5, "period": 60 },
+    },
+    {
+      "name": "RL_AUTH",
+      "namespace_id": "4102",
+      "simple": { "limit": 10, "period": 60 },
+    },
+    {
+      "name": "RL_EVENTS",
+      "namespace_id": "4103",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+  // R2 storage (admin media uploads + paid downloads). Uncomment after creating
+  // the buckets (R2 must be enabled on the Cloudflare account):
+  //   npx wrangler r2 bucket create devashish-public-media
+  //   npx wrangler r2 bucket create devashish-consultancy-private
+  // Until then, /api/health reports r2PrivateBound:false and file features are
+  // hidden from plans and the admin UI explains how to use image links.
+  // "r2_buckets": [
+  //   { "binding": "R2_PUBLIC", "bucket_name": "devashish-public-media" },
+  //   { "binding": "R2_PRIVATE", "bucket_name": "devashish-consultancy-private" }
+  // ],
+  // Error visibility: persisted Workers Logs (view in the dashboard or `wrangler tail`).
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "devashish-db",
       "database_id": "97eac7fd-1a4e-47b1-afbe-e7197549f705",
-      "migrations_dir": "prisma/migrations"
-    }
-  ]
+      "migrations_dir": "prisma/migrations",
+    },
+  ],
 }

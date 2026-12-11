@@ -14,9 +14,7 @@ export function StudentPaymentsPage() {
   const { me } = useStudentPortalContext();
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        Payments &amp; Invoices
-      </h1>
+      <h1 className="text-3xl font-semibold">Payments &amp; Invoices</h1>
       <Table>
         <TableHeader>
           <TableRow>

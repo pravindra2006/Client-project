@@ -1,4 +1,8 @@
-import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
+import type {
+  D1Database,
+  R2Bucket,
+  RateLimit,
+} from "@cloudflare/workers-types";
 
 export interface WorkerBindings {
   ASSETS?: {
@@ -31,4 +35,14 @@ export interface WorkerBindings {
   PLAN_REMINDER_DELAY_DAYS?: string;
   /** Only users who signed up within this many days are reminded (default 14). */
   PLAN_REMINDER_LOOKBACK_DAYS?: string;
+  /** Shared with the Pages proxy so the Worker can trust its forwarded client IP. */
+  PROXY_SHARED_SECRET?: string;
+  /** Cloudflare Turnstile secret; when set, public forms require a token. */
+  TURNSTILE_SECRET_KEY?: string;
+  /** Email address alerted whenever bank / payment details are changed. */
+  SECURITY_ALERT_EMAIL?: string;
+  /** Workers Rate Limiting bindings (wrangler.jsonc "ratelimits"). */
+  RL_FORMS?: RateLimit;
+  RL_AUTH?: RateLimit;
+  RL_EVENTS?: RateLimit;
 }

@@ -1,3 +1,5 @@
+> **Historical note (11 Dec 2026):** this file records early build progress and is partly out of date — e.g. it refers to Neon/PostgreSQL and RLS, but the production database is Cloudflare D1. See the root `README.md` and `KNOWN_ISSUES.md` for current state.
+
 # Architecture Migration Addendum — Cloudflare Stack (v2.0)
 
 **Date:** 2026-11-26  

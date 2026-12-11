@@ -10,6 +10,7 @@ import {
 } from "../../../lib/http";
 import { isPreviewAuthEnabled } from "../../../lib/preview";
 import { refundRazorpayPayment } from "../../../lib/security";
+import { revokePaymentAccess } from "../../payments/activate-enrollment";
 
 export const adminPaymentsPostRoute = new Hono<{ Bindings: WorkerBindings }>();
 
@@ -78,16 +79,7 @@ adminPaymentsPostRoute.post("/payments", async (c) => {
     });
   }
 
-  await auth.ctx.prisma.$transaction([
-    auth.ctx.prisma.payment.update({
-      where: { id: payment.id },
-      data: { status: "refunded", refundedAt: new Date() },
-    }),
-    auth.ctx.prisma.enrollment.updateMany({
-      where: { paymentId: payment.id, status: "active" },
-      data: { status: "revoked" },
-    }),
-  ]);
+  await revokePaymentAccess(auth.ctx.prisma, payment.id);
 
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,

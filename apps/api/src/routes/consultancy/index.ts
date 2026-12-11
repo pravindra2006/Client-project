@@ -15,13 +15,11 @@ import type { WorkerBindings } from "../../env";
 import { getAuthenticatedContext } from "../../lib/auth";
 import {
   escapeHtml,
-  getClientIp,
   jsonError,
   jsonSuccess,
   resolvePrismaContext,
   sendTransactionalEmail,
 } from "../../lib/http";
-import { checkRateLimit } from "../../lib/security";
 
 export const consultancyPublicRoutes = new Hono<{ Bindings: WorkerBindings }>();
 
@@ -95,21 +93,6 @@ consultancyPublicRoutes.get("/match-preview", async (c) => {
 });
 
 consultancyPublicRoutes.post("/leads", async (c) => {
-  const ip = getClientIp(c);
-  const rate = checkRateLimit(`consultancy-v2-lead:${ip}`, {
-    limit: 10,
-    windowMs: 10 * 60 * 1000,
-  });
-
-  if (!rate.allowed) {
-    return jsonError(
-      c,
-      "RATE_LIMITED",
-      "Too many consultancy requests. Please wait a few minutes.",
-      429,
-    );
-  }
-
   const body = await c.req.json().catch(() => null);
   const parsed = studioLeadCreateSchema.safeParse(body);
   if (!parsed.success) {

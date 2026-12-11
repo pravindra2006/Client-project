@@ -57,6 +57,28 @@ paymentsPostCreateOrderRoutes.post("/create-order", async (c) => {
     if (!quote.ok) {
       return jsonError(c, quote.code, quote.message, 400);
     }
+    // Redemptions are only counted when a payment is captured, so also count
+    // other users' checkouts still open with this coupon (last 30 minutes).
+    // The same user retrying their own checkout is not blocked.
+    const pendingElsewhere = await auth.ctx.prisma.payment.count({
+      where: {
+        couponId: quote.coupon.id,
+        status: "created",
+        userId: { not: auth.ctx.user.id },
+        createdAt: { gt: new Date(Date.now() - 30 * 60 * 1000) },
+      },
+    });
+    if (
+      quote.coupon.redemptionCount + pendingElsewhere >=
+      quote.coupon.maxRedemptions
+    ) {
+      return jsonError(
+        c,
+        "COUPON_IN_USE",
+        "This coupon is currently reserved by another checkout. Please try again in 30 minutes.",
+        409,
+      );
+    }
     amountPaise = quote.finalPaise;
     couponId = quote.coupon.id;
     couponCode = quote.coupon.code;

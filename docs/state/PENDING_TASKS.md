@@ -1,19 +1,11 @@
-# Pending Tasks (External Credentials / Cloud Provisioning)
+# Pending Tasks (updated 11 Dec 2026)
 
-These deployment actions depend on external accounts/secrets from the project owner:
+See `docs/DEPLOYMENT_RUNBOOK.md` for exact commands.
 
-1. **Populate Environment Secrets** (copy `.env.example` to `.dev.vars` in `apps/api/` and configure Cloudflare Dashboard secrets):
-   - `DATABASE_URL` and `DIRECT_URL` (Neon PostgreSQL)
-   - `BETTER_AUTH_SECRET`, `R2_SIGNING_SECRET`
-   - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
-   - `RESEND_API_KEY`, `ADMIN_ALERT_EMAIL`, `EMAIL_FROM`
-2. **Apply Database Schema, Seed Data, and RLS SQL on Neon:**
-   - `pnpm --filter @devashish/api db:migrate` (or `npx prisma db push`)
-   - `pnpm --filter @devashish/api db:seed`
-   - `psql "$DIRECT_URL" -f apps/api/prisma/rls_policies.sql`
-3. **Provision Cloudflare Resources & Deploy Live:**
-   - Run `npx wrangler login`
-   - Create R2 buckets: `npx wrangler r2 bucket create devashish-consultancy-private` and `npx wrangler r2 bucket create devashish-public-media`
-   - Deploy Worker API (`apps/api`): `pnpm --filter @devashish/api deploy`
-   - Deploy Frontend SPA (`apps/web`): `pnpm --filter @devashish/web build && npx wrangler pages deploy apps/web/dist --project-name devashish-web`
-   - Point Razorpay webhook dashboard to `https://<your-worker-domain>/api/webhooks/razorpay`
+1. Confirm `BETTER_AUTH_SECRET` is set in production (`wrangler secret list`).
+2. Set `PROXY_SHARED_SECRET` on both the Worker and the Pages project.
+3. Check for duplicate enrollment payment ids, then apply migration `0005_payment_integrity.sql` remotely.
+4. Review and apply the consultancy claims data fix (`apps/api/prisma/data-fixes/`).
+5. Confirm or hide testimonials; supply real photography.
+6. Optional: Turnstile keys, `SECURITY_ALERT_EMAIL`, R2 buckets.
+7. Plan the WordPress → app domain cutover (runbook §3).

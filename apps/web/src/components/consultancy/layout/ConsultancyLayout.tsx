@@ -319,7 +319,16 @@ export function ConsultancyLayout() {
             </Alert>
           </div>
         ) : null}
-        <Outlet context={{ consultancyConfig: config, identity }} />
+        <React.Suspense
+          fallback={
+            <div
+              className="section-container min-h-screen py-12"
+              aria-busy="true"
+            />
+          }
+        >
+          <Outlet context={{ consultancyConfig: config, identity }} />
+        </React.Suspense>
       </div>
 
       <footer className="hero-indigo text-surface">

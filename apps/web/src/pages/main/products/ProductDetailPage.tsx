@@ -7,7 +7,6 @@ import { BankDetailsCard } from "@/components/main";
 import {
   Badge,
   Button,
-  CardSkeletonGrid,
   EmptyState,
   FormField,
   Input,
@@ -20,7 +19,56 @@ import {
 } from "@/components/ui";
 import { useAsyncData } from "@/lib/api";
 import { useMainShellContext, useQuoteBasket } from "@/lib/state";
-import { computeGstPrices, formatInr } from "@/lib/utils";
+import { computeGstPrices, formatInr, useDocumentTitle } from "@/lib/utils";
+
+/** Price fields are shown in the price panel (and only when showPrice is on). */
+const PRICE_SPEC_KEYS = new Set(["priceExclGst", "priceInclGst", "gstPercent"]);
+
+const SPEC_LABELS: Record<string, string> = {
+  rateListCategory: "Rate List Category",
+  paymentTerms: "Payment Terms",
+  flashPoint: "Flash Point",
+  solubility: "Solubility",
+  dosage: "Recommended Dosage",
+  shelfLife: "Shelf Life",
+};
+
+/** "rateListCategory" / "shelf_life" → "Rate List Category" / "Shelf Life". */
+function specLabel(key: string): string {
+  if (SPEC_LABELS[key]) return SPEC_LABELS[key];
+  return key
+    .replace(/[_-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function formatSpecValue(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return value.map(String).join(", ");
+  if (typeof value === "object") return "";
+  return String(value);
+}
+
+function ProductDetailSkeleton() {
+  // Mirrors the loaded layout so content does not jump when data arrives.
+  return (
+    <main className="section-container py-10 space-y-10" aria-busy="true">
+      <div className="h-5 w-36 rounded bg-frame animate-pulse" />
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div className="aspect-[4/5] max-h-[540px] w-full rounded-xl border border-border-subtle bg-frame animate-pulse" />
+        <div className="space-y-5">
+          <div className="h-6 w-2/3 rounded bg-frame animate-pulse" />
+          <div className="h-10 w-1/2 rounded bg-frame animate-pulse" />
+          <div className="h-16 w-full rounded bg-frame animate-pulse" />
+          <div className="h-24 w-full rounded-lg bg-frame animate-pulse" />
+          <div className="h-40 w-full rounded-lg bg-frame animate-pulse" />
+        </div>
+      </div>
+    </main>
+  );
+}
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -35,6 +83,11 @@ export function ProductDetailPage() {
 
   const product = data?.product ?? null;
   const category = data?.category ?? null;
+  useDocumentTitle(
+    product
+      ? `${product.name} (${product.sku}) | Devashish Perfumery House`
+      : null,
+  );
 
   React.useEffect(() => {
     if (product?.moq) {
@@ -43,11 +96,7 @@ export function ProductDetailPage() {
   }, [product?.moq]);
 
   if (loading) {
-    return (
-      <main className="mx-auto max-w-6xl px-4 py-12">
-        <CardSkeletonGrid count={2} />
-      </main>
-    );
+    return <ProductDetailSkeleton />;
   }
 
   if (error || !product) {
@@ -72,7 +121,10 @@ export function ProductDetailPage() {
   const packagingOptions = Array.isArray(product.packagingSizes)
     ? product.packagingSizes
     : [];
-  const specs = Object.entries(product.specificationsJson ?? {});
+  const specs = Object.entries(product.specificationsJson ?? {})
+    .filter(([key]) => !PRICE_SPEC_KEYS.has(key))
+    .map(([key, value]) => [specLabel(key), formatSpecValue(value)] as const)
+    .filter(([, value]) => value.trim().length > 0);
   const computed = computeGstPrices(product.priceInr);
   const inclGst =
     typeof product.specificationsJson?.priceInclGst === "number"
@@ -103,6 +155,9 @@ export function ProductDetailPage() {
             <img
               src={images[0].url}
               alt={images[0].alt || product.name}
+              width={800}
+              height={1000}
+              fetchPriority="high"
               className="h-full w-full object-contain"
             />
           ) : (
@@ -125,9 +180,7 @@ export function ProductDetailPage() {
             </span>
           </div>
 
-          <h1 className="text-3xl font-semibold sm:text-4xl">
-            {product.name}
-          </h1>
+          <h1 className="text-3xl font-semibold sm:text-4xl">{product.name}</h1>
 
           {product.shortDescription ? (
             <p className="text-muted">{product.shortDescription}</p>
@@ -220,7 +273,7 @@ export function ProductDetailPage() {
           {specs.map(([k, v]) => (
             <TableRow key={k}>
               <TableCell className="font-medium">{k}</TableCell>
-              <TableCell>{String(v ?? "")}</TableCell>
+              <TableCell>{v}</TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -1,3 +1,4 @@
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import * as React from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -335,7 +336,7 @@ export function ConsultancyLandingPage() {
                 {[
                   {
                     label: "Verified suppliers",
-                    value: loading ? "—" : `${totalVerified}+`,
+                    value: loading ? "—" : `${totalVerified}`,
                   },
                   {
                     label: "Service categories",
@@ -766,6 +767,14 @@ export function ConsultancyLandingPage() {
                 <PackagePlanCard
                   key={pkg.id}
                   pkg={pkg}
+                  coverage={
+                    bootstrap
+                      ? {
+                          verifiedVendors: bootstrap.totalVerifiedVendors,
+                          cities: bootstrap.cities,
+                        }
+                      : null
+                  }
                   showCreditsMeta
                   footerAction={
                     <Button
@@ -1046,6 +1055,7 @@ export function ConsultancyLandingPage() {
                   />
                 </FormField>
 
+                <TurnstileWidget />
                 <Button
                   type="submit"
                   variant="consultancy"

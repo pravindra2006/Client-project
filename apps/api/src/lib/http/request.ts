@@ -5,6 +5,8 @@ import { createPrismaClient } from "../../db/prisma";
 import type { WorkerBindings } from "../../env";
 import { getPreviewPrismaClient, isPreviewAuthEnabled } from "../preview";
 
+export { getClientIp } from "../security/client-ip";
+
 export function getDbClientFromEnv(env: WorkerBindings): DbClient | null {
   if (!env.DB) return null;
   return createPrismaClient(env.DB);
@@ -23,14 +25,6 @@ export function resolvePrismaContext(env: WorkerBindings): {
     prisma: previewMode ? getPreviewPrismaClient() : null,
     previewMode,
   };
-}
-
-export function getClientIp(c: Context<{ Bindings: WorkerBindings }>): string {
-  return (
-    c.req.header("cf-connecting-ip") ||
-    c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown"
-  );
 }
 
 export function getApiBaseUrl(

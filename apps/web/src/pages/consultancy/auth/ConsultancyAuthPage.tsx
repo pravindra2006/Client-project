@@ -177,7 +177,9 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Signed In
             </Badge>
-            <CardTitle className="text-2xl">You are logged in</CardTitle>
+            <CardTitle as="h1" className="text-2xl">
+              You are logged in
+            </CardTitle>
             <CardDescription>
               Active account:{" "}
               <span className="font-semibold text-charcoal">
@@ -246,7 +248,7 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
               Create Account (Sign Up)
             </Link>
           </div>
-          <CardTitle className="text-2xl">
+          <CardTitle as="h1" className="text-2xl">
             {mode === "login"
               ? "B2B Partner Sign In"
               : "Create B2B Partner Account"}
@@ -260,6 +262,12 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
 
         <CardContent className="pt-6 space-y-4">
           {serverError ? <Alert variant="error">{serverError}</Alert> : null}
+          {mode === "login" && searchParams.get("reset") === "1" ? (
+            <Alert variant="success">
+              Your password has been updated. Please sign in with your new
+              password.
+            </Alert>
+          ) : null}
 
           <div className="space-y-3">
             <GoogleSignInButton
@@ -311,6 +319,14 @@ export function ConsultancyAuthPage({ mode }: { mode: "login" | "register" }) {
                   {...loginForm.register("password")}
                 />
               </FormField>
+              <div className="-mt-2 text-right">
+                <Link
+                  to={`${isConsultancy ? "/consultancy" : ""}/forgot-password`}
+                  className="text-xs font-semibold text-indigo hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <Button
                 type="submit"
                 variant="consultancy"

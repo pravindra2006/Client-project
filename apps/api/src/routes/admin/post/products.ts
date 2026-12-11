@@ -75,7 +75,9 @@ adminProductsPostRoute.post("/products", async (c) => {
       );
     }
 
-    await prisma.$transaction(async (tx) => {
+    // Not atomic on D1 (Prisma transactions are ignored there), but each row is
+    // an idempotent upsert by SKU, so re-running a failed import is safe.
+    {
       for (const r of records) {
         const parsedPrice =
           r.price_inr !== undefined && r.price_inr !== ""
@@ -114,13 +116,13 @@ adminProductsPostRoute.post("/products", async (c) => {
           status,
         } as const;
 
-        await tx.product.upsert({
+        await prisma.product.upsert({
           where: { sku: r.sku! },
           update: fields,
           create: { sku: r.sku!, ...fields },
         });
       }
-    });
+    }
 
     await recordAdminActivity(prisma, {
       actorId: auth.ctx.user.id,

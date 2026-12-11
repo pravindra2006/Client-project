@@ -38,7 +38,16 @@ export function MainB2BLayout() {
         categories={shell.categories}
       />
       <div className="flex-1">
-        <Outlet context={shell} />
+        <React.Suspense
+          fallback={
+            <div
+              className="section-container min-h-screen py-12"
+              aria-busy="true"
+            />
+          }
+        >
+          <Outlet context={shell} />
+        </React.Suspense>
       </div>
       <MainFooter identity={shell.identity} navItems={footerLinks} />
       <QuoteDrawer whatsappNumber={shell.identity.whatsapp} />

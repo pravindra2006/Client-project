@@ -9,7 +9,7 @@ export const DEFAULT_CONSULTANCY_CONFIG: ConsultancyConfigSettings = {
   backToStoreLabel: "Main Site",
   headerLoginLabel: "Login",
   headerPlansLabel: "Plans",
-  heroEyebrow: "B2B Trade Network • All-India Coverage",
+  heroEyebrow: "B2B Trade Network • Verified Supplier Directory",
   heroHeadline: "Direct Supplier Contacts & Business Directory by City",
   heroSubheadline:
     "Subscribe to unlock verified manufacturers and dealers across major hubs — Perfume & Attar suppliers, bamboo sticks, premix, packaging printers, machinery, and brand marketing agencies.",
@@ -530,7 +530,7 @@ export const DEFAULT_CONSULTANCY_CONFIG: ConsultancyConfigSettings = {
     {
       id: "sec-hero",
       type: "hero",
-      eyebrow: "B2B Trade Network • All-India Coverage",
+      eyebrow: "B2B Trade Network • Verified Supplier Directory",
       title: "Direct Supplier Contacts & Business Consultancy by City",
       subtitle:
         "Connect with verified manufacturers, packaging printers, coating units, bamboo stick mills, social media handlers, and website developers — plus custom 1-on-1 business advisory.",
@@ -1110,7 +1110,7 @@ export const SUBSCRIPTION_PACKAGES: PackageDto[] = [
     slug: "turnkey-business-growth-subscription",
     tagline:
       "100% access to every vendor category (incl. GST, Barcode & Export), all modules & 8x founder calls",
-    bundleLabel: "100% All-India Empire Access",
+    bundleLabel: "Full Directory Access",
     priceInr: 14999,
     validityDays: 730,
     featuresJson: [

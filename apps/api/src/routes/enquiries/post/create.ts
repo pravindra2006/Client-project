@@ -5,34 +5,16 @@ import type { Prisma } from "../../../generated/prisma/client";
 import { getDbClientFromEnv } from "../../../lib/auth";
 import {
   escapeHtml,
-  getClientIp,
   jsonError,
   jsonSuccess,
   sendTransactionalEmail,
 } from "../../../lib/http";
-import { checkRateLimit } from "../../../lib/security";
 
 export const enquiriesPostCreateRoutes = new Hono<{
   Bindings: WorkerBindings;
 }>();
 
 enquiriesPostCreateRoutes.post("/", async (c) => {
-  const ip = getClientIp(c);
-
-  const rate = checkRateLimit(`enquiry:${ip}`, {
-    limit: 5,
-    windowMs: 10 * 60 * 1000,
-  });
-
-  if (!rate.allowed) {
-    return jsonError(
-      c,
-      "RATE_LIMITED",
-      "Too many enquiry submissions. Please wait a few minutes.",
-      429,
-    );
-  }
-
   let body: unknown;
   try {
     body = await c.req.json();

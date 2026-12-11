@@ -1,3 +1,4 @@
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import * as React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -174,6 +175,7 @@ export function BulkEnquiryForm({
               type="text"
               tabIndex={-1}
               autoComplete="off"
+              aria-label="Leave this field empty"
               {...form.register("website")}
             />
           </div>
@@ -278,6 +280,7 @@ export function BulkEnquiryForm({
             <Textarea id="enq-msg" {...form.register("message")} />
           </FormField>
 
+          <TurnstileWidget />
           <Button
             type="submit"
             variant="primary"

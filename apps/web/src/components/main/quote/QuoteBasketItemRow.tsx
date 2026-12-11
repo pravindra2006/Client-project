@@ -36,9 +36,7 @@ export function QuoteBasketItemRow({
             <p
               className={cn(
                 "truncate",
-                compact
-                  ? "font-semibold"
-                  : "font-semibold text-base",
+                compact ? "font-semibold" : "font-semibold text-base",
               )}
             >
               {item.name}

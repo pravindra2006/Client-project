@@ -20,11 +20,14 @@ export function PackagePlanCard({
   footerAction,
   showCreditsMeta = false,
   highlighted = false,
+  coverage,
 }: {
   pkg: PackageDto;
   footerAction: React.ReactNode;
   showCreditsMeta?: boolean;
   highlighted?: boolean;
+  /** Live directory size, shown so buyers see what exists today. */
+  coverage?: { verifiedVendors: number; cities: string[] } | null;
 }) {
   const catNames = pkg.includedCategoryNames ?? [];
   const unlockAll = pkg.unlockAllCategories === true;
@@ -98,6 +101,7 @@ export function PackagePlanCard({
       </div>
 
       <div className="flex-1 space-y-5 border-t border-border-subtle px-6 py-5">
+        {coverage ? <CoverageNote coverage={coverage} /> : null}
         <div className="space-y-2">
           <p className="text-xs font-semibold text-charcoal">
             {unlockAll
@@ -138,7 +142,7 @@ export function PackagePlanCard({
               key={item.label}
               className={cn(
                 "flex items-center gap-2.5 text-sm",
-                item.on ? "text-charcoal" : "text-muted/70 line-through",
+                item.on ? "text-charcoal" : "text-muted",
               )}
             >
               <span
@@ -155,7 +159,14 @@ export function PackagePlanCard({
                   <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                 )}
               </span>
-              {item.label}
+              <span>
+                {item.label}
+                {item.on ? null : (
+                  <span className="ml-1.5 text-xs text-muted/80">
+                    (not included)
+                  </span>
+                )}
+              </span>
             </li>
           ))}
           {(pkg.featuresJson ?? []).map((feat, i) => (
@@ -171,5 +182,30 @@ export function PackagePlanCard({
 
       <div className="p-6 pt-0">{footerAction}</div>
     </div>
+  );
+}
+
+function describeCoverage(coverage: {
+  verifiedVendors: number;
+  cities: string[];
+}): string {
+  const vendors = `${coverage.verifiedVendors} verified supplier${coverage.verifiedVendors === 1 ? "" : "s"}`;
+  if (coverage.cities.length === 0) return `Directory today: ${vendors}.`;
+  const cityLabel =
+    coverage.cities.length <= 3
+      ? coverage.cities.join(", ")
+      : `${coverage.cities.length} cities`;
+  return `Directory today: ${vendors} in ${cityLabel}. New suppliers are added as they are verified.`;
+}
+
+function CoverageNote({
+  coverage,
+}: {
+  coverage: { verifiedVendors: number; cities: string[] };
+}) {
+  return (
+    <p className="rounded-lg bg-frame px-3 py-2 text-xs text-muted">
+      {describeCoverage(coverage)}
+    </p>
   );
 }

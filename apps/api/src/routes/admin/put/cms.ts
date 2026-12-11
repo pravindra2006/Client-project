@@ -4,11 +4,46 @@ import type { WorkerBindings } from "../../../env";
 import type { Prisma } from "../../../generated/prisma/client";
 import { requireApiAdmin } from "../../../lib/auth";
 import {
+  escapeHtml,
   getClientIp,
   jsonError,
   jsonSuccess,
   recordAdminActivity,
+  sendTransactionalEmail,
 } from "../../../lib/http";
+
+/**
+ * Payment-destination fields shown to buyers who pay in advance. Changing them
+ * is a classic invoice-fraud target, so only a super admin may change them and
+ * every change is audited and alerted by email.
+ */
+const PAYMENT_DETAIL_KEYS = [
+  "bank_account_name",
+  "bank_name",
+  "bank_account_number",
+  "bank_ifsc",
+  "upi_number",
+  "upi_apps",
+] as const;
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function changedPaymentKeys(before: unknown, after: unknown): string[] {
+  const a = asRecord(before);
+  const b = asRecord(after);
+  return PAYMENT_DETAIL_KEYS.filter(
+    (k) => (k in a || k in b) && JSON.stringify(a[k]) !== JSON.stringify(b[k]),
+  );
+}
+
+function maskValue(value: unknown): string {
+  const text = value == null ? "(empty)" : String(value);
+  return text.length <= 4 ? text : `••••${text.slice(-4)}`;
+}
 
 export const adminCmsPutRoute = new Hono<{ Bindings: WorkerBindings }>();
 
@@ -34,6 +69,33 @@ adminCmsPutRoute.put("/cms", async (c) => {
 
   switch (p.entity) {
     case "site_setting": {
+      const existing = await prisma.siteSetting.findUnique({
+        where: { key: p.key },
+      });
+      const paymentKeysChanged = changedPaymentKeys(
+        existing?.valueJson,
+        p.valueJson,
+      );
+      if (
+        paymentKeysChanged.length > 0 &&
+        auth.ctx.user.role !== "super_admin"
+      ) {
+        await recordAdminActivity(prisma, {
+          actorId: auth.ctx.user.id,
+          action: "BLOCKED_PAYMENT_DETAILS_CHANGE",
+          entityType: "site_settings",
+          entityId: existing?.id ?? null,
+          diffJson: { key: p.key, fields: paymentKeysChanged },
+          ipAddress,
+        });
+        return jsonError(
+          c,
+          "SUPER_ADMIN_REQUIRED",
+          "Only a Super Admin can change bank or UPI payment details.",
+          403,
+        );
+      }
+
       const data = await prisma.siteSetting.upsert({
         where: { key: p.key },
         update: {
@@ -56,6 +118,43 @@ adminCmsPutRoute.put("/cms", async (c) => {
         diffJson: { key: p.key },
         ipAddress,
       });
+
+      if (paymentKeysChanged.length > 0) {
+        const before = asRecord(existing?.valueJson);
+        const after = asRecord(p.valueJson);
+        const changes = paymentKeysChanged.map((k) => ({
+          field: k,
+          from: maskValue(before[k]),
+          to: maskValue(after[k]),
+        }));
+        await recordAdminActivity(prisma, {
+          actorId: auth.ctx.user.id,
+          action: "PAYMENT_DETAILS_CHANGED",
+          entityType: "site_settings",
+          entityId: data.id,
+          diffJson: { key: p.key, changes },
+          ipAddress,
+        });
+        const alertTo = c.env.SECURITY_ALERT_EMAIL || c.env.ADMIN_ALERT_EMAIL;
+        if (alertTo) {
+          await sendTransactionalEmail(c.env, {
+            to: alertTo,
+            subject: "[Security] Bank / UPI payment details were changed",
+            html: `<p>The payment details shown to buyers were changed by <strong>${escapeHtml(auth.ctx.user.email)}</strong> from IP ${escapeHtml(ipAddress)}.</p><ul>${changes
+              .map(
+                (ch) =>
+                  `<li>${escapeHtml(ch.field)}: ${escapeHtml(ch.from)} → ${escapeHtml(ch.to)}</li>`,
+              )
+              .join(
+                "",
+              )}</ul><p>If you did not expect this change, sign in to the admin panel immediately and review the activity log.</p>`,
+          });
+        } else {
+          console.warn(
+            "[Security] Payment details changed but no SECURITY_ALERT_EMAIL / ADMIN_ALERT_EMAIL is configured.",
+          );
+        }
+      }
       return jsonSuccess(c, data);
     }
 

@@ -8,7 +8,7 @@ import {
   Menu,
   PackageCheck,
   ShieldCheck,
-  UserPlus,
+  FileText,
   X,
 } from "lucide-react";
 import type {
@@ -220,13 +220,18 @@ export function MainHeader({
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* The consultancy is a secondary business; buyers' primary action is
+                requesting a quote, so it gets the strongest button. */}
             <Button
               asChild
-              variant="consultancy"
+              variant="ghost"
               size="sm"
               className="hidden sm:inline-flex"
             >
-              <Link to="/consultancy">
+              <Link
+                to="/consultancy"
+                aria-label="Vendor Directory & Consultancy"
+              >
                 <Briefcase className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden xl:inline">Consultancy</span>
               </Link>
@@ -315,19 +320,20 @@ export function MainHeader({
                     <span>Login</span>
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  variant="primary"
-                  size="sm"
-                  className="hidden xl:inline-flex"
-                >
-                  <Link to="/register">
-                    <UserPlus className="h-4 w-4" aria-hidden="true" />
-                    <span>Sign Up</span>
-                  </Link>
-                </Button>
               </>
             )}
+
+            <Button
+              asChild
+              variant="primary"
+              size="sm"
+              className="hidden md:inline-flex"
+            >
+              <Link to="/enquiry">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>Request Quote</span>
+              </Link>
+            </Button>
 
             <Button
               variant="outline"
@@ -428,28 +434,22 @@ export function MainHeader({
                     Sign Out
                   </Button>
                 </>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Button asChild variant="outline" className="w-full">
-                    <Link to="/login" onClick={() => setMobileOpen(false)}>
-                      Login
-                    </Link>
-                  </Button>
-                  <Button asChild variant="primary" className="w-full">
-                    <Link to="/register" onClick={() => setMobileOpen(false)}>
-                      Sign Up
-                    </Link>
-                  </Button>
-                </div>
-              )}
-              <Button asChild variant="consultancy" className="w-full">
-                <Link to="/consultancy" onClick={() => setMobileOpen(false)}>
-                  Vendor Directory &amp; Consultancy
-                </Link>
-              </Button>
+              ) : null}
               <Button asChild variant="primary" className="w-full">
                 <Link to="/enquiry" onClick={() => setMobileOpen(false)}>
                   Request Bulk Quote
+                </Link>
+              </Button>
+              {sessionUser ? null : (
+                <Button asChild variant="outline" className="w-full">
+                  <Link to="/login" onClick={() => setMobileOpen(false)}>
+                    Partner Login
+                  </Link>
+                </Button>
+              )}
+              <Button asChild variant="ghost" className="w-full">
+                <Link to="/consultancy" onClick={() => setMobileOpen(false)}>
+                  Vendor Directory &amp; Consultancy
                 </Link>
               </Button>
             </div>

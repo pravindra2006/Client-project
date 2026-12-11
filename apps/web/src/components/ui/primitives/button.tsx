@@ -4,7 +4,13 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant =
-  "primary" | "secondary" | "consultancy" | "outline" | "ghost" | "locked" | "soft";
+  | "primary"
+  | "secondary"
+  | "consultancy"
+  | "outline"
+  | "ghost"
+  | "locked"
+  | "soft";
 
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 

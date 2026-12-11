@@ -224,10 +224,13 @@ export function MainFooter({
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-champagne px-4 py-3 text-xs font-semibold text-surface shadow-lg hover:bg-champagne-hover transition-colors"
+          aria-label="Chat with our B2B desk on WhatsApp"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex items-center gap-2 rounded-full bg-champagne p-3 text-xs font-semibold text-surface shadow-lg hover:bg-champagne-hover transition-colors 2xl:px-4"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden sm:inline">WhatsApp B2B Desk</span>
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          {/* Label only where the page has wide side margins, so the button
+              does not cover content on laptops and tablets. */}
+          <span className="hidden 2xl:inline">WhatsApp B2B Desk</span>
         </a>
       ) : null}
     </>

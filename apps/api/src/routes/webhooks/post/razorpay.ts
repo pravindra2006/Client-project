@@ -5,7 +5,10 @@ import { getDbClientFromEnv } from "../../../lib/auth";
 import { jsonError, jsonSuccess } from "../../../lib/http";
 import { verifyRazorpayWebhookSignature } from "../../../lib/security";
 import type { RazorpayWebhookPayload } from "../../../types";
-import { activateEnrollmentTransaction } from "../../payments";
+import {
+  activateEnrollmentTransaction,
+  revokePaymentAccess,
+} from "../../payments";
 
 export const webhooksPostRazorpayRoutes = new Hono<{
   Bindings: WorkerBindings;
@@ -52,7 +55,7 @@ webhooksPostRazorpayRoutes.post("/razorpay", async (c) => {
     return jsonError(
       c,
       "DATABASE_NOT_CONFIGURED",
-      "Missing DATABASE_URL.",
+      "Database binding is not configured.",
       503,
     );
   }
@@ -72,46 +75,60 @@ webhooksPostRazorpayRoutes.post("/razorpay", async (c) => {
     return jsonSuccess(c, { received: true, deduplicated: true });
   }
 
-  // Execute business state transitions first so transient failures can be retried
+  // Execute business state transitions first so transient failures can be retried.
+  // Each transition is idempotent, so a redelivered event is safe.
   if (
     eventType === "payment.captured" &&
     paymentEntity?.order_id &&
     paymentEntity?.id
   ) {
-    await activateEnrollmentTransaction(prisma, {
-      razorpayOrderId: paymentEntity.order_id,
-      razorpayPaymentId: paymentEntity.id,
-      razorpaySignature: null,
+    const payment = await prisma.payment.findUnique({
+      where: { razorpayOrderId: paymentEntity.order_id },
     });
+    if (!payment) {
+      // Not one of our orders (or created outside this app). Acknowledge so
+      // Razorpay stops retrying, and keep a log line for investigation.
+      console.error("[Webhook] payment.captured for unknown order", {
+        orderId: paymentEntity.order_id,
+        paymentId: paymentEntity.id,
+      });
+    } else if (
+      (typeof paymentEntity.amount === "number" &&
+        paymentEntity.amount !== payment.amountPaise) ||
+      (paymentEntity.currency && paymentEntity.currency !== payment.currency)
+    ) {
+      console.error(
+        "[Webhook] Captured amount/currency mismatch; not activating",
+        {
+          orderId: paymentEntity.order_id,
+          expectedPaise: payment.amountPaise,
+          receivedPaise: paymentEntity.amount,
+          currency: paymentEntity.currency,
+        },
+      );
+    } else if (payment.status !== "refunded") {
+      await activateEnrollmentTransaction(prisma, {
+        razorpayOrderId: paymentEntity.order_id,
+        razorpayPaymentId: paymentEntity.id,
+        razorpaySignature: null,
+      });
+    }
   } else if (eventType === "refund.processed") {
     const paymentId = refundEntity?.payment_id ?? paymentEntity?.id ?? null;
     const orderId = paymentEntity?.order_id ?? null;
 
     if (paymentId || orderId) {
-      await prisma.$transaction(async (tx) => {
-        const payment = await tx.payment.findFirst({
-          where: {
-            OR: [
-              ...(orderId ? [{ razorpayOrderId: orderId }] : []),
-              ...(paymentId ? [{ razorpayPaymentId: paymentId }] : []),
-            ],
-          },
-        });
-        if (!payment) return;
-
-        await tx.payment.update({
-          where: { id: payment.id },
-          data: {
-            status: "refunded",
-            refundedAt: payment.refundedAt ?? new Date(),
-          },
-        });
-
-        await tx.enrollment.updateMany({
-          where: { paymentId: payment.id, status: "active" },
-          data: { status: "revoked" },
-        });
+      const payment = await prisma.payment.findFirst({
+        where: {
+          OR: [
+            ...(orderId ? [{ razorpayOrderId: orderId }] : []),
+            ...(paymentId ? [{ razorpayPaymentId: paymentId }] : []),
+          ],
+        },
       });
+      if (payment) {
+        await revokePaymentAccess(prisma, payment.id);
+      }
     }
   }
 

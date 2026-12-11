@@ -7,7 +7,14 @@ export interface RazorpayOrderResult {
 export interface RazorpayWebhookPayload {
   event?: string;
   payload?: {
-    payment?: { entity?: { id?: string; order_id?: string } };
+    payment?: {
+      entity?: {
+        id?: string;
+        order_id?: string;
+        amount?: number;
+        currency?: string;
+      };
+    };
     refund?: { entity?: { id?: string; payment_id?: string } };
   };
 }

@@ -8,23 +8,14 @@ seoGetRobotsRoutes.get("/robots.txt", (c) => {
     c.env.APP_URL ?? "https://devashishperfumeryhouse.com"
   ).replace(/\/$/, "");
 
+  // Account and auth pages are not disallowed here on purpose: they carry a
+  // `noindex` robots meta tag, which crawlers can only see if allowed to fetch.
   const body = [
     "User-agent: *",
-    "Allow: /",
-    "Allow: /about",
-    "Allow: /products",
-    "Allow: /industries",
-    "Allow: /manufacturing",
-    "Allow: /gallery",
-    "Allow: /contact",
-    "Allow: /enquiry",
-    "Allow: /consultancy",
-    "Allow: /consultancy/packages",
     "Disallow: /admin",
-    "Disallow: /admin/",
     "Disallow: /consultancy/dashboard",
-    "Disallow: /consultancy/dashboard/",
     "Disallow: /api/",
+    "",
     `Sitemap: ${siteUrl}/sitemap.xml`,
     "",
   ].join("\n");

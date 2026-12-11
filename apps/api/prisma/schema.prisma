@@ -542,6 +542,7 @@ model Enrollment {
 
   bookings ConsultationBooking[]
 
+  // migration 0005 adds a UNIQUE index on payment_id (enrollments_payment_id_key).
   @@index([userId, status, expiresAt])
   @@index([packageId])
   @@map("enrollments")

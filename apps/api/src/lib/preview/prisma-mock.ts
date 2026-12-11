@@ -34,6 +34,9 @@ function matchesCondition(value: unknown, cond: unknown): boolean {
   if ("in" in c && Array.isArray(c.in)) {
     return c.in.includes(value);
   }
+  if ("not" in c && Object.keys(c).length === 1) {
+    return !matchesCondition(value, c.not);
+  }
   const hasRange = "gt" in c || "gte" in c || "lt" in c || "lte" in c;
   if (hasRange) {
     if (value === null || value === undefined) return false;
@@ -92,6 +95,36 @@ function normalizeWhere(
     }
   }
   return flat;
+}
+
+/** Applies Prisma atomic number operators (`{ increment: n }` etc.) to a row. */
+function applyUpdateData(row: PreviewRow, data: PreviewRow): PreviewRow {
+  const next: PreviewRow = { ...row };
+  for (const [key, val] of Object.entries(data)) {
+    if (
+      val &&
+      typeof val === "object" &&
+      !Array.isArray(val) &&
+      !(val instanceof Date)
+    ) {
+      const op = val as Record<string, unknown>;
+      const current = Number(row[key] ?? 0);
+      if (typeof op.increment === "number") {
+        next[key] = current + op.increment;
+        continue;
+      }
+      if (typeof op.decrement === "number") {
+        next[key] = current - op.decrement;
+        continue;
+      }
+      if ("set" in op) {
+        next[key] = op.set as PreviewRow[string];
+        continue;
+      }
+    }
+    next[key] = val as PreviewRow[string];
+  }
+  return next;
 }
 
 type RelationMap = Record<string, (row: PreviewRow) => PreviewRow[]>;
@@ -313,8 +346,7 @@ function createDelegate(
         throw new Error("Preview record not found for update.");
       }
       const updated: PreviewRow = {
-        ...rows[idx],
-        ...args.data,
+        ...applyUpdateData(rows[idx] as PreviewRow, args.data),
         updatedAt: new Date(),
       };
       const copy = [...rows];
@@ -331,7 +363,7 @@ function createDelegate(
       const copy = getRows().map((row) => {
         if (matchesWhere(row, args.where)) {
           count += 1;
-          return { ...row, ...args.data, updatedAt: new Date() };
+          return { ...applyUpdateData(row, args.data), updatedAt: new Date() };
         }
         return row;
       });

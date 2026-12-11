@@ -23,9 +23,12 @@ CardHeader.displayName = "CardHeader";
 
 export const CardTitle = React.forwardRef<
   HTMLHeadingElement,
-  React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
+  React.HTMLAttributes<HTMLHeadingElement> & {
+    /** Heading level; use "h1" when the card title is the page's main heading. */
+    as?: "h1" | "h2" | "h3";
+  }
+>(({ className, as: Heading = "h3", ...props }, ref) => (
+  <Heading
     ref={ref}
     className={cn(
       "text-xl font-semibold leading-tight text-charcoal",

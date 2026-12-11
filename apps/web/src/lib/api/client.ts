@@ -1,4 +1,5 @@
 import type { ApiResponse } from "@devashish/shared";
+import { takeTurnstileToken } from "./turnstile-token";
 
 export function getApiBaseUrl(): string {
   const configured = import.meta.env.VITE_API_URL as string | undefined;
@@ -30,6 +31,8 @@ export async function apiFetch<T, M = Record<string, unknown>>(
   init?: RequestInit,
 ): Promise<{ data: T; meta?: M }> {
   const base = getApiBaseUrl();
+  const method = (init?.method ?? "GET").toUpperCase();
+  const turnstileToken = method === "POST" ? takeTurnstileToken() : null;
   const res = await fetch(`${base}${path}`, {
     ...init,
     credentials: "include",
@@ -37,6 +40,7 @@ export async function apiFetch<T, M = Record<string, unknown>>(
       ...(init?.body instanceof FormData
         ? {}
         : { "Content-Type": "application/json" }),
+      ...(turnstileToken ? { "X-Turnstile-Token": turnstileToken } : {}),
       ...(init?.headers ?? {}),
     },
   });

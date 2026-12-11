@@ -63,7 +63,9 @@ export function AdminLoginPage() {
             </span>
             <Badge variant="soft">Admins only</Badge>
           </div>
-          <CardTitle className="text-3xl">Welcome back</CardTitle>
+          <CardTitle as="h1" className="text-3xl">
+            Welcome back
+          </CardTitle>
           <CardDescription>
             Sign in to manage website content, enquiries and the consultancy
             platform.

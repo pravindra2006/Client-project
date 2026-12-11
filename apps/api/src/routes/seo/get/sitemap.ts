@@ -24,13 +24,20 @@ seoGetSitemapRoutes.get("/sitemap.xml", async (c) => {
 
   const prisma = getDbClientFromEnv(c.env);
   let productPaths: string[] = [];
+  const lastModified = new Map<string, string>();
   if (prisma) {
     try {
       const products = await prisma.product.findMany({
         where: { status: "published" },
-        select: { slug: true },
+        select: { slug: true, updatedAt: true },
       });
       productPaths = products.map((p) => `/products/${p.slug}`);
+      for (const p of products) {
+        lastModified.set(
+          `/products/${p.slug}`,
+          p.updatedAt.toISOString().slice(0, 10),
+        );
+      }
     } catch {
       productPaths = [];
     }
@@ -39,7 +46,7 @@ seoGetSitemapRoutes.get("/sitemap.xml", async (c) => {
   const urls = [...staticPaths, ...productPaths]
     .map(
       (p) =>
-        `<url><loc>${siteUrl}${p}</loc><changefreq>weekly</changefreq></url>`,
+        `<url><loc>${siteUrl}${p}</loc>${lastModified.has(p) ? `<lastmod>${lastModified.get(p)}</lastmod>` : ""}</url>`,
     )
     .join("");
 

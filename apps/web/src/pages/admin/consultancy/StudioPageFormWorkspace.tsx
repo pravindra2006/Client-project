@@ -598,9 +598,7 @@ export function StudioPageFormWorkspace({
                         Click to edit
                       </span>
                     </div>
-                    <h3 className="text-xl font-semibold">
-                      {b.title}
-                    </h3>
+                    <h3 className="text-xl font-semibold">{b.title}</h3>
                     {b.subtitle ? (
                       <p className="text-xs opacity-80 mt-1">{b.subtitle}</p>
                     ) : null}

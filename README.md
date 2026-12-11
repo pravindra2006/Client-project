@@ -18,8 +18,8 @@ A full-stack edge web application and centralized operations CMS built as a Type
 | **Shared Contracts**       | `@devashish/shared` workspace package — shared Zod 3 schemas, TypeScript DTOs, CSV parser/exporter, and sanitization utilities                          |
 | **Database & ORM**         | Cloudflare D1 Serverless SQLite (`env.DB`) + Prisma 7 (`@prisma/adapter-d1`) with versioned D1 SQL migrations and idempotent seeding                    |
 | **Authentication & RBAC**  | Better Auth 1.7 (`better-auth`) with session cookies, fail-closed API guards, and role-based access (`b2b_member` / `admin` / `super_admin`)            |
-| **Media & Storage**        | Cloudflare R2 (`R2_PUBLIC` for storefront/product imagery, `R2_PRIVATE` with 60-second HMAC-SHA256 signed streaming tokens for paid resources)          |
-| **Payments & Email**       | Razorpay order verification + server-side HMAC-SHA256 webhook idempotency; Resend transactional email notifications                                     |
+| **Media & Storage**        | Cloudflare R2 (`R2_PUBLIC` / `R2_PRIVATE`, 60-second signed download tokens) — **coded but not yet bound in production**; see `wrangler.jsonc`          |
+| **Payments & Email**       | Razorpay order verification + HMAC webhook; idempotent, crash-safe activation; email via Gmail relay, Brevo or Resend                                   |
 | **Testing & QA**           | Vitest 4 (unit & Worker API integration checks), Playwright (end-to-end browser workflows)                                                              |
 
 ---
@@ -35,7 +35,11 @@ A full-stack edge web application and centralized operations CMS built as a Type
   - Unauthenticated access to protected dashboard routes redirects cleanly at the router layer.
   - Private vendor directory contacts, social handles, and paid downloadable files stay server-side locked (`403 ENROLLMENT_REQUIRED`) until payment verification or manual admin activation.
 - **Payment Integrity & Idempotency:**
-  Payment fulfillment relies on server-side Razorpay signature verification paired with persisted `WebhookEvent` deduplication (`payment.captured` / refund revocation inside atomic Prisma `$transaction` blocks).
+  Payment fulfillment relies on server-side Razorpay signature verification and persisted `WebhookEvent` deduplication. Note that **Prisma `$transaction` is not atomic on D1** (the adapter runs statements one by one), so activation (`routes/payments/activate-enrollment.ts`) is an ordered, idempotent state machine backed by a unique index (migration 0005) and a daily reconciliation in the cron trigger.
+- **Edge Hardening:**
+  Security headers + CSP on every response, request body limits, Workers Rate Limiting bindings on forms/auth, optional Cloudflare Turnstile, router-level admin guard, fail-closed `BETTER_AUTH_SECRET`, and super-admin-only changes (with email alert) to bank/UPI details.
+- **SEO:**
+  The Worker (and `apps/web/functions/_middleware.ts` on Pages) injects per-URL title, description, canonical, Open Graph and JSON-LD into the SPA shell, returns real 404s, and 301-redirects old WordPress URLs (`packages/shared/src/utils/legacy-redirects.ts`).
 - **Zero-Crop Multi-Aspect Media Pipeline (`1:1` & `4:5`):**
   Admin uploads (`JPG`, `PNG`, `WebP`, `AVIF`) store directly into Cloudflare R2 via `/api/admin/storage/upload` without forced cropping, and storefront product cards (`aspect-square` + `object-contain`) and detail pages (`aspect-[4/5]` + `object-contain`) frame both square and portrait photography cleanly.
 - **Design System & Modular Architecture:**
@@ -95,7 +99,7 @@ devashish-ecosystem/
 ## Environment Configuration
 
 1. Copy `.env.example` to `.env` (and `.dev.vars` inside `apps/api/` for local Cloudflare Worker runs).
-2. Configure required runtime variables and Cloudflare secrets (`BETTER_AUTH_SECRET`, `R2_SIGNING_SECRET`, `APP_URL`, `API_URL`, `BETTER_AUTH_URL`, and optionally `RAZORPAY_*`, `RESEND_API_KEY`) and bind Cloudflare D1 (`DB`) in `apps/api/wrangler.jsonc`.
+2. Configure runtime variables and Cloudflare secrets as listed in `.env.example`. `BETTER_AUTH_SECRET` (32+ chars) is **required** outside localhost — the API refuses to run without it. The database is the D1 binding `DB` in `apps/api/wrangler.jsonc` (no connection string).
 3. Keep all `.env*` (except `.env.example`) and `.dev.vars` files untracked — they are ignored by `.gitignore`.
 
 ### Google Sign-In (free, unlimited users)
@@ -127,7 +131,7 @@ pnpm --filter @devashish/api exec wrangler d1 execute devashish-db --local --fil
 # Build shared package + frontend SPA + verify Worker bundle
 pnpm build
 
-# Deploy to Cloudflare Workers + D1 (free tier, no credit card required)
+# Deploy to Cloudflare Workers + D1 — read docs/DEPLOYMENT_RUNBOOK.md first
 pnpm deploy
 
 # Run local Cloudflare Worker + static SPA preview server (port 8787)

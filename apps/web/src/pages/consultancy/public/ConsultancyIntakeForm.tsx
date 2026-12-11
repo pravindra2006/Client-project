@@ -1,3 +1,4 @@
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import * as React from "react";
 import { CheckCircle2, MessageCircle, RotateCcw, Send } from "lucide-react";
 import {
@@ -301,6 +302,7 @@ export function ConsultancyIntakeForm({
             tabIndex={-1}
             autoComplete="off"
             aria-hidden="true"
+            aria-label="Leave this field empty"
             value={honeypot}
             onChange={(e) => setHoneypot(e.target.value)}
             className="hidden"
@@ -522,6 +524,7 @@ export function ConsultancyIntakeForm({
               Every service selection is logged directly for our consultancy
               team.
             </p>
+            <TurnstileWidget />
             <Button
               type="submit"
               variant="consultancy"

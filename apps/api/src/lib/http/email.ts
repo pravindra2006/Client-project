@@ -31,7 +31,7 @@ export function emailCtaButton(href: string, label: string): string {
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 14px 0">
       <tr>
         <td align="center" bgcolor="#1e3a5f" style="background-color:#1e3a5f;border-radius:8px">
-          <a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 26px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;letter-spacing:0.2px;border-radius:8px;border:1px solid #162c49">
+          <a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 26px;font-family:Inter,Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;letter-spacing:0.2px;border-radius:8px;border:1px solid #162c49">
             <span style="vertical-align:middle">${escapeHtml(label)}</span>${EMAIL_ICONS.arrowRight}
           </a>
         </td>
@@ -81,7 +81,7 @@ export function renderBrandedEmail(options: {
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>${escapeHtml(options.heading)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#fdfcf9;color:#1e293b;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased">
+<body style="margin:0;padding:0;background-color:#fdfcf9;color:#1e293b;font-family:Inter,Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(options.preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fdfcf9" style="background-color:#fdfcf9;padding:32px 16px">
     <tr>

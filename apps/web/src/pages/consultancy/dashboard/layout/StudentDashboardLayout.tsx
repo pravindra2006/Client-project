@@ -121,7 +121,7 @@ export function StudentDashboardLayout() {
 
   if (status === "loading") {
     return (
-      <div className="section-container py-12">
+      <div className="section-container min-h-screen py-12" aria-busy="true">
         <CardSkeletonGrid count={3} />
       </div>
     );
@@ -252,9 +252,7 @@ export function StudentDashboardLayout() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
       <div className="flex items-center justify-between border-b border-border-subtle bg-surface px-4 py-3 lg:hidden">
-        <span className="text-base font-semibold">
-          B2B Partner Portal
-        </span>
+        <span className="text-base font-semibold">B2B Partner Portal</span>
         <Button
           variant="outline"
           size="sm"
@@ -293,7 +291,16 @@ export function StudentDashboardLayout() {
       </aside>
 
       <div className="flex-1 p-6 sm:p-8 min-w-0">
-        <Outlet context={outletContext} />
+        <React.Suspense
+          fallback={
+            <div
+              className="section-container min-h-screen py-12"
+              aria-busy="true"
+            />
+          }
+        >
+          <Outlet context={outletContext} />
+        </React.Suspense>
       </div>
     </div>
   );

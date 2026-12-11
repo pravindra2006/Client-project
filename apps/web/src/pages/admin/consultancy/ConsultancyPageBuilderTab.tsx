@@ -65,7 +65,7 @@ function createNewSection(
   if (type === "hero") {
     return {
       ...base,
-      eyebrow: "All-India B2B Network",
+      eyebrow: "Verified B2B Supplier Network",
       title: "Direct Supplier Contacts & Business Consultancy by City",
       subtitle:
         "Connect with verified manufacturers, packaging printers, coating units, bamboo stick mills, social media handlers, and website developers.",

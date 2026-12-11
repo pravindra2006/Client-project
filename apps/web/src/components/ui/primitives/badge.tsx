@@ -2,7 +2,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export type BadgeVariant =
-  "default" | "champagne" | "indigo" | "locked" | "success" | "outline" | "soft";
+  | "default"
+  | "champagne"
+  | "indigo"
+  | "locked"
+  | "success"
+  | "outline"
+  | "soft";
 
 const BADGE_VARIANTS: Record<BadgeVariant, string> = {
   default: "bg-champagne-soft text-charcoal border-border-subtle",

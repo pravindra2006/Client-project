@@ -341,7 +341,16 @@ export function AdminLayout() {
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 overflow-x-hidden p-4 sm:p-8">
           <div className="fade-up">
-            <Outlet />
+            <React.Suspense
+              fallback={
+                <div
+                  className="section-container min-h-screen py-12"
+                  aria-busy="true"
+                />
+              }
+            >
+              <Outlet />
+            </React.Suspense>
           </div>
         </main>
       </div>

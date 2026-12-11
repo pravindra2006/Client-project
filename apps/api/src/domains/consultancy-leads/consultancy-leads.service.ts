@@ -121,7 +121,8 @@ export async function createConsultancyLead(
   const trimmedBudget = input.budgetRange?.trim() || null;
   const sourceTrack = input.sourceTrack ?? "quote";
 
-  // D1 only supports batch transactions (`$transaction([...])`), never interactive callbacks.
+  // Note: on D1 Prisma runs these statements sequentially, NOT atomically.
+  // The parent lead is written first so a partial failure never orphans rows.
   await prisma.$transaction([
     prisma.consultancyLead.create({
       data: {

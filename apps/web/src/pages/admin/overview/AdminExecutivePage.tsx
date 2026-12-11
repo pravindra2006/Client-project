@@ -125,7 +125,9 @@ export function AdminExecutivePage() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <section className="space-y-3 xl:col-span-1">
-          <h2 className="font-sans text-sm font-semibold tracking-normal text-charcoal">Quick actions</h2>
+          <h2 className="font-sans text-sm font-semibold tracking-normal text-charcoal">
+            Quick actions
+          </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
             {quickActions.map((action) => {
               const Icon = action.icon;
@@ -187,7 +189,10 @@ export function AdminExecutivePage() {
                       </span>
                     </p>
                   </div>
-                  <Badge variant="outline" className="hidden shrink-0 text-xs text-muted sm:inline-flex">
+                  <Badge
+                    variant="outline"
+                    className="hidden shrink-0 text-xs text-muted sm:inline-flex"
+                  >
                     {formatDateTimeInr(l.createdAt)}
                   </Badge>
                 </li>

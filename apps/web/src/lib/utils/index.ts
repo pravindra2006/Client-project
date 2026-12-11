@@ -7,3 +7,4 @@ export {
   formatInr,
   getCssVar,
 } from "./format";
+export * from "./document-title";

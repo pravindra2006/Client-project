@@ -17,7 +17,23 @@ import {
 export { getDbClientFromEnv };
 export type { AuthenticatedContext, StudentEnrollmentAccess };
 
-export async function getAuthenticatedContext(
+// Per-request cache so router-level and handler-level guards share one lookup.
+const authContextCache = new WeakMap<
+  Request,
+  Promise<AuthenticatedContext | null>
+>();
+
+export function getAuthenticatedContext(
+  c: Context<{ Bindings: WorkerBindings }>,
+): Promise<AuthenticatedContext | null> {
+  const cached = authContextCache.get(c.req.raw);
+  if (cached) return cached;
+  const pending = loadAuthenticatedContext(c);
+  authContextCache.set(c.req.raw, pending);
+  return pending;
+}
+
+async function loadAuthenticatedContext(
   c: Context<{ Bindings: WorkerBindings }>,
 ): Promise<AuthenticatedContext | null> {
   const prisma = getDbClientFromEnv(c.env);

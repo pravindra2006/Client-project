@@ -4,34 +4,17 @@ import type { WorkerBindings } from "../../../env";
 import type { Prisma } from "../../../generated/prisma/client";
 import {
   escapeHtml,
-  getClientIp,
   jsonError,
   jsonSuccess,
   resolvePrismaContext,
   sendTransactionalEmail,
 } from "../../../lib/http";
-import { checkRateLimit } from "../../../lib/security";
 
 export const packagesPostConsultancyRequestRoutes = new Hono<{
   Bindings: WorkerBindings;
 }>();
 
 packagesPostConsultancyRequestRoutes.post("/consultancy-request", async (c) => {
-  const ip = getClientIp(c);
-  const rate = checkRateLimit(`consultancy-req:${ip}`, {
-    limit: 10,
-    windowMs: 10 * 60 * 1000,
-  });
-
-  if (!rate.allowed) {
-    return jsonError(
-      c,
-      "RATE_LIMITED",
-      "Too many consultancy requests. Please wait a few minutes.",
-      429,
-    );
-  }
-
   let body: unknown;
   try {
     body = await c.req.json();
