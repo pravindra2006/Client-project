@@ -267,29 +267,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .card-hover-lift::before,
-    .card-glare::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      border-radius: inherit;
-      opacity: 0;
-      background: radial-gradient(
-        280px circle at var(--glare-x, 50%) var(--glare-y, 50%),
-        rgba(255, 255, 255, 0.5),
-        rgba(201, 163, 106, 0.22) 38%,
-        transparent 72%
-      );
-      transition: opacity 220ms ease;
-    }
-
-    .card-hover-lift:hover::before,
-    .card-glare:hover::before {
-      opacity: 1;
-    }
-
     .card-hover-lift::after,
     .card-glare::after {
       content: "";
