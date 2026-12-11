@@ -45,7 +45,7 @@ export function ProductRateListTable({ items }: { items: ProductDto[] }) {
         {rows.map(({ p, row, img, addToQuote }) => (
           <li
             key={p.id}
-            className="rounded-lg border border-border-subtle bg-surface p-4 shadow-2xs"
+            className="card-glare rounded-lg border border-border-subtle bg-surface p-4 shadow-2xs"
           >
             <div className="flex items-start gap-3">
               {img?.url ? (

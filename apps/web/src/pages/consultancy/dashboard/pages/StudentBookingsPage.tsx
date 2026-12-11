@@ -87,9 +87,7 @@ export function StudentBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        1-on-1 Consultation Bookings
-      </h1>
+      <h1 className="text-3xl font-semibold">1-on-1 Consultation Bookings</h1>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardContent className="p-6 space-y-4">
@@ -131,7 +129,7 @@ export function StudentBookingsPage() {
         </Card>
         <div className="space-y-3">
           {bookings.map((b) => (
-            <Card key={b.id}>
+            <Card key={b.id} className="card-hover-lift">
               <CardContent className="p-4 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge status={b.status} />

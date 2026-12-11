@@ -34,11 +34,9 @@ export function StudentLearningPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold">
-        Consultancy Curriculum
-      </h1>
+      <h1 className="text-3xl font-semibold">Consultancy Curriculum</h1>
       {modules.map((m) => (
-        <Card key={m.id}>
+        <Card key={m.id} className="card-hover-lift">
           <CardHeader className="bg-champagne-soft/40 border-b border-border-subtle">
             <Badge variant="indigo">Module 0{m.moduleNumber}</Badge>
             <CardTitle>{m.title}</CardTitle>

@@ -38,7 +38,7 @@ export function StudentClassesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {classes.map((c) => (
-            <Card key={c.id}>
+            <Card key={c.id} className="card-hover-lift">
               <CardContent className="p-5 space-y-2">
                 <StatusBadge status={c.status} />
                 <h2 className="text-xl font-semibold">{c.title}</h2>

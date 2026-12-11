@@ -121,7 +121,7 @@ function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     <figure
       aria-roledescription="carousel"
       aria-label="Devashish Perfumery House showcase"
-      className="overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-sm"
+      className="card-glare overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-sm"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}

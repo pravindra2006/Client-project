@@ -268,7 +268,7 @@ export function CmsMediaTab({
           </h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {galleryItems.map((item) => (
-              <Card key={item.id} className="overflow-hidden">
+              <Card key={item.id} className="card-hover-lift overflow-hidden">
                 <img
                   src={item.mediaUrl}
                   alt={item.altText}
@@ -310,7 +310,7 @@ export function CmsMediaTab({
           </h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {testimonials.map((t) => (
-              <Card key={t.id}>
+              <Card key={t.id} className="card-hover-lift">
                 <CardContent className="p-4 flex items-start justify-between gap-3">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1 text-champagne">

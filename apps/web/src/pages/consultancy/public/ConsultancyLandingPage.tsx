@@ -370,21 +370,24 @@ export function ConsultancyLandingPage() {
                   </p>
                 </div>
                 <ul className="space-y-3 text-sm text-surface/85">
-                  {(bootstrap?.benefitsList ?? []).slice(0, 5).map((line, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                      <span className="leading-relaxed">{line}</span>
-                    </li>
-                  ))}
+                  {(bootstrap?.benefitsList ?? [])
+                    .slice(0, 5)
+                    .map((line, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
+                          <Check className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                        <span className="leading-relaxed">{line}</span>
+                      </li>
+                    ))}
                 </ul>
                 <div className="flex items-center gap-2 rounded-xl bg-black/15 px-4 py-3 text-xs text-surface/75">
                   <ShieldCheck
                     className="h-4 w-4 shrink-0 text-emerald-300"
                     aria-hidden="true"
                   />
-                  Every supplier is manually verified by our team before listing.
+                  Every supplier is manually verified by our team before
+                  listing.
                 </div>
               </div>
             </div>
@@ -474,7 +477,7 @@ export function ConsultancyLandingPage() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => toggleCategory(cat)}
-                  className={`group relative flex items-start gap-3.5 rounded-xl border bg-surface p-4 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo ${
+                  className={`group card-glare relative flex items-start gap-3.5 rounded-xl border bg-surface p-4 text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo ${
                     selected
                       ? "border-indigo bg-indigo-soft/50 ring-1 ring-indigo shadow-soft"
                       : "border-border-subtle shadow-2xs hover:border-indigo/40 hover:shadow-soft hover:-translate-y-0.5"
@@ -584,7 +587,11 @@ export function ConsultancyLandingPage() {
           </div>
 
           {matchLoading ? (
-            <div className="space-y-2 p-5" role="status" aria-label="Matching suppliers">
+            <div
+              className="space-y-2 p-5"
+              role="status"
+              aria-label="Matching suppliers"
+            >
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
@@ -599,7 +606,9 @@ export function ConsultancyLandingPage() {
               </p>
               {matchData?.alternativeCategories.length ? (
                 <>
-                  <p className="text-xs text-muted">Try one of these instead:</p>
+                  <p className="text-xs text-muted">
+                    Try one of these instead:
+                  </p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {matchData.alternativeCategories.map((alt) => (
                       <Button
@@ -647,7 +656,9 @@ export function ConsultancyLandingPage() {
                     </div>
                     <p className="pl-5.5 inline-flex items-center gap-1.5 text-xs font-medium text-champagne">
                       <Lock className="h-3 w-3" aria-hidden="true" />
-                      <span className="select-none blur-[3px]">+91 98••• •••••</span>
+                      <span className="select-none blur-[3px]">
+                        +91 98••• •••••
+                      </span>
                       Unlock with bundle
                     </p>
                   </li>
@@ -707,7 +718,10 @@ export function ConsultancyLandingPage() {
               </div>
               <div className="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-champagne-soft/40 px-5 py-4 sm:flex-row">
                 <p className="text-xs text-charcoal">
-                  <Lock className="mr-1 inline h-3.5 w-3.5 text-champagne" aria-hidden="true" />
+                  <Lock
+                    className="mr-1 inline h-3.5 w-3.5 text-champagne"
+                    aria-hidden="true"
+                  />
                   Unlock direct phone, WhatsApp &amp; social handles for all{" "}
                   <strong>{matchData.totalMatched}</strong> matched suppliers.
                 </p>
@@ -777,15 +791,24 @@ export function ConsultancyLandingPage() {
             </div>
             <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                <ShieldCheck
+                  className="h-3.5 w-3.5 text-success"
+                  aria-hidden="true"
+                />
                 Secure payment
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Zap className="h-3.5 w-3.5 text-champagne" aria-hidden="true" />
+                <Zap
+                  className="h-3.5 w-3.5 text-champagne"
+                  aria-hidden="true"
+                />
                 Instant portal access
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <BadgeCheck className="h-3.5 w-3.5 text-indigo" aria-hidden="true" />
+                <BadgeCheck
+                  className="h-3.5 w-3.5 text-indigo"
+                  aria-hidden="true"
+                />
                 Manually verified suppliers
               </span>
             </p>
@@ -835,7 +858,7 @@ export function ConsultancyLandingPage() {
                   href={helpWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 p-4 transition-colors hover:bg-white/10"
+                  className="card-glare flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 p-4 transition-colors hover:bg-white/10"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                     <MessageCircle className="h-5 w-5" aria-hidden="true" />
@@ -883,8 +906,15 @@ export function ConsultancyLandingPage() {
                     });
                     return waUrl ? (
                       <Button asChild variant="consultancy">
-                        <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <MessageCircle
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
                           Continue on WhatsApp
                         </a>
                       </Button>
@@ -904,7 +934,11 @@ export function ConsultancyLandingPage() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleLeadSubmit} className="space-y-5" noValidate>
+              <form
+                onSubmit={handleLeadSubmit}
+                className="space-y-5"
+                noValidate
+              >
                 {leadError ? <Alert variant="error">{leadError}</Alert> : null}
 
                 <input
@@ -928,7 +962,10 @@ export function ConsultancyLandingPage() {
                       className="flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-border-strong px-4 py-3 text-left text-xs text-muted transition-colors hover:border-indigo/50 hover:text-indigo cursor-pointer"
                     >
                       None selected — that&apos;s fine, or tap to pick services
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
                     </button>
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
@@ -1135,7 +1172,10 @@ export function ConsultancyLandingPage() {
             aria-hidden="true"
           />
           <div className="relative mx-auto max-w-2xl space-y-4">
-            <Sparkles className="mx-auto h-7 w-7 text-surface/80" aria-hidden="true" />
+            <Sparkles
+              className="mx-auto h-7 w-7 text-surface/80"
+              aria-hidden="true"
+            />
             <h2 className="text-3xl font-semibold leading-tight text-surface sm:text-4xl">
               Ready to build your fragrance business?
             </h2>

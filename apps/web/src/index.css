@@ -246,6 +246,12 @@
     transform: scaleX(1);
   }
 
+  .card-hover-lift,
+  .card-glare {
+    position: relative;
+    overflow: clip;
+  }
+
   .card-hover-lift {
     transition:
       transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -258,6 +264,62 @@
     transform: translateY(-4px);
     box-shadow: var(--shadow-lifted);
     border-color: var(--accent-champagne);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-hover-lift::before,
+    .card-glare::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      background: radial-gradient(
+        280px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.5),
+        rgba(201, 163, 106, 0.22) 38%,
+        transparent 72%
+      );
+      transition: opacity 220ms ease;
+    }
+
+    .card-hover-lift:hover::before,
+    .card-glare:hover::before {
+      opacity: 1;
+    }
+
+    .card-hover-lift::after,
+    .card-glare::after {
+      content: "";
+      position: absolute;
+      top: -10%;
+      bottom: -10%;
+      left: -75%;
+      width: 55%;
+      z-index: 11;
+      pointer-events: none;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.08) 25%,
+        rgba(255, 255, 255, 0.58) 50%,
+        rgba(245, 240, 230, 0.34) 62%,
+        transparent 100%
+      );
+      transform: skewX(-22deg) translateX(0);
+      opacity: 0;
+    }
+
+    .card-hover-lift:hover::after,
+    .card-glare:hover::after {
+      opacity: 1;
+      transform: skewX(-22deg) translateX(420%);
+      transition:
+        transform 720ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 120ms ease;
+    }
   }
 
   .btn-animate {

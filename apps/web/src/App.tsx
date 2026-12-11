@@ -159,6 +159,47 @@ function PortalFallback() {
 }
 
 export function App() {
+  React.useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+      !window.matchMedia?.("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    let rafId = 0;
+    let pendingTarget: HTMLElement | null = null;
+    let clientX = 0;
+    let clientY = 0;
+
+    const flush = () => {
+      rafId = 0;
+      if (!pendingTarget) return;
+      const rect = pendingTarget.getBoundingClientRect();
+      pendingTarget.style.setProperty("--glare-x", `${clientX - rect.left}px`);
+      pendingTarget.style.setProperty("--glare-y", `${clientY - rect.top}px`);
+      pendingTarget = null;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+        ".card-hover-lift, .card-glare",
+      );
+      if (!el) return;
+      pendingTarget = el;
+      clientX = e.clientX;
+      clientY = e.clientY;
+      if (!rafId) rafId = window.requestAnimationFrame(flush);
+    };
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
     <ErrorBoundary>
       <QuoteBasketProvider>

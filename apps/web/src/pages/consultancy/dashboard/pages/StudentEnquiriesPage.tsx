@@ -41,7 +41,7 @@ export function StudentEnquiriesPage() {
       ) : (
         <div className="space-y-4">
           {leads.map((lead) => (
-            <Card key={lead.id} className="bg-surface">
+            <Card key={lead.id} className="card-hover-lift bg-surface">
               <CardContent className="p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>

@@ -194,7 +194,7 @@ export function StudentShortlistPage() {
             const isCompared = compareIds.includes(it.vendorId);
 
             return (
-              <Card key={it.id} className="bg-surface">
+              <Card key={it.id} className="card-hover-lift bg-surface">
                 <CardContent className="p-5 space-y-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>

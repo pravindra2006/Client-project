@@ -17,11 +17,9 @@ export function ContactPage() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="space-y-4">
-          <Card className="bg-champagne-soft/50">
+          <Card className="card-hover-lift bg-champagne-soft/50">
             <CardContent className="p-6 space-y-3 text-sm">
-              <h2 className="text-xl font-semibold">
-                Direct Channels
-              </h2>
+              <h2 className="text-xl font-semibold">Direct Channels</h2>
               {id.phone ? (
                 <p className="flex items-center gap-2">
                   <Phone
@@ -49,11 +47,9 @@ export function ContactPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="card-hover-lift">
             <CardContent className="p-6 space-y-3 text-xs">
-              <h2 className="text-xl font-semibold">
-                Indore Facilities
-              </h2>
+              <h2 className="text-xl font-semibold">Indore Facilities</h2>
               {id.palda_address ? (
                 <p className="flex items-start gap-2">
                   <MapPin

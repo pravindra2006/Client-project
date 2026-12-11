@@ -83,7 +83,10 @@ export function HomeGalleryTestimonialsSection({
         {galleryItems.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {galleryItems.slice(0, 3).map((g) => (
-              <figure key={g.id} className="group overflow-hidden surface-card">
+              <figure
+                key={g.id}
+                className="group card-hover-lift overflow-hidden surface-card"
+              >
                 <img
                   src={g.mediaUrl}
                   alt={g.altText}
