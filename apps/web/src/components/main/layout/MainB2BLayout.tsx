@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Outlet } from "react-router-dom";
-import { fetchCmsShell } from "@/api/cms";
+import { DEFAULT_MAIN_NAV, fetchCmsShellWithRetry } from "@/api/cms";
 import type { MainShellData } from "@/lib/state";
 import { QuoteDrawer } from "../quote";
 import { MainFooter } from "./MainFooter";
@@ -10,16 +10,20 @@ export function MainB2BLayout() {
   const [shell, setShell] = React.useState<MainShellData>({
     configured: false,
     identity: {},
-    mainNav: [],
+    mainNav: DEFAULT_MAIN_NAV,
     footerNav: [],
     categories: [],
   });
 
   React.useEffect(() => {
     let active = true;
-    fetchCmsShell()
+    fetchCmsShellWithRetry()
       .then((data) => {
-        if (active) setShell(data);
+        if (!active) return;
+        setShell({
+          ...data,
+          mainNav: data.mainNav.length > 0 ? data.mainNav : DEFAULT_MAIN_NAV,
+        });
       })
       .catch(() => {});
     return () => {

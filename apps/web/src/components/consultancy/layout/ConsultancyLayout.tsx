@@ -14,7 +14,7 @@ import {
   SheetContent,
   SheetTitle,
 } from "@/components/ui";
-import { fetchCmsShell } from "@/api/cms";
+import { DEFAULT_CONSULTANCY_NAV, fetchCmsShellWithRetry } from "@/api/cms";
 import { authClient, isAdminRole, type SessionUser } from "@/lib/auth";
 
 export function ConsultancyLayout() {
@@ -25,7 +25,9 @@ export function ConsultancyLayout() {
   const isAdmin = isAdminRole(sessionUser?.role);
   const [identity, setIdentity] = React.useState<CompanyIdentitySettings>({});
   const [config, setConfig] = React.useState<ConsultancyConfigSettings>({});
-  const [navItems, setNavItems] = React.useState<NavigationItemDto[]>([]);
+  const [navItems, setNavItems] = React.useState<NavigationItemDto[]>(
+    DEFAULT_CONSULTANCY_NAV,
+  );
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [welcomeDismissed, setWelcomeDismissed] = React.useState(false);
   const showWelcome =
@@ -35,12 +37,16 @@ export function ConsultancyLayout() {
 
   React.useEffect(() => {
     let active = true;
-    fetchCmsShell()
+    fetchCmsShellWithRetry()
       .then((data) => {
         if (!active) return;
         setIdentity(data.identity);
         setConfig(data.consultancyConfig ?? {});
-        setNavItems(data.consultancyNav ?? []);
+        setNavItems(
+          data.consultancyNav?.length
+            ? data.consultancyNav
+            : DEFAULT_CONSULTANCY_NAV,
+        );
       })
       .catch(() => {});
     return () => {
