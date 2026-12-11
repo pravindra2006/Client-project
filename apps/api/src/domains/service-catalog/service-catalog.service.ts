@@ -48,6 +48,13 @@ export async function ensureSeededServiceCategories(
   const existingCount = await prisma.serviceCategory.count();
   if (existingCount > 0) return;
 
+  // Only seed a brand-new install. If an admin has ever managed categories,
+  // an empty table is intentional — don't resurrect deleted defaults.
+  const adminTouched = await prisma.activityLog.count({
+    where: { entityType: "service_categories" },
+  });
+  if (adminTouched > 0) return;
+
   const defaults = DEFAULT_CONSULTANCY_CONFIG.vendorCategories ?? [];
   for (const vc of defaults) {
     const slug = toSlug(vc.shortTag || vc.name);

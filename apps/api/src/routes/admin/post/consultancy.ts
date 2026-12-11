@@ -5,7 +5,6 @@ import type { Prisma } from "../../../generated/prisma/client";
 import { requireApiAdmin } from "../../../lib/auth";
 import {
   getClientIp,
-  invalidateConsultancyBootstrapCache,
   jsonError,
   jsonSuccess,
   recordAdminActivity,
@@ -50,7 +49,6 @@ adminConsultancyPostRoute.post("/consultancy", async (c) => {
         updatedBy: auth.ctx.user.id,
       },
     });
-    await invalidateConsultancyBootstrapCache();
     await recordAdminActivity(prisma, {
       actorId: auth.ctx.user.id,
       action: "UPDATE_CONSULTANCY_CONFIG",
@@ -102,7 +100,6 @@ adminConsultancyPostRoute.post("/consultancy", async (c) => {
           ]
         : []),
     ]);
-    await invalidateConsultancyBootstrapCache();
     await recordAdminActivity(prisma, {
       actorId: auth.ctx.user.id,
       action: p.id ? "UPDATE_PACKAGE" : "UPSERT_PACKAGE",

@@ -18,10 +18,8 @@ import {
   getClientIp,
   jsonError,
   jsonSuccess,
-  readBootstrapCache,
   resolvePrismaContext,
   sendTransactionalEmail,
-  writeBootstrapCache,
 } from "../../lib/http";
 import { checkRateLimit } from "../../lib/security";
 
@@ -43,9 +41,6 @@ consultancyPublicRoutes.get("/bootstrap", async (c) => {
         403,
       );
     }
-  } else {
-    const cached = await readBootstrapCache();
-    if (cached) return cached;
   }
 
   const { prisma } = resolvePrismaContext(c.env);
@@ -63,21 +58,9 @@ consultancyPublicRoutes.get("/bootstrap", async (c) => {
     isAdmin,
   });
 
-  if (!previewDraft) {
-    const payload = JSON.stringify({
-      success: true,
-      data: bootstrap,
-    });
-    await writeBootstrapCache(payload);
-    return new Response(payload, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=300",
-      },
-    });
-  }
-
+  // Admin edits (services, plans, page blocks) must show up immediately, so
+  // this response is never cached by the edge or the browser.
+  c.header("Cache-Control", "no-store");
   return jsonSuccess(c, bootstrap);
 });
 

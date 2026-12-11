@@ -36,6 +36,11 @@ interface ProcessStepRow {
   title: string;
 }
 
+interface HeroSlideRow {
+  image: string;
+  title: string;
+}
+
 interface SectionDraft {
   title: string;
   eyebrow: string;
@@ -44,6 +49,7 @@ interface SectionDraft {
   body: string;
   heroImage: string;
   heroCaption: string;
+  heroSlides: HeroSlideRow[];
   primaryCtaLabel: string;
   primaryCtaHref: string;
   secondaryCtaLabel: string;
@@ -64,6 +70,7 @@ function buildDraftFromSection(section: HomepageSectionDto): SectionDraft {
   const rawMetrics = Array.isArray(c.metrics) ? c.metrics : [];
   const rawItems = Array.isArray(c.items) ? c.items : [];
   const rawSteps = Array.isArray(c.steps) ? c.steps : [];
+  const rawSlides = Array.isArray(c.slides) ? c.slides : [];
 
   return {
     title: section.title,
@@ -75,6 +82,15 @@ function buildDraftFromSection(section: HomepageSectionDto): SectionDraft {
     heroCaption:
       str(c, "hero_caption") ||
       "Indore Compounding Atelier — Perfumes, Attars & Industrial Bases",
+    heroSlides: rawSlides
+      .filter((sl): sl is Record<string, unknown> =>
+        Boolean(sl && typeof sl === "object"),
+      )
+      .map((sl) => ({
+        image: typeof sl.image === "string" ? sl.image : "",
+        title: typeof sl.title === "string" ? sl.title : "",
+      }))
+      .filter((sl) => sl.image.trim().length > 0),
     primaryCtaLabel: str(c, "primary_cta_label"),
     primaryCtaHref: str(c, "primary_cta_href") || "/products",
     secondaryCtaLabel: str(c, "secondary_cta_label"),
@@ -109,6 +125,12 @@ function buildContentJson(
   const key = section.sectionKey;
 
   if (key === "hero") {
+    const slides = draft.heroSlides
+      .map((sl) => ({
+        image: sl.image.trim(),
+        ...(sl.title.trim() ? { title: sl.title.trim() } : {}),
+      }))
+      .filter((sl) => sl.image.length > 0);
     return {
       ...base,
       eyebrow: draft.eyebrow.trim(),
@@ -116,6 +138,7 @@ function buildContentJson(
       subheadline: draft.subheadline.trim(),
       hero_image: draft.heroImage.trim() || "/images/hero-lab.webp",
       hero_caption: draft.heroCaption.trim(),
+      slides,
       primary_cta_label: draft.primaryCtaLabel.trim(),
       primary_cta_href: draft.primaryCtaHref.trim() || "/products",
       secondary_cta_label: draft.secondaryCtaLabel.trim(),
@@ -183,6 +206,9 @@ export function CmsSectionsTab({
   const [editingSecKey, setEditingSecKey] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState<SectionDraft | null>(null);
   const [uploadingHero, setUploadingHero] = React.useState(false);
+  const [uploadingSlideIdx, setUploadingSlideIdx] = React.useState<
+    number | "new" | null
+  >(null);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
 
   async function handleHeroUpload(file: File) {
@@ -190,8 +216,9 @@ export function CmsSectionsTab({
     setUploadError(null);
     try {
       const res = await uploadAdminStorageFile(file, "public");
-      if (res.publicUrl && draft) {
-        setDraft({ ...draft, heroImage: res.publicUrl });
+      const url = res.publicUrl;
+      if (url) {
+        setDraft((prev) => (prev ? { ...prev, heroImage: url } : prev));
       }
     } catch (err) {
       setUploadError(
@@ -199,6 +226,36 @@ export function CmsSectionsTab({
       );
     } finally {
       setUploadingHero(false);
+    }
+  }
+
+  async function handleSlideUpload(file: File, targetIdx: number | "new") {
+    setUploadingSlideIdx(targetIdx);
+    setUploadError(null);
+    try {
+      const res = await uploadAdminStorageFile(file, "public");
+      const url = res.publicUrl;
+      if (url) {
+        setDraft((prev) => {
+          if (!prev) return prev;
+          if (targetIdx === "new") {
+            return {
+              ...prev,
+              heroSlides: [...prev.heroSlides, { image: url, title: "" }],
+            };
+          }
+          const next = [...prev.heroSlides];
+          const existing = next[targetIdx] ?? { image: "", title: "" };
+          next[targetIdx] = { ...existing, image: url };
+          return { ...prev, heroSlides: next };
+        });
+      }
+    } catch (err) {
+      setUploadError(
+        getFriendlyErrorMessage(err, "Could not upload carousel slide image."),
+      );
+    } finally {
+      setUploadingSlideIdx(null);
     }
   }
 
@@ -457,11 +514,11 @@ export function CmsSectionsTab({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <p className="text-xs font-semibold text-charcoal">
-                              Hero Showcase Photo
+                              Primary Hero Photo (Carousel Slide 1)
                             </p>
                             <p className="text-xs text-muted">
-                              Upload a crisp landscape photo (JPG, PNG, WebP, or
-                              AVIF).
+                              Upload a landscape photo (JPG, PNG, WebP, or AVIF)
+                              or paste an image link.
                             </p>
                           </div>
                           <label className="inline-flex items-center gap-1.5 rounded border border-champagne bg-champagne-soft/40 px-3 py-1.5 text-xs font-semibold text-champagne hover:bg-champagne-soft cursor-pointer">
@@ -471,7 +528,7 @@ export function CmsSectionsTab({
                             />
                             {uploadingHero
                               ? "Uploading..."
-                              : "Upload Hero Photo"}
+                              : "Upload Slide 1 Photo"}
                             <input
                               type="file"
                               accept="image/jpeg,image/png,image/webp,image/avif"
@@ -480,6 +537,7 @@ export function CmsSectionsTab({
                               onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) void handleHeroUpload(file);
+                                e.target.value = "";
                               }}
                             />
                           </label>
@@ -491,23 +549,220 @@ export function CmsSectionsTab({
                             alt="Hero banner preview"
                             className="h-20 w-32 rounded border border-border-subtle object-cover bg-frame shrink-0"
                           />
-                          <FormField
-                            label="Photo Caption"
-                            htmlFor={`sec-cap-${s.id}`}
-                            className="flex-1 w-full"
-                          >
-                            <Input
-                              id={`sec-cap-${s.id}`}
-                              value={draft.heroCaption}
-                              onChange={(e) =>
+                          <div className="flex-1 w-full grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <FormField
+                              label="Photo URL"
+                              htmlFor={`sec-img-${s.id}`}
+                            >
+                              <Input
+                                id={`sec-img-${s.id}`}
+                                value={draft.heroImage}
+                                onChange={(e) =>
+                                  setDraft({
+                                    ...draft,
+                                    heroImage: e.target.value,
+                                  })
+                                }
+                              />
+                            </FormField>
+                            <FormField
+                              label="Photo Caption"
+                              htmlFor={`sec-cap-${s.id}`}
+                            >
+                              <Input
+                                id={`sec-cap-${s.id}`}
+                                value={draft.heroCaption}
+                                onChange={(e) =>
+                                  setDraft({
+                                    ...draft,
+                                    heroCaption: e.target.value,
+                                  })
+                                }
+                              />
+                            </FormField>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-lg border border-border-subtle bg-surface p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-semibold text-charcoal">
+                              Additional Carousel Slides (
+                              {draft.heroSlides.length})
+                            </p>
+                            <p className="text-xs text-muted">
+                              Add extra slides shown in the right-side hero
+                              carousel. If left empty, visible Gallery photos
+                              are used automatically.
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="inline-flex items-center gap-1.5 rounded border border-champagne bg-champagne-soft/40 px-3 py-1.5 text-xs font-semibold text-champagne hover:bg-champagne-soft cursor-pointer">
+                              <Upload
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              {uploadingSlideIdx === "new"
+                                ? "Uploading..."
+                                : "Upload Slide"}
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/avif"
+                                disabled={uploadingSlideIdx !== null}
+                                className="sr-only"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) void handleSlideUpload(file, "new");
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
                                 setDraft({
                                   ...draft,
-                                  heroCaption: e.target.value,
+                                  heroSlides: [
+                                    ...draft.heroSlides,
+                                    { image: "", title: "" },
+                                  ],
                                 })
                               }
-                            />
-                          </FormField>
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                              Add URL
+                            </Button>
+                          </div>
                         </div>
+
+                        {draft.heroSlides.length > 0 ? (
+                          <div className="space-y-3">
+                            {draft.heroSlides.map((slide, slIdx) => (
+                              <div
+                                key={slIdx}
+                                className="flex flex-col sm:flex-row gap-3 items-start sm:items-center rounded-md border border-border-subtle bg-ivory/60 p-3"
+                              >
+                                <div className="flex items-center gap-2 shrink-0">
+                                  {slide.image ? (
+                                    <img
+                                      src={slide.image}
+                                      alt={`Slide ${slIdx + 2} preview`}
+                                      className="h-16 w-24 rounded border border-border-subtle object-cover bg-frame"
+                                    />
+                                  ) : (
+                                    <div className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-border-subtle bg-surface text-xs text-muted">
+                                      No image
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="flex-1 w-full grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                  <Input
+                                    aria-label={`Slide ${slIdx + 2} image URL`}
+                                    placeholder="Image URL (/images/... or https://...)"
+                                    value={slide.image}
+                                    onChange={(e) => {
+                                      const next = [...draft.heroSlides];
+                                      next[slIdx] = {
+                                        ...slide,
+                                        image: e.target.value,
+                                      };
+                                      setDraft({ ...draft, heroSlides: next });
+                                    }}
+                                  />
+                                  <Input
+                                    aria-label={`Slide ${slIdx + 2} caption`}
+                                    placeholder="Slide caption (optional)"
+                                    value={slide.title}
+                                    onChange={(e) => {
+                                      const next = [...draft.heroSlides];
+                                      next[slIdx] = {
+                                        ...slide,
+                                        title: e.target.value,
+                                      };
+                                      setDraft({ ...draft, heroSlides: next });
+                                    }}
+                                  />
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <label
+                                    title="Upload / replace slide image"
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded border border-border-subtle bg-surface text-charcoal hover:bg-champagne-soft cursor-pointer"
+                                  >
+                                    <Upload
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                    <input
+                                      type="file"
+                                      accept="image/jpeg,image/png,image/webp,image/avif"
+                                      disabled={uploadingSlideIdx !== null}
+                                      className="sr-only"
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file)
+                                          void handleSlideUpload(file, slIdx);
+                                        e.target.value = "";
+                                      }}
+                                    />
+                                  </label>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    disabled={slIdx === 0}
+                                    aria-label="Move slide up"
+                                    onClick={() => {
+                                      const next = [...draft.heroSlides];
+                                      const [moved] = next.splice(slIdx, 1);
+                                      if (moved)
+                                        next.splice(slIdx - 1, 0, moved);
+                                      setDraft({ ...draft, heroSlides: next });
+                                    }}
+                                  >
+                                    <ArrowUp className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    disabled={
+                                      slIdx === draft.heroSlides.length - 1
+                                    }
+                                    aria-label="Move slide down"
+                                    onClick={() => {
+                                      const next = [...draft.heroSlides];
+                                      const [moved] = next.splice(slIdx, 1);
+                                      if (moved)
+                                        next.splice(slIdx + 1, 0, moved);
+                                      setDraft({ ...draft, heroSlides: next });
+                                    }}
+                                  >
+                                    <ArrowDown className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Remove slide"
+                                    onClick={() =>
+                                      setDraft({
+                                        ...draft,
+                                        heroSlides: draft.heroSlides.filter(
+                                          (_, i) => i !== slIdx,
+                                        ),
+                                      })
+                                    }
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5 text-danger" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   ) : null}

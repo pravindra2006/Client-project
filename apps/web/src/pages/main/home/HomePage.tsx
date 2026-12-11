@@ -35,7 +35,7 @@ export function HomePage() {
   if (loading) {
     return (
       <div className="space-y-10 pb-16">
-        <Skeleton className="h-[calc(100svh-4.5rem)] sm:h-[calc(100svh-6.5rem)] min-h-[22rem] w-full rounded-none" />
+        <Skeleton className="h-[460px] w-full rounded-none" />
         <div className="section-container">
           <CardSkeletonGrid count={4} />
         </div>

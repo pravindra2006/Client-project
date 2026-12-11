@@ -29,7 +29,6 @@ import type { WorkerBindings } from "../../../env";
 import type { Prisma } from "../../../generated/prisma/client";
 import {
   getClientIp,
-  invalidateConsultancyBootstrapCache,
   jsonError,
   jsonSuccess,
   recordAdminActivity,
@@ -103,7 +102,6 @@ adminStudioRoutes.post("/categories", async (c) => {
         create: { slug, ...data },
       });
 
-  await invalidateConsultancyBootstrapCache();
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,
     action: p.id ? "UPDATE_SERVICE_CATEGORY" : "CREATE_SERVICE_CATEGORY",
@@ -162,7 +160,6 @@ adminStudioRoutes.patch("/categories/:id", async (c) => {
     },
   });
 
-  await invalidateConsultancyBootstrapCache();
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,
     action: "PATCH_SERVICE_CATEGORY",
@@ -224,7 +221,6 @@ adminStudioRoutes.delete("/categories/:id", async (c) => {
   }
 
   await auth.ctx.prisma.serviceCategory.delete({ where: { id } });
-  await invalidateConsultancyBootstrapCache();
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,
     action: "DELETE_SERVICE_CATEGORY",
@@ -246,7 +242,6 @@ adminStudioRoutes.post("/categories/migrate", async (c) => {
   if (!auth.ok) return auth.response;
 
   const report = await migrateLegacySupplierCategories(auth.ctx.prisma);
-  await invalidateConsultancyBootstrapCache();
   return jsonSuccess(c, { report });
 });
 
@@ -377,7 +372,6 @@ adminStudioRoutes.post("/blocks/publish", async (c) => {
     body.changelog,
   );
 
-  await invalidateConsultancyBootstrapCache();
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,
     action: "PUBLISH_CONSULTANCY_REVISION",
@@ -414,7 +408,6 @@ adminStudioRoutes.post("/blocks/rollback", async (c) => {
     return jsonError(c, "REVISION_NOT_FOUND", "Revision not found.", 404);
   }
 
-  await invalidateConsultancyBootstrapCache();
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,
     action: "ROLLBACK_CONSULTANCY_REVISION",
@@ -650,7 +643,6 @@ adminStudioRoutes.post("/vendors/import", async (c) => {
     body.csvText,
     auth.ctx.user.id,
   );
-  await invalidateConsultancyBootstrapCache();
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,
     action: "BULK_IMPORT_VENDORS_CSV",
@@ -689,7 +681,6 @@ adminStudioRoutes.patch("/vendors/:id/verify", async (c) => {
     },
   });
 
-  await invalidateConsultancyBootstrapCache();
   await recordAdminActivity(auth.ctx.prisma, {
     actorId: auth.ctx.user.id,
     action: "VERIFY_VENDOR",
