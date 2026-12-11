@@ -8,7 +8,7 @@
     "dev:api": "pnpm --filter @devashish/api dev",
     "dev:web": "pnpm --filter @devashish/web dev",
     "build": "pnpm --filter @devashish/shared build && pnpm --filter @devashish/web build && pnpm --filter @devashish/api build",
-    "deploy": "pnpm --filter @devashish/shared build && pnpm --filter @devashish/web build && pnpm --filter @devashish/api deploy",
+    "deploy": "pnpm --filter @devashish/shared build && pnpm --filter @devashish/web build && pnpm --filter @devashish/api deploy && pnpm --filter @devashish/api exec wrangler --cwd ../web pages deploy dist --project-name devashish-web --branch main",
     "check-types": "pnpm -r check-types",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md}\" --ignore-path .prettierignore",

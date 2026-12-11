@@ -1,12 +1,10 @@
 import { MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import type {
-  CompanyIdentitySettings,
   GalleryItemDto,
   HomepageSectionDto,
   TestimonialDto,
 } from "@devashish/shared";
-import { BankDetailsCard } from "@/components/main";
 import { Button, SectionHeader } from "@/components/ui";
 import { readSectionArray, readSectionString } from "./section-helpers";
 
@@ -67,12 +65,10 @@ export function HomeGalleryTestimonialsSection({
   section,
   galleryItems,
   testimonials,
-  identity,
 }: {
   section: HomepageSectionDto;
   galleryItems: GalleryItemDto[];
   testimonials: TestimonialDto[];
-  identity: CompanyIdentitySettings;
 }) {
   const c = section.contentJson ?? {};
   return (
@@ -127,10 +123,6 @@ export function HomeGalleryTestimonialsSection({
             ))}
           </div>
         ) : null}
-
-        <div className="pt-4">
-          <BankDetailsCard identity={identity} />
-        </div>
       </div>
     </section>
   );

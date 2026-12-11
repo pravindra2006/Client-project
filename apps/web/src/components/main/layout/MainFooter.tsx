@@ -1,10 +1,22 @@
 import { Link } from "react-router-dom";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import {
+  ArrowUpRight,
+  Clock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import {
   buildWhatsAppLink,
   type CompanyIdentitySettings,
   type NavigationItemDto,
 } from "@devashish/shared";
+import { HouseCrest } from "./HouseCrest";
+
+function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
 
 export function MainFooter({
   identity,
@@ -15,158 +27,194 @@ export function MainFooter({
 }) {
   const brandName = identity.business_name ?? "Devashish Perfumery House";
   const whatsappHref = buildWhatsAppLink(identity.whatsapp);
+  const address = identity.machal_address;
+  const mapsHref = address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        `${brandName}, ${address}`,
+      )}`
+    : null;
+  const year = new Date().getFullYear();
 
   return (
     <>
-      <footer className="border-t border-border-subtle bg-charcoal text-surface">
-        <div className="section-container py-12">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-3">
-              <h2 className="text-xl font-semibold text-surface">
-                {brandName}
-              </h2>
-              {identity.founder ? (
-                <p className="text-xs uppercase tracking-wide text-champagne-soft/80">
-                  Est. {identity.established_year ?? ""} &middot;{" "}
-                  {identity.founder}
-                </p>
-              ) : null}
-              <p className="text-sm text-surface/75 leading-relaxed">
+      <footer className="relative border-t border-border-subtle bg-charcoal text-surface">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-champagne/70 to-transparent"
+        />
+        <div className="section-container pt-14 pb-8">
+          <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+            {/* Brand */}
+            <div className="space-y-5 sm:col-span-2 lg:col-span-4">
+              <Link to="/" className="inline-flex items-center gap-3">
+                <HouseCrest />
+                <span className="flex flex-col leading-tight">
+                  <span className="text-lg font-semibold text-surface">
+                    {brandName}
+                  </span>
+                  <span className="text-xs uppercase tracking-wide text-champagne-soft/85">
+                    Est. {identity.established_year ?? 2002} &middot; Indore
+                    (M.P.)
+                  </span>
+                </span>
+              </Link>
+              <p className="max-w-sm text-sm leading-relaxed text-surface/70">
                 Industrial fragrance manufacturing &amp; bulk aromatic compound
-                supply.
+                supply for agarbatti, dhoop, soap, phenyl and home-care brands.
               </p>
-              <div className="pt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs [&>a]:inline-flex [&>a]:min-h-9 [&>a]:items-center">
-                <Link
-                  to="/consultancy"
-                  className="font-semibold text-champagne-soft underline underline-offset-4 hover:text-surface"
-                >
-                  Vendor Directory &amp; Consultancy
-                </Link>
-                <Link
-                  to="/login"
-                  className="text-surface/75 hover:text-surface"
-                >
-                  Partner Login
-                </Link>
-                <Link
-                  to="/admin"
-                  className="text-surface/65 hover:text-surface"
-                >
-                  Staff Portal
-                </Link>
+              <div className="flex flex-wrap gap-2">
+                {identity.phone ? (
+                  <a
+                    href={telHref(identity.phone)}
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-surface/20 px-4 text-xs font-semibold text-surface transition-colors hover:border-champagne-soft hover:text-champagne-soft"
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    Call
+                  </a>
+                ) : null}
+                {whatsappHref ? (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-surface/20 px-4 text-xs font-semibold text-surface transition-colors hover:border-champagne-soft hover:text-champagne-soft"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    WhatsApp
+                  </a>
+                ) : null}
+                {identity.primary_email ? (
+                  <a
+                    href={`mailto:${identity.primary_email}`}
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-surface/20 px-4 text-xs font-semibold text-surface transition-colors hover:border-champagne-soft hover:text-champagne-soft"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    Email
+                  </a>
+                ) : null}
               </div>
             </div>
 
-            <div className="space-y-3">
+            {/* Explore */}
+            <nav aria-label="Footer navigation" className="lg:col-span-2">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-champagne-soft">
-                Navigation
+                Explore
               </h3>
-              <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-1 text-sm text-surface/80">
-                {navItems.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      to={item.href}
-                      className="inline-flex min-h-9 items-center hover:text-champagne-soft"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+              <ul className="mt-4 grid grid-cols-2 gap-x-4 sm:grid-cols-1 text-sm text-surface/75">
+                {navItems
+                  .filter(
+                    (item) => item.href.replace(/\/+$/, "") !== "/industries",
+                  )
+                  .map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        to={item.href}
+                        className="inline-flex min-h-9 items-center transition-colors hover:text-champagne-soft"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
-            </div>
+            </nav>
 
-            <div className="space-y-3">
+            {/* Visit */}
+            <div className="lg:col-span-3">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-champagne-soft">
-                Facilities (Indore, M.P.)
+                Visit Our Unit
               </h3>
-              <div className="space-y-2 text-xs text-surface/80">
-                {identity.palda_address ? (
-                  <p className="flex items-start gap-2">
+              {address ? (
+                <div className="mt-4 space-y-3">
+                  <p className="flex items-start gap-2.5 text-sm leading-relaxed text-surface/75">
                     <MapPin
-                      className="h-4 w-4 shrink-0 text-champagne-soft mt-0.5"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-champagne-soft"
                       aria-hidden="true"
                     />
-                    <span>
-                      <strong className="text-surface">Palda:</strong>{" "}
-                      {identity.palda_address}
-                    </span>
+                    <span>{address}</span>
                   </p>
-                ) : null}
-                {identity.machal_address ? (
-                  <p className="flex items-start gap-2">
-                    <MapPin
-                      className="h-4 w-4 shrink-0 text-champagne-soft mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="text-surface">Machal:</strong>{" "}
-                      {identity.machal_address}
-                    </span>
-                  </p>
-                ) : null}
-              </div>
+                  {mapsHref ? (
+                    <a
+                      href={mapsHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-9 items-center gap-1 pl-6.5 text-xs font-semibold text-champagne-soft hover:text-surface"
+                    >
+                      Get Directions
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
-            <div className="space-y-3">
+            {/* Contact */}
+            <div className="lg:col-span-3">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-champagne-soft">
                 Contact &amp; Hours
               </h3>
-              <div className="space-y-2 text-xs text-surface/80">
+              <ul className="mt-4 space-y-3 text-sm text-surface/75">
                 {identity.phone ? (
-                  <p className="flex items-center gap-2">
-                    <Phone
-                      className="h-4 w-4 text-champagne-soft"
-                      aria-hidden="true"
-                    />
-                    {identity.phone}
-                  </p>
+                  <li>
+                    <a
+                      href={telHref(identity.phone)}
+                      className="inline-flex items-center gap-2.5 transition-colors hover:text-champagne-soft"
+                    >
+                      <Phone
+                        className="h-4 w-4 shrink-0 text-champagne-soft"
+                        aria-hidden="true"
+                      />
+                      <span className="tabular-nums">{identity.phone}</span>
+                    </a>
+                  </li>
                 ) : null}
                 {identity.primary_email ? (
-                  <p className="flex items-center gap-2 break-all">
-                    <Mail
-                      className="h-4 w-4 text-champagne-soft"
-                      aria-hidden="true"
-                    />
-                    {identity.primary_email}
-                  </p>
+                  <li>
+                    <a
+                      href={`mailto:${identity.primary_email}`}
+                      className="inline-flex items-start gap-2.5 break-all transition-colors hover:text-champagne-soft"
+                    >
+                      <Mail
+                        className="mt-0.5 h-4 w-4 shrink-0 text-champagne-soft"
+                        aria-hidden="true"
+                      />
+                      {identity.primary_email}
+                    </a>
+                  </li>
                 ) : null}
                 {identity.working_hours ? (
-                  <p className="flex items-center gap-2">
+                  <li className="flex items-start gap-2.5">
                     <Clock
-                      className="h-4 w-4 text-champagne-soft"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-champagne-soft"
                       aria-hidden="true"
                     />
                     {identity.working_hours}
-                  </p>
+                  </li>
                 ) : null}
-                {identity.bank_account_number ? (
-                  <div className="mt-3 rounded border border-surface/15 bg-surface/5 p-3 space-y-1">
-                    <p className="font-semibold text-champagne-soft">
-                      {identity.bank_name}
-                    </p>
-                    <p className="font-mono">
-                      A/C: {identity.bank_account_number} &bull; IFSC:{" "}
-                      {identity.bank_ifsc}
-                    </p>
-                    {identity.upi_number ? (
-                      <p className="text-surface/75">
-                        Paytm / GPay / PhonePe: {identity.upi_number}
-                      </p>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
+              </ul>
             </div>
           </div>
-          <div className="mt-10 border-t border-surface/15 pt-6 flex flex-col gap-2 text-xs text-surface/65 sm:flex-row sm:justify-between">
+
+          <div className="mt-12 flex flex-col gap-4 border-t border-surface/15 pt-6 text-xs text-surface/60 md:flex-row md:items-center md:justify-between">
             <p>
-              &copy; {new Date().getFullYear()} {brandName}, Indore (M.P.). All
-              rights reserved.
+              &copy; {year} {brandName}, Indore (M.P.). All rights reserved.
             </p>
-            <p>
-              Industrial Fragrance Manufacturing Since{" "}
-              {identity.established_year ?? 2002}
-            </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 [&>a]:inline-flex [&>a]:min-h-9 [&>a]:items-center">
+              <Link
+                to="/consultancy"
+                className="font-semibold text-champagne-soft hover:text-surface"
+              >
+                Vendor Directory &amp; Consultancy
+              </Link>
+              <Link to="/login" className="hover:text-surface">
+                Partner Login
+              </Link>
+              <Link to="/admin" className="hover:text-surface">
+                Staff Portal
+              </Link>
+            </div>
           </div>
         </div>
       </footer>
