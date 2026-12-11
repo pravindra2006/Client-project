@@ -121,7 +121,7 @@ function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     <figure
       aria-roledescription="carousel"
       aria-label="Devashish Perfumery House showcase"
-      className="card-glare overflow-hidden rounded-lg border border-border-subtle bg-surface shadow-sm"
+      className="card-glare overflow-hidden rounded-t-xl border border-b-0 border-border-subtle bg-surface shadow-soft"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -164,6 +164,16 @@ function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
         {count > 1 ? (
           <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-charcoal/50 via-charcoal/15 to-transparent"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-3 rounded-full bg-charcoal/65 px-2.5 py-0.5 text-[11px] font-medium text-surface tabular-nums backdrop-blur-sm"
+            >
+              {activeIndex + 1} / {count}
+            </span>
             <button
               type="button"
               onClick={() => go(activeIndex - 1)}
@@ -207,9 +217,9 @@ function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
       <figcaption
         aria-live={paused ? "polite" : "off"}
-        className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle bg-surface px-4 py-2.5 text-xs text-muted"
+        className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle bg-surface px-4 py-3 text-xs text-muted"
       >
-        <span className="truncate">
+        <span className="truncate font-medium text-charcoal/85">
           {current?.title ??
             current?.caption ??
             "Indore Compounding Atelier — Perfumes, Attars & Industrial Bases"}
@@ -250,18 +260,22 @@ export function HomeHeroSection({
 
   return (
     <section className="border-b border-border-subtle bg-ivory">
-      <div className="section-container py-10 sm:py-12 lg:py-16">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 lg:items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <p className="eyebrow-label text-champagne">
+      <div className="section-container pt-8 sm:pt-10 lg:pt-12 pb-0">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 lg:items-end">
+          <div className="lg:col-span-6 space-y-5 pb-2 lg:pb-12">
+            <p className="inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-champagne-soft/75 px-3 py-1 text-xs font-semibold tracking-wide text-champagne">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-champagne"
+                aria-hidden="true"
+              />
               {readSectionString(c, "eyebrow") ??
                 "Est. 2002 • Palda & Machal, Indore"}
             </p>
-            <h1 className="text-3xl font-bold leading-tight text-charcoal sm:text-4xl lg:text-5xl">
+            <h1 className="text-3xl font-bold leading-[1.12] tracking-tight text-charcoal sm:text-4xl lg:text-[2.75rem]">
               {readSectionString(c, "headline") ?? section.title}
             </h1>
             {subheadline ? (
-              <p className="max-w-xl text-base text-muted sm:text-lg leading-relaxed">
+              <p className="max-w-xl text-base text-muted sm:text-[17px] leading-relaxed">
                 {subheadline}
               </p>
             ) : null}
@@ -300,7 +314,7 @@ export function HomeHeroSection({
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
               <span className="font-medium text-charcoal">
                 B2B Trade Account:
               </span>
@@ -337,20 +351,20 @@ export function HomeHeroSection({
               )}
             </div>
 
-            <div className="grid grid-cols-3 gap-4 border-t border-border-subtle pt-6">
-              <div>
+            <div className="grid grid-cols-3 divide-x divide-border-subtle border-t border-border-subtle pt-5">
+              <div className="pr-3">
                 <p className="text-2xl font-semibold text-charcoal sm:text-3xl tabular-nums">
                   2002
                 </p>
                 <p className="text-xs text-muted">Established</p>
               </div>
-              <div>
+              <div className="px-3 sm:px-4">
                 <p className="text-2xl font-semibold text-charcoal sm:text-3xl tabular-nums">
                   107+
                 </p>
                 <p className="text-xs text-muted">Rate-Listed Oils</p>
               </div>
-              <div>
+              <div className="pl-3 sm:pl-4">
                 <p className="text-2xl font-semibold text-charcoal sm:text-3xl tabular-nums">
                   5 Kg
                 </p>
@@ -359,7 +373,7 @@ export function HomeHeroSection({
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 lg:self-end">
             <HeroCarousel slides={slides} />
           </div>
         </div>
