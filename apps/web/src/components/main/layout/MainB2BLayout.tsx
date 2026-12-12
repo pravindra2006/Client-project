@@ -53,7 +53,11 @@ export function MainB2BLayout() {
           <Outlet context={shell} />
         </React.Suspense>
       </div>
-      <MainFooter identity={shell.identity} navItems={footerLinks} />
+      <MainFooter
+        identity={shell.identity}
+        navItems={footerLinks}
+        categories={shell.categories}
+      />
       <QuoteDrawer whatsappNumber={shell.identity.whatsapp} />
     </div>
   );
